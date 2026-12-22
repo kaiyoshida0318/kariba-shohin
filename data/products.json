@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:37:30.240Z",
+  "updatedAt": "2026-12-22T06:38:19.815Z",
   "fields": [
     {
       "key": "rival",
@@ -1167,7 +1167,7 @@
               "urlRakuten": "https://item.rakuten.co.jp/shotr-/pinrock/?s-id=rk_shop_pc_rnkInShop",
               "urlSupplier": "",
               "imageAmazon": "",
-              "imageRakuten": "",
+              "imageRakuten": "https://shop.r10s.jp/shotr-/cabinet/10959086/imgrc0110013180.jpg",
               "modes": {},
               "title": "ピンロックシート",
               "check": "before",
@@ -1179,7 +1179,7 @@
             }
           ],
           "createdAt": "2026-08-26T02:40:42.417Z",
-          "updatedAt": "2026-12-22T05:43:19.150Z"
+          "updatedAt": "2026-12-22T06:38:15.410Z"
         }
       ]
     },
