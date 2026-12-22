@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:42:23.505Z",
+  "updatedAt": "2026-12-22T05:43:23.716Z",
   "fields": [
     {
       "key": "rival",
@@ -1074,9 +1074,25 @@
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-08-26",
-          "picks": [],
+          "picks": [
+            {
+              "id": "itm_oie8g7b2p2m",
+              "addedAt": "2026-12-22",
+              "title": "ピンロックシート",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/shotr-/pinrock/?s-id=rk_shop_pc_rnkInShop",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "sales30": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
           "createdAt": "2026-08-26T02:40:42.417Z",
-          "updatedAt": "2026-08-26T07:39:18.748Z"
+          "updatedAt": "2026-12-22T05:43:19.150Z"
         }
       ]
     },
