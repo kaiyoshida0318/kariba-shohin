@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T09:00:29.128Z",
+  "updatedAt": "2026-12-22T09:01:30.476Z",
   "fields": [
     {
       "key": "rival",
@@ -846,8 +846,13 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/lily-story/220103/",
-              "suppliers": [],
-              "urlSupplier": "",
+              "suppliers": [
+                {
+                  "url": "https://detail.1688.com/offer/863142022940.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+                  "img": ""
+                }
+              ],
+              "urlSupplier": "https://detail.1688.com/offer/863142022940.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
               "imageAmazon": "",
               "imageRakuten": "https://tshop.r10s.jp/lily-story/cabinet/10262409/220103/220103_1_3p25m.jpg",
@@ -862,7 +867,7 @@
             }
           ],
           "createdAt": "2026-08-27T06:28:52.356Z",
-          "updatedAt": "2026-12-22T05:36:50.207Z"
+          "updatedAt": "2026-12-22T09:01:27.991Z"
         },
         {
           "id": "itm_mpff4sc7s84",
