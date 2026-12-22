@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:08:55.193Z",
+  "updatedAt": "2026-12-22T06:26:00.131Z",
   "fields": [
     {
       "key": "rival",
@@ -996,6 +996,22 @@
     },
     "rivals": {
       "items": [
+        {
+          "id": "itm_bawcrb3l3be",
+          "name": "Raimille",
+          "category": "",
+          "image": "",
+          "url": "",
+          "urlAmazon": "",
+          "urlRakuten": "https://item.rakuten.co.jp/raimille/atomizer-004/?s-id=rk_shop_pc_rnkInShop",
+          "checkNote": "",
+          "checkedAt": "2026-12-22",
+          "picks": [],
+          "createdAt": "2026-12-22T06:25:37.034Z",
+          "updatedAt": "2026-12-22T06:25:55.442Z",
+          "modes": {},
+          "nameAmazon": ""
+        },
         {
           "id": "itm_5wb9lkau09e",
           "name": "SOL",
