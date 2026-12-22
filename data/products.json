@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:32:11.980Z",
+  "updatedAt": "2026-12-22T05:34:33.218Z",
   "fields": [
     {
       "key": "rival",
@@ -761,9 +761,25 @@
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-08-27",
-          "picks": [],
+          "picks": [
+            {
+              "id": "itm_xu461xfrbpw",
+              "addedAt": "2026-12-22",
+              "title": "ホイッスル",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/lily-story/220103/",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "sales30": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
           "createdAt": "2026-08-27T06:28:52.356Z",
-          "updatedAt": "2026-08-27T06:30:16.898Z"
+          "updatedAt": "2026-12-22T05:34:28.628Z"
         },
         {
           "id": "itm_mpff4sc7s84",
