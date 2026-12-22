@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:27:18.319Z",
+  "updatedAt": "2026-12-22T06:28:03.596Z",
   "fields": [
     {
       "key": "rival",
@@ -447,8 +447,8 @@
               "id": "itm_krbpa3i25yx",
               "addedAt": "2026-12-21",
               "urlAmazon": "https://www.amazon.co.jp/Xiaomi-Smart-%E5%85%85%E9%9B%BB%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-%E4%B8%A6%E8%A1%8C%E8%BC%B8%E5%85%A5%E5%93%81-USB%E5%85%85%E9%9B%BB/dp/B0H43W21B3/ref=zg_bs_g_14616559051_d_sccl_16/358-4793265-5585447?th=1",
-              "urlRakuten": "https://detail.1688.com/offer/852070416472.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-              "urlSupplier": "",
+              "urlRakuten": "",
+              "urlSupplier": "https://detail.1688.com/offer/852070416472.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "imageAmazon": "https://m.media-amazon.com/images/I/513Qhx4SyjL._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -496,7 +496,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-22T05:13:27.918Z"
+          "updatedAt": "2026-12-22T06:27:59.091Z"
         },
         {
           "id": "itm_l7plowx4grx",
