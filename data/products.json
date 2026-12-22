@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T09:20:24.513Z",
+  "updatedAt": "2026-12-22T09:20:58.108Z",
   "fields": [
     {
       "key": "rival",
@@ -454,11 +454,12 @@
               "id": "itm_66fjlf3wvzp",
               "addedAt": "2026-12-22",
               "urlAmazon": "https://www.amazon.co.jp/%E3%82%A2%E3%83%83%E3%83%97%E3%83%AB%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81%E7%94%A8-USB-C%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-%E3%82%A2%E3%83%83%E3%83%97%E3%83%AB%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81-%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%AC%E3%82%B9%E7%A3%81%E6%B0%97%E5%85%85%E9%9B%BB-%E3%82%A2%E3%83%83%E3%83%97%E3%82%B0%E3%83%AC%E3%83%BC%E3%83%89%E7%89%88/dp/B0H82CMVND/ref=zg_bs_g_14616559051_d_sccl_7/358-4793265-5585447?th=1",
-              "urlRakuten": "",
+              "urlRakuten": "https://item.rakuten.co.jp/annnara/pgsb-cd/",
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/1069736440943.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1069736440943.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -470,7 +471,7 @@
               "check": "before",
               "buy": "before",
               "sales30": "828",
-              "rival": "o_p14mmp",
+              "rival": "o_dn58o9",
               "quality": "",
               "st": {}
             },
@@ -539,7 +540,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-22T09:20:23.047Z"
+          "updatedAt": "2026-12-22T09:20:53.713Z"
         },
         {
           "id": "itm_l7plowx4grx",
