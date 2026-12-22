@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:46:54.464Z",
+  "updatedAt": "2026-12-22T06:47:14.421Z",
   "fields": [
     {
       "key": "rival",
@@ -1013,6 +1013,22 @@
           "checkedAt": "2026-12-22",
           "picks": [
             {
+              "id": "itm_9ta1r6dct0f",
+              "addedAt": "2026-12-22",
+              "title": "ダニ捕りくん",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/norah78/198/",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "urlSupplier": "",
+              "sales30": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_twa5rkdcdjk",
               "addedAt": "2026-12-22",
               "title": "曇り止めクロス",
@@ -1030,7 +1046,7 @@
             }
           ],
           "createdAt": "2026-12-22T06:45:12.032Z",
-          "updatedAt": "2026-12-22T06:46:50.000Z",
+          "updatedAt": "2026-12-22T06:47:10.048Z",
           "modes": {},
           "nameAmazon": ""
         },
