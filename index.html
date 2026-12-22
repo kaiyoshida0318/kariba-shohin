@@ -20,7 +20,7 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=4" alt="商品URL巡回くん" width="846" height="96">
-      <span class="ver-badge" id="verLabel">v0.97.0</span>
+      <span class="ver-badge" id="verLabel">v0.98.0</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
@@ -307,6 +307,27 @@
 <!-- ===== 色つきドロップダウンの一覧 ===== -->
 <div class="st-menu" id="stMenu" hidden></div>
 <div class="dup-menu" id="dupMenu" hidden></div>
+<div class="dup-menu" id="urlMenu" hidden></div>
+
+<!-- 仕入れ先URLを複数入れる -->
+<div class="modal-overlay" id="supModal" hidden>
+  <div class="modal modal-sup">
+    <div class="modal-head">
+      <h2 class="modal-ttl">仕入れ先URL</h2>
+      <span class="pick-hdr-cnt" id="supCnt">0 件</span>
+      <div class="grow"></div>
+      <button class="icon-btn" id="supClose" title="閉じる">✕</button>
+    </div>
+    <p class="sup-note">1行に1つずつ。上から順に並び、<b>1件目が一覧に出ます</b>。Enterで次の行を足せます。</p>
+    <div class="sup-rows" id="supRows"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" id="supAdd">＋ 行を足す</button>
+      <div class="grow"></div>
+      <button class="btn btn-ghost btn-sm" id="supCancel">やめる</button>
+      <button class="btn btn-primary btn-sm" id="supOk">決定</button>
+    </div>
+  </div>
+</div>
 
 <!-- ===== 画像の拡大表示 ===== -->
 <div class="lightbox" id="lightbox" hidden>

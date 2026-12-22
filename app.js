@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "0.97.0";
+const VERSION   = "0.98.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -623,6 +623,13 @@ function setUrlMode(o, field, mode) {
   o.modes = o.modes || {};
   if (mode === "text") o.modes[field] = "text"; else delete o.modes[field];
 }
+/* ---------- 仕入れ先URLは複数入れられる（v0.98.0） ----------
+   保存のしかたは「改行区切りの1本の文字列」。1件だけなら今までと同じ見た目・同じ値なので、
+   既存のデータをそのまま読める（移行処理が要らない）。 */
+const MULTI_FIELDS = new Set(["urlSupplier"]);
+const urlLines = (v) => String(v || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+const joinUrls = (list) => list.map((x) => String(x || "").trim()).filter(Boolean).join("\n");
+
 /* URL / 文字 の切り替え（右端の小さなボタン） */
 const modeToggle = (attr, text) => `<span class="url-mode">
     <button type="button" class="${text ? "on" : ""}" ${attr} data-mode="text" title="文字として扱う">文字</button>
@@ -631,10 +638,19 @@ const modeToggle = (attr, text) => `<span class="url-mode">
 /* 編集中のURL欄（入力＋文字/URLの切り替え）。切り替えは入力値を消さずにその場で効く */
 function urlEditCell(o, field, label) {
   const t = isTextMode(o, field);
+  const multi = MULTI_FIELDS.has(field);
+  const lines = multi ? urlLines(o[field]) : [];
+  const more  = multi ? lines.slice(1) : [];
+  const shown = multi ? (lines[0] || "") : (o[field] || "");
   return `<td class="td-url"><div class="url-cell">
     <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}" data-pfmode="${t ? "text" : "url"}"
-           data-ph="${esc(label)}" value="${esc(o[field] || "")}" placeholder="${t ? "文字" : esc(label)}">
-    ${modeToggle(`data-editmode="${esc(field)}"`, t)}
+           data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${t ? "文字" : esc(label)}"
+           ${multi ? `data-more="${esc(JSON.stringify(more))}"` : ""}>
+    <span class="url-tools">
+      ${modeToggle(`data-editmode="${esc(field)}"`, t)}
+      ${multi ? `<button type="button" class="url-multi${more.length ? " has" : ""}" data-multiedit="${esc(field)}"
+          title="仕入れ先URLを複数入れる">複数${more.length ? ` ${more.length + 1}` : ""}</button>` : ""}
+    </span>
   </div></td>`;
 }
 
@@ -642,9 +658,14 @@ function urlEditCell(o, field, label) {
 function urlCellHtml(o, field, cut, self = "") {
   const v = o[field] || "";
   if (!v) return '<span class="dash">—</span>';
-  return isTextMode(o, field)
-    ? `<span class="url-plain" title="${esc(v)}">${esc(v)}</span>`
-    : `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer" title="${esc(v)}">${esc(prettyUrl(v, cut))}</a>${dupTag(v, self)}`;
+  if (isTextMode(o, field)) return `<span class="url-plain" title="${esc(v)}">${esc(v)}</span>`;
+  const lines = MULTI_FIELDS.has(field) ? urlLines(v) : [v];
+  const head  = lines[0] || v;
+  const link  = `<a href="${esc(head)}" target="_blank" rel="noopener noreferrer" title="${esc(head)}">${esc(prettyUrl(head, cut))}</a>`;
+  if (lines.length < 2) return link + dupTag(head, self);
+  /* 2件以上。1件目を出して、残りは「複数 N」を押すと全部見える */
+  return `${link}<div class="url-badges">${dupTag(head, self)}<button type="button" class="url-more"
+    data-urlmore="${esc(joinUrls(lines))}" title="${esc(lines.length)}件の仕入れ先URL。押すと全部出ます">複数 ${lines.length}</button></div>`;
 }
 
 /* パンくず（A > B > C）は「>」で改行して見せる。1段ずつ縦に並ぶので読みやすい */
@@ -684,13 +705,15 @@ function buildUrlIndex() {
     for (const it of itemsOf(sec.key)) {
       for (const f of URL_MODE_FIELDS) {
         if (isTextMode(it, f)) continue;
-        add(it[f], { sec: sec.key, itemId: it.id, pickId: "", field: f,
-                     label: it.name || it.nameAmazon || "（名称なし）", sub: "" });
+        for (const u of urlLines(it[f]))                       // 複数行ならそれぞれ数える
+          add(u, { sec: sec.key, itemId: it.id, pickId: "", field: f,
+                   label: it.name || it.nameAmazon || "（名称なし）", sub: "" });
       }
       for (const p of it.picks) for (const f of URL_MODE_FIELDS) {
         if (isTextMode(p, f)) continue;
-        add(p[f], { sec: sec.key, itemId: it.id, pickId: p.id, field: f,
-                    label: p.title || "（商品名なし）", sub: it.name || it.nameAmazon || "" });
+        for (const u of urlLines(p[f]))
+          add(u, { sec: sec.key, itemId: it.id, pickId: p.id, field: f,
+                   label: p.title || "（商品名なし）", sub: it.name || it.nameAmazon || "" });
       }
     }
   }
@@ -706,6 +729,100 @@ function dupTag(u, self = "") {
   if (!n) return `<span class="url-dup uniq" title="このURLはここだけです">唯一</span>`;
   return `<button type="button" class="url-dup multi" data-dup="${esc(urlKey(u))}"
     data-dupself="${esc(self)}" title="同じURLが他に${n}件あります。押すとどこに在るか出ます">他あり ${n}</button>`;
+}
+
+/* ---------- 仕入れ先URLを複数入れる（v0.98.0） ----------
+   入力欄には1件目だけを出して、残りは入力欄の data-more（JSON配列）に控えておく。
+   保存のときに1本の文字列へまとめる。再描画せずに済むので、打ちかけの値が消えない。 */
+const safeMore = (el) => { try { return JSON.parse(el.dataset.more || "[]"); } catch { return []; } };
+
+let supTarget = null;                       // いま編集している入力欄
+function openSupModal(inputEl) {
+  supTarget = inputEl;
+  const list = [inputEl.value, ...safeMore(inputEl)].map((x) => String(x || "").trim());
+  renderSupRows(list.length ? list : [""]);
+  $("supModal").hidden = false;
+  setTimeout(() => $("supRows").querySelector("input")?.focus(), 30);
+}
+function closeSupModal() { $("supModal").hidden = true; supTarget = null; }
+
+function renderSupRows(list) {
+  $("supRows").innerHTML = list.map((v, i) => `
+    <div class="sup-row">
+      <span class="sup-no">${i + 1}</span>
+      <input class="input-sm sup-in" type="url" value="${esc(v)}" placeholder="https://…（仕入れ先のページ）">
+      <button type="button" class="icon-btn sup-del" title="この行を消す">✕</button>
+    </div>`).join("");
+  $("supRows").querySelectorAll(".sup-del").forEach((b, i) => {
+    b.onclick = () => {
+      const now = supValues();
+      now.splice(i, 1);
+      renderSupRows(now.length ? now : [""]);
+    };
+  });
+  $("supRows").querySelectorAll(".sup-in").forEach((el) => {
+    el.onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); addSupRow(); }
+    };
+  });
+  $("supCnt").textContent = `${list.filter((x) => x.trim()).length} 件`;
+}
+const supValues = () => [...$("supRows").querySelectorAll(".sup-in")].map((x) => x.value);
+function addSupRow() {
+  renderSupRows([...supValues(), ""]);
+  const all = $("supRows").querySelectorAll(".sup-in");
+  all[all.length - 1]?.focus();
+}
+function applySupModal() {
+  if (!supTarget) return closeSupModal();
+  const list = supValues().map((x) => x.trim()).filter(Boolean);
+  supTarget.value = list[0] || "";
+  supTarget.dataset.more = JSON.stringify(list.slice(1));
+  /* ボタンの表示を更新（再描画はしない。打ちかけの他の欄が消えるため） */
+  const btn = supTarget.closest(".url-cell")?.querySelector("[data-multiedit]");
+  if (btn) {
+    btn.classList.toggle("has", list.length > 1);
+    btn.textContent = list.length > 1 ? `複数 ${list.length}` : "複数";
+  }
+  closeSupModal();
+  toast(list.length > 1 ? `仕入れ先URLを ${list.length}件 にしました（保存で確定します）`
+                        : "仕入れ先URLを1件にしました（保存で確定します）");
+}
+
+/* 一覧の「複数 N」を押したとき。全部をリンクで出すだけ */
+let urlMenuClose = null;
+function closeUrlMenu() { if (urlMenuClose) urlMenuClose(); }
+function openUrlMenu(btn) {
+  closeUrlMenu();
+  const list = urlLines(btn.dataset.urlmore);
+  const box = $("urlMenu");
+  box.innerHTML = `<div class="dup-hd">仕入れ先URL　<b>${list.length}</b> 件</div>` +
+    list.map((u, i) => `<a class="dup-row" href="${esc(u)}" target="_blank" rel="noopener noreferrer">
+      <span class="sup-no">${i + 1}</span>
+      <span class="dup-main"><span class="dup-ttl">${esc(prettyUrl(u, 52))}</span>
+      <span class="dup-sub">${esc(u)}</span></span>
+      <span class="dup-go">開く →</span></a>`).join("");
+  box.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const h = box.offsetHeight, w = box.offsetWidth;
+  const below = window.innerHeight - r.bottom;
+  box.style.top  = (below >= h + 8 || r.top < h + 8 ? r.bottom + 4 : r.top - h - 4) + "px";
+  box.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left - 10)) + "px";
+  btn.classList.add("dup-open");
+  const away = (e) => { if (!box.contains(e.target) && e.target !== btn) closeUrlMenu(); };
+  const esc2 = (e) => { if (e.key === "Escape") closeUrlMenu(); };
+  setTimeout(() => document.addEventListener("mousedown", away), 0);
+  document.addEventListener("keydown", esc2);
+  window.addEventListener("scroll", closeUrlMenu, true);
+  window.addEventListener("resize", closeUrlMenu);
+  urlMenuClose = () => {
+    box.hidden = true; btn.classList.remove("dup-open");
+    document.removeEventListener("mousedown", away);
+    document.removeEventListener("keydown", esc2);
+    window.removeEventListener("scroll", closeUrlMenu, true);
+    window.removeEventListener("resize", closeUrlMenu);
+    urlMenuClose = null;
+  };
 }
 
 /* ---------- 「他あり」を押したときの一覧（v0.96.0） ----------
@@ -1766,7 +1883,7 @@ function th(key, label, cls) {
 }
 
 function renderBody() {
-  closeStMenu(); closeDupMenu();
+  closeStMenu(); closeDupMenu(); closeUrlMenu();
   buildUrlIndex();
   const s = SEC(view);
   const added = s.kind === "added";
@@ -1791,6 +1908,16 @@ function renderBody() {
   fitColumns();
   root.querySelectorAll("[data-dup]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); openDupMenu(b); };
+  });
+  root.querySelectorAll("[data-urlmore]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); openUrlMenu(b); };
+  });
+  root.querySelectorAll("[data-multiedit]").forEach((b) => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const inp = b.closest(".url-cell")?.querySelector("input");
+      if (inp) openSupModal(inp);
+    };
   });
   root.querySelectorAll("[data-f]").forEach((inp) => {
     const commit = () => {
@@ -1960,7 +2087,10 @@ function renderBody() {
         [sd.img]: image,
         [od.url]: url2,
         [od.img]: val(".pick-image2"),
-        urlSupplier: val(".pick-url3"),            // 仕入れ先URL（任意）
+        urlSupplier: (() => {                      // 仕入れ先URL（任意・複数可）
+          const el = inp(".pick-url3");
+          return el ? joinUrls([el.value, ...safeMore(el)]) : "";
+        })(),
         sales30: val(".pick-sales"),
         memo:    val(".pick-memo"),
         ...Object.fromEntries(Object.values(BUILTIN_VAL).map((k) => [k, stFirst(k)])),
@@ -2077,7 +2207,10 @@ function renderBody() {
          列を非表示にしていると欄自体が無いので、その項目は今の値のままになる */
       const next = {};
       row.querySelectorAll("[data-pf]").forEach((el) => {
-        next[el.dataset.pf] = el.value.trim();
+        /* 複数入れられる欄は、入力欄の値 ＋ data-more に控えてある残りを1本にまとめる */
+        next[el.dataset.pf] = el.dataset.more != null
+          ? joinUrls([el.value, ...safeMore(el)])
+          : el.value.trim();
         if (el.dataset.pfmode) setUrlMode(p, el.dataset.pf, el.dataset.pfmode);   // 文字 / URL
       });
       if (!next.addedAt) delete next.addedAt;                 // 空の日付は今の値を残す
@@ -2833,7 +2966,11 @@ function pickPanel(it) {
     [sd.urlCol]: `<td class="td-url"><input class="input-sm pick-url" type="url" placeholder="${esc(sd.label)}の商品URL  https://…"></td>`,
     [od.imgCol]: autoImg("pick-image2", od.label),
     [od.urlCol]: `<td class="td-url"><input class="input-sm pick-url2" type="url" placeholder="${esc(od.label)}の商品URL（任意）"></td>`,
-    p_surl:  `<td class="td-url"><input class="input-sm pick-url3" type="url" placeholder="仕入れ先URL（任意）"></td>`,
+    p_surl:  `<td class="td-url"><div class="url-cell">
+      <input class="input-sm pick-url3 url-main" type="url" placeholder="仕入れ先URL（任意）" data-more="[]">
+      <span class="url-tools"><button type="button" class="url-multi" data-multiedit="urlSupplier"
+        title="仕入れ先URLを複数入れる">複数</button></span>
+    </div></td>`,
     a_sales: `<td class="td-sales"><input class="input-sm pick-sales" type="text" inputmode="numeric" placeholder="30日販売数"></td>`,
     p_memo:  `<td class="td-memo"><textarea class="memo-in pick-memo" rows="2" placeholder="メモ（任意）"></textarea></td>`,
     p_act:   `<td class="td-acts"><button class="btn btn-add btn-xs pick-add">追加</button></td>`,
@@ -3823,6 +3960,12 @@ function bind() {
   });
   $("btnCols").onclick     = () => openColModal(!colModalOpen());
   $("colClose").onclick    = () => openColModal(false);
+  /* 仕入れ先URLを複数入れるモーダル（v0.98.0） */
+  $("supClose").onclick  = closeSupModal;
+  $("supCancel").onclick = closeSupModal;
+  $("supAdd").onclick    = addSupRow;
+  $("supOk").onclick     = applySupModal;
+  $("supModal").onmousedown = (e) => { if (e.target === $("supModal")) closeSupModal(); };
   $("btnColsDone").onclick = () => openColModal(false);
   $("btnColsReset").onclick = () => {
     if (!confirm("表示する列・並び順・項目名・幅・揃え・行の高さを既定に戻します。よろしいですか？")) return;
@@ -3944,6 +4087,7 @@ function bind() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!$("lightbox").hidden) { closeLightbox(); return; }
+      if (!$("supModal").hidden) { closeSupModal(); return; }
       if (colModalOpen()) { openColModal(false); return; }
       ["rankModal", "cfgModal"].forEach((id) => ($(id).hidden = true));
     }

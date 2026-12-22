@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-22 / 現行版 **v0.97.0**
+最終更新: 2026-12-22 / 現行版 **v0.98.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v0.97.0-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v0.98.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.97.0-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.98.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -309,6 +309,24 @@ const ST_DEFAULT_FIELDS = [
 - 追加した商品・チェックした商品の両方に同じキーで出るので、項目名と幅は自動で共通。
 - `alignStyle` は `textarea` を既に見ているので、揃えの対応は不要だった。
 
+### 3-2c2. 仕入れ先URLを複数（v0.98.0）
+
+**持ち方は「改行区切りの1本の文字列」**。1件だけなら今までと同じ値なので、**移行処理が要らない**のが肝。
+`MULTI_FIELDS`（いまは `urlSupplier` だけ）に入れた項目がこの扱いになる。
+
+- 読み書きは `urlLines(v)`（配列へ）/ `joinUrls(list)`（1本へ）。
+- **編集中は `<input>` に1件目だけを出して、残りは `data-more`（JSON配列）に控える。**
+  `<input>` に改行は入らないので、この形にしてある。保存の `[data-pf]` ループは
+  **`el.dataset.more != null` のときだけ** `joinUrls([value, ...safeMore(el)])` にする。
+  **ここを素の `el.value.trim()` に戻すと2件目以降が消える。**
+- モーダルは `#supModal`（`openSupModal` / `applySupModal`）。決定しても**再描画しない**
+  （打ちかけの他の欄が消えるため）。入力欄の `value` と `data-more`、ボタンの文言だけ書き換える。
+  **確定は行の「保存」を押したとき。**
+- 一覧は `urlCellHtml` が2件以上なら1件目のリンク＋`.url-more`（「複数 N」）を出す。
+  押すと `openUrlMenu()` が `#urlMenu` に全部をリンクで並べる（`#dupMenu` と同じ作り）。
+- **`buildUrlIndex` は行ごとに数える**（`urlLines` で回す）。単一行の項目も1要素になるだけなので共通化できた。
+- `＋商品` の入力行にも同じ「複数」ボタンがあり、追加時に `joinUrls` でまとめている。
+
 ### 3-2c. 仕入れ先URL（v0.94.0）
 
 商品（pick）の3本目のURL。列キーは **`p_surl`**、項目は **`urlSupplier`**。
@@ -595,7 +613,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v0.96.1 項目がぜんぶ青系なら行を青くする（赤の対）
 - v0.96.2 「チェックした商品」の閉じるボタンを分かりやすく／下にも追加
 - v0.96.3 バージョン表示をロゴの右へ移動
-- **v0.97.0 メモ欄を追加／幅のつまみを見つけやすく（最新）**
+- v0.97.0 メモ欄を追加／幅のつまみを見つけやすく
+- **v0.98.0 仕入れ先URLを複数入れられるように（最新）**
 
 ---
 
