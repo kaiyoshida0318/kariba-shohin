@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:07:46.787Z",
+  "updatedAt": "2026-12-22T06:08:33.765Z",
   "fields": [
     {
       "key": "rival",
@@ -1039,7 +1039,7 @@
               "check": "before",
               "buy": "before",
               "sales30": "",
-              "rival": "o_p14mmp",
+              "rival": "o_ww912j",
               "quality": "",
               "st": {}
             },
@@ -1056,7 +1056,7 @@
               "check": "before",
               "buy": "before",
               "sales30": "",
-              "rival": "o_p14mmp",
+              "rival": "o_dn58o9",
               "quality": "",
               "st": {}
             },
@@ -1079,7 +1079,7 @@
             }
           ],
           "createdAt": "2026-09-09T06:26:47.378Z",
-          "updatedAt": "2026-12-22T06:07:42.293Z"
+          "updatedAt": "2026-12-22T06:08:30.736Z"
         },
         {
           "id": "itm_xwroabkf6ox",
