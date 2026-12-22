@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:37:51.963Z",
+  "updatedAt": "2026-12-22T05:37:59.920Z",
   "fields": [
     {
       "key": "rival",
@@ -801,7 +801,7 @@
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/eleplaza/sr241130/?s-id=rk_shop_pc_rnkInShop",
               "imageAmazon": "",
-              "imageRakuten": "",
+              "imageRakuten": "https://shop.r10s.jp/eleplaza/cabinet/09412263/imgrc0090069356.jpg",
               "sales30": "",
               "check": "before",
               "buy": "before",
@@ -811,7 +811,7 @@
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-22T05:37:47.526Z"
+          "updatedAt": "2026-12-22T05:37:55.279Z"
         },
         {
           "id": "itm_z3q7p368bm7",
