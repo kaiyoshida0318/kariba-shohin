@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:31:16.405Z",
+  "updatedAt": "2026-12-22T05:32:11.980Z",
   "fields": [
     {
       "key": "rival",
@@ -729,9 +729,25 @@
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-22",
-          "picks": [],
+          "picks": [
+            {
+              "id": "itm_6q649tloaq2",
+              "addedAt": "2026-12-22",
+              "title": "ホイッスル",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/neshexst/ndew100/",
+              "imageAmazon": "",
+              "imageRakuten": "https://shop.r10s.jp/neshexst/cabinet/12362571/whistle_rakuten_01.jpg",
+              "sales30": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
           "createdAt": "2026-08-27T06:32:15.712Z",
-          "updatedAt": "2026-12-22T05:31:11.708Z"
+          "updatedAt": "2026-12-22T05:32:07.371Z"
         },
         {
           "id": "itm_khs0mzi6m10",
