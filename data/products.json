@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T07:44:04.182Z",
+  "updatedAt": "2026-12-22T07:44:33.440Z",
   "fields": [
     {
       "key": "rival",
@@ -404,17 +404,17 @@
       "items": [
         {
           "id": "itm_9e836ardncz",
-          "name": "",
+          "name": "靴 > 靴ケア用品・アクセサリー > 靴ずれ防止",
           "category": "",
           "image": "",
           "url": "",
           "urlAmazon": "https://www.amazon.co.jp/gp/bestsellers/hpc/169822011",
-          "urlRakuten": "",
+          "urlRakuten": "https://ranking.rakuten.co.jp/daily/402786/",
           "checkNote": "",
           "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-12-22T07:43:48.611Z",
-          "updatedAt": "2026-12-22T07:43:59.519Z",
+          "updatedAt": "2026-12-22T07:44:28.991Z",
           "modes": {},
           "nameAmazon": "足用保護パッド"
         },
