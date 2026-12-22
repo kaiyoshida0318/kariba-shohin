@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:11:18.943Z",
+  "updatedAt": "2026-12-22T05:13:32.485Z",
   "fields": [
     {
       "key": "rival",
@@ -431,7 +431,8 @@
               "buy": "before",
               "rival": "o_p14mmp",
               "quality": "",
-              "st": {}
+              "st": {},
+              "modes": {}
             },
             {
               "id": "itm_krbpa3i25yx",
@@ -483,7 +484,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-22T05:11:15.930Z"
+          "updatedAt": "2026-12-22T05:13:27.918Z"
         },
         {
           "id": "itm_l7plowx4grx",
