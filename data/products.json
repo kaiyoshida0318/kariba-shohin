@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:26:19.394Z",
+  "updatedAt": "2026-12-22T06:26:28.423Z",
   "fields": [
     {
       "key": "rival",
@@ -999,7 +999,7 @@
         {
           "id": "itm_bawcrb3l3be",
           "name": "Raimille",
-          "category": "",
+          "category": "中堅",
           "image": "https://www.rakuten.ne.jp/gold/raimille/compass/shop/img/shop_board.jpg?1719467943",
           "url": "",
           "urlAmazon": "",
@@ -1008,7 +1008,7 @@
           "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-12-22T06:25:37.034Z",
-          "updatedAt": "2026-12-22T06:26:14.880Z",
+          "updatedAt": "2026-12-22T06:26:24.978Z",
           "modes": {},
           "nameAmazon": ""
         },
