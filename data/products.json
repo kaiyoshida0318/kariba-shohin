@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:11:04.783Z",
+  "updatedAt": "2026-12-22T05:11:18.943Z",
   "fields": [
     {
       "key": "rival",
@@ -416,7 +416,7 @@
           "nameAmazon": "スマートウォッチ用ケーブルの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-08-19",
+          "checkedAt": "2026-12-22",
           "picks": [
             {
               "id": "itm_66fjlf3wvzp",
@@ -483,7 +483,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-22T05:11:00.346Z"
+          "updatedAt": "2026-12-22T05:11:15.930Z"
         },
         {
           "id": "itm_l7plowx4grx",
