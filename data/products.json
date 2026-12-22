@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T07:05:36.668Z",
+  "updatedAt": "2026-12-22T07:05:57.945Z",
   "fields": [
     {
       "key": "rival",
@@ -1021,7 +1021,7 @@
               "urlRakuten": "https://item.rakuten.co.jp/norah78/42/?s-id=rk_shop_pc_rnkInShop",
               "urlSupplier": "",
               "imageAmazon": "",
-              "imageRakuten": "",
+              "imageRakuten": "https://image.rakuten.co.jp/norah78/cabinet/08465542/1.jpg",
               "modes": {},
               "title": "歯ぎしり　マウスピース",
               "check": "before",
@@ -1067,7 +1067,7 @@
             }
           ],
           "createdAt": "2026-12-22T06:45:12.032Z",
-          "updatedAt": "2026-12-22T07:05:35.602Z"
+          "updatedAt": "2026-12-22T07:05:54.773Z"
         },
         {
           "id": "itm_44pgydvwwsa",
