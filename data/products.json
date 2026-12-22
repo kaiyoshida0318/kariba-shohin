@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T08:58:48.014Z",
+  "updatedAt": "2026-12-22T09:00:29.128Z",
   "fields": [
     {
       "key": "rival",
@@ -882,8 +882,14 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/eleplaza/ks240229/?s-id=rk_shop_pc_rnkInShop",
-              "suppliers": [],
-              "urlSupplier": "",
+              "suppliers": [
+                {
+                  "url": "https://detail.1688.com/offer/1097776615166.html?spm=a261y.7663282.siteRecommend.34.7fcc7b46s2Vmxu&traceId=213deec917979275452041177e0ed1&spm-auction=1048636471710",
+                  "img": "https://cbu01.alicdn.com/img/ibank/O1CN01QocOwnhhUeF1chua_!!2223367970842-0-cib.jpg_220x220.jpg",
+                  "memo": ""
+                }
+              ],
+              "urlSupplier": "https://detail.1688.com/offer/1097776615166.html?spm=a261y.7663282.siteRecommend.34.7fcc7b46s2Vmxu&traceId=213deec917979275452041177e0ed1&spm-auction=1048636471710",
               "memo": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/eleplaza/cabinet/09412263/imgrc0085612137.jpg",
@@ -923,7 +929,7 @@
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-22T08:58:43.491Z"
+          "updatedAt": "2026-12-22T09:00:24.617Z"
         },
         {
           "id": "itm_z3q7p368bm7",
