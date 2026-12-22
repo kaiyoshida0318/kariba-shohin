@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:40:52.434Z",
+  "updatedAt": "2026-12-22T05:41:24.304Z",
   "fields": [
     {
       "key": "rival",
@@ -896,7 +896,7 @@
             {
               "id": "itm_3rprdjjzgfa",
               "addedAt": "2026-12-22",
-              "title": "",
+              "title": "足の甲 クッション",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/churacy/r100shoe_pad/",
               "imageAmazon": "",
@@ -906,7 +906,8 @@
               "buy": "before",
               "rival": "o_p14mmp",
               "quality": "",
-              "st": {}
+              "st": {},
+              "modes": {}
             },
             {
               "id": "itm_aghajz0h105",
@@ -958,7 +959,7 @@
             }
           ],
           "createdAt": "2026-08-20T03:15:15.528Z",
-          "updatedAt": "2026-12-22T05:40:47.974Z"
+          "updatedAt": "2026-12-22T05:41:19.812Z"
         }
       ]
     },
