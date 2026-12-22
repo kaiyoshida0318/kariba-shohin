@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:40:09.744Z",
+  "updatedAt": "2026-12-22T05:40:52.434Z",
   "fields": [
     {
       "key": "rival",
@@ -894,6 +894,21 @@
           "checkedAt": "2026-08-25",
           "picks": [
             {
+              "id": "itm_3rprdjjzgfa",
+              "addedAt": "2026-12-22",
+              "title": "",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/churacy/r100shoe_pad/",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "sales30": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_aghajz0h105",
               "addedAt": "2026-08-25",
               "urlAmazon": "",
@@ -943,7 +958,7 @@
             }
           ],
           "createdAt": "2026-08-20T03:15:15.528Z",
-          "updatedAt": "2026-08-27T07:12:22.450Z"
+          "updatedAt": "2026-12-22T05:40:47.974Z"
         }
       ]
     },
