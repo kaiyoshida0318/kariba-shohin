@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T07:43:30.644Z",
+  "updatedAt": "2026-12-22T07:44:04.182Z",
   "fields": [
     {
       "key": "rival",
@@ -402,6 +402,22 @@
   "sections": {
     "amazon": {
       "items": [
+        {
+          "id": "itm_9e836ardncz",
+          "name": "",
+          "category": "",
+          "image": "",
+          "url": "",
+          "urlAmazon": "https://www.amazon.co.jp/gp/bestsellers/hpc/169822011",
+          "urlRakuten": "",
+          "checkNote": "",
+          "checkedAt": "2026-12-22",
+          "picks": [],
+          "createdAt": "2026-12-22T07:43:48.611Z",
+          "updatedAt": "2026-12-22T07:43:59.519Z",
+          "modes": {},
+          "nameAmazon": "足用保護パッド"
+        },
         {
           "id": "itm_5czjtwnqio5",
           "name": "TV・オーディオ・カメラ > アクセサリー・部品 > オーディオ用アクセサリー > ヘッドホン・イヤホン用アクセサリー > イヤーピース",
