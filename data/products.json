@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:26:00.131Z",
+  "updatedAt": "2026-12-22T06:26:19.394Z",
   "fields": [
     {
       "key": "rival",
@@ -1000,7 +1000,7 @@
           "id": "itm_bawcrb3l3be",
           "name": "Raimille",
           "category": "",
-          "image": "",
+          "image": "https://www.rakuten.ne.jp/gold/raimille/compass/shop/img/shop_board.jpg?1719467943",
           "url": "",
           "urlAmazon": "",
           "urlRakuten": "https://item.rakuten.co.jp/raimille/atomizer-004/?s-id=rk_shop_pc_rnkInShop",
@@ -1008,7 +1008,7 @@
           "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-12-22T06:25:37.034Z",
-          "updatedAt": "2026-12-22T06:25:55.442Z",
+          "updatedAt": "2026-12-22T06:26:14.880Z",
           "modes": {},
           "nameAmazon": ""
         },
