@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:42:36.133Z",
+  "updatedAt": "2026-12-22T06:45:44.717Z",
   "fields": [
     {
       "key": "rival",
@@ -1002,38 +1002,54 @@
     "rivals": {
       "items": [
         {
+          "id": "itm_jdss6dia9y8",
+          "name": "NORAH",
+          "category": "中堅",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/norah78/logo/logo1.jpg?_ex=128x128",
+          "url": "",
+          "urlAmazon": "",
+          "urlRakuten": "https://item.rakuten.co.jp/norah78/42/?s-id=rk_shop_pc_rnkInShop",
+          "checkNote": "",
+          "checkedAt": "2026-12-22",
+          "picks": [],
+          "createdAt": "2026-12-22T06:45:12.032Z",
+          "updatedAt": "2026-12-22T06:45:40.237Z",
+          "modes": {},
+          "nameAmazon": ""
+        },
+        {
           "id": "itm_44pgydvwwsa",
           "name": "ケイ・ララ 楽天市場店",
-          "category": "",
+          "category": "未分類",
           "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/krara/logo/logo1.jpg?_ex=128x128",
           "url": "",
           "urlAmazon": "",
           "urlRakuten": "https://item.rakuten.co.jp/krara/gol-043/?s-id=rk_shop_pc_rnkInShop",
+          "nameAmazon": "",
+          "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-22",
           "picks": [
             {
               "id": "itm_5943xvxykcv",
               "addedAt": "2026-12-22",
-              "title": "ゴルフマーカー",
               "urlAmazon": "",
               "urlRakuten": "https://www.rakuten.co.jp/krara/",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://image.rakuten.co.jp/krara/cabinet/gol/gol-043.jpg",
-              "urlSupplier": "",
-              "sales30": "",
+              "modes": {},
+              "title": "ゴルフマーカー",
               "check": "before",
               "buy": "before",
+              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
-              "st": {},
-              "modes": {}
+              "st": {}
             }
           ],
           "createdAt": "2026-12-22T06:34:48.442Z",
-          "updatedAt": "2026-12-22T06:37:25.851Z",
-          "modes": {},
-          "nameAmazon": ""
+          "updatedAt": "2026-12-22T06:37:25.851Z"
         },
         {
           "id": "itm_bawcrb3l3be",
@@ -1043,13 +1059,13 @@
           "url": "",
           "urlAmazon": "",
           "urlRakuten": "https://item.rakuten.co.jp/raimille/atomizer-004/?s-id=rk_shop_pc_rnkInShop",
+          "nameAmazon": "",
+          "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-12-22T06:25:37.034Z",
-          "updatedAt": "2026-12-22T06:26:24.978Z",
-          "modes": {},
-          "nameAmazon": ""
+          "updatedAt": "2026-12-22T06:26:24.978Z"
         },
         {
           "id": "itm_5wb9lkau09e",
