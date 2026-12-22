@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "0.99.0";
+const VERSION   = "0.99.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -636,8 +636,9 @@ function normSuppliers(raw, legacy) {
   const src = Array.isArray(raw) ? raw : urlLines(legacy);
   return src
     .map((o) => (typeof o === "string"
-      ? { url: o.trim(), img: "" }
-      : { url: String(o?.url || "").trim(), img: String(o?.img || "").trim() }))
+      ? { url: o.trim(), img: "", memo: "" }
+      : { url: String(o?.url || "").trim(), img: String(o?.img || "").trim(),
+          memo: String(o?.memo || "").slice(0, 500) }))
     .filter((o) => o.url)
     .slice(0, 30);
 }
@@ -757,8 +758,8 @@ function openSupModal(inputEl) {
   supDirty = false;
   const list = safeSup(inputEl);
   if (list.length) list[0] = { ...list[0], url: inputEl.value.trim() };
-  else if (inputEl.value.trim()) list.push({ url: inputEl.value.trim(), img: "" });
-  renderSupRows(list.filter((o) => o.url).length ? list : [{ url: "", img: "" }]);
+  else if (inputEl.value.trim()) list.push({ url: inputEl.value.trim(), img: "", memo: "" });
+  renderSupRows(list.filter((o) => o.url).length ? list : [{ url: "", img: "", memo: "" }]);
   $("supModal").hidden = false;
   setTimeout(() => $("supRows").querySelector(".sup-in")?.focus(), 30);
 }
@@ -779,12 +780,17 @@ function renderSupRows(list) {
       <span class="sup-no">${i + 1}</span>
       <div class="sup-img">${supThumb(o)}</div>
       <div class="sup-fields">
-        <input class="input-sm sup-in" type="url" value="${esc(o.url)}" placeholder="https://…（仕入れ先のページ）">
+        <div class="sup-urlrow">
+          <input class="input-sm sup-in" type="url" value="${esc(o.url)}" placeholder="https://…（仕入れ先のページ）">
+          <a class="sup-open${o.url ? "" : " off"}" href="${esc(o.url || "#")}" target="_blank"
+             rel="noopener noreferrer" title="このページを開く">↗ 開く</a>
+        </div>
         <div class="sup-imgrow">
           <input class="input-sm sup-img-in" type="url" value="${esc(o.img)}" placeholder="画像URL（自動で取れないときはここに貼る）">
           <button type="button" class="btn btn-ghost btn-xs sup-get" title="このURLのページから画像を取り直す">⟳ 画像</button>
         </div>
       </div>
+      <textarea class="sup-memo" placeholder="メモ（価格・MOQ・担当者など）">${esc(o.memo || "")}</textarea>
       <button type="button" class="icon-btn sup-del" title="この行を消す">✕</button>
     </div>`).join("");
 
@@ -797,10 +803,18 @@ function renderSupRows(list) {
       if (now[i]?.url && !confirm(`${i + 1}件目のURLを消します。よろしいですか？\n\n${now[i].url}`)) return;
       now.splice(i, 1);
       supDirty = true;
-      renderSupRows(now.length ? now : [{ url: "", img: "" }]);
+      renderSupRows(now.length ? now : [{ url: "", img: "", memo: "" }]);
+    };
+    const openA = row.querySelector(".sup-open");
+    const syncOpen = () => {
+      const u = urlIn.value.trim();
+      openA.href = u || "#";
+      openA.classList.toggle("off", !u);
     };
     urlIn.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addSupRow(); } };
-    urlIn.oninput = () => { supDirty = true; supCount(); };
+    urlIn.oninput = () => { supDirty = true; supCount(); syncOpen(); };
+    openA.onclick = (e) => { if (openA.classList.contains("off")) e.preventDefault(); };
+    row.querySelector(".sup-memo").oninput = () => { supDirty = true; };
     imgIn.oninput = () => { supDirty = true; paintSupThumb(row); };
     /* URLを入れて離れたら、画像が空のときだけ裏で取りにいく */
     urlIn.onchange = () => { supDirty = true; if (!imgIn.value.trim()) fetchSupImage(row); };
@@ -837,13 +851,14 @@ async function fetchSupImage(row, force) {
 }
 
 const supValues = () => [...$("supRows").querySelectorAll(".sup-row")].map((r) => ({
-  url: r.querySelector(".sup-in").value.trim(),
-  img: r.querySelector(".sup-img-in").value.trim(),
+  url:  r.querySelector(".sup-in").value.trim(),
+  img:  r.querySelector(".sup-img-in").value.trim(),
+  memo: r.querySelector(".sup-memo").value.trim(),
 }));
 
 function addSupRow() {
   supDirty = true;
-  renderSupRows([...supValues(), { url: "", img: "" }]);
+  renderSupRows([...supValues(), { url: "", img: "", memo: "" }]);
   const all = $("supRows").querySelectorAll(".sup-in");
   all[all.length - 1]?.focus();
 }
@@ -882,7 +897,7 @@ function openUrlMenu(btn) {
         ? `<img src="${esc(o.img)}" alt="" loading="lazy" onerror="this.remove()">`
         : `<span class="sup-img-none">画像</span>`}</span>
       <span class="dup-main"><span class="dup-ttl">${esc(prettyUrl(o.url, 48))}</span>
-      <span class="dup-sub">${esc(o.url)}</span></span>
+      <span class="dup-sub">${esc(o.memo || o.url)}</span></span>
       <span class="dup-go">開く →</span></a>`).join("");
   box.hidden = false;
   const r = btn.getBoundingClientRect();

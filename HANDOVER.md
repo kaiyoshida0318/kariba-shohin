@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-22 / 現行版 **v0.99.0**
+最終更新: 2026-12-22 / 現行版 **v0.99.1**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v0.99.0-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v0.99.1-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.99.0-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.99.1-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -311,7 +311,7 @@ const ST_DEFAULT_FIELDS = [
 
 ### 3-2c3. 仕入れ先の画像（v0.99.0）
 
-**持ち方が変わった。`p.suppliers = [{url, img}]` が正**、`p.urlSupplier` は**その写し**
+**持ち方が変わった。`p.suppliers = [{url, img, memo}]` が正**（`memo` は v0.99.1 で追加）、`p.urlSupplier` は**その写し**
 （検索・重複チェック・列表示が文字列を前提にしているため残してある）。
 `normSuppliers(raw, legacy)` が旧い改行文字列からも配列を作るので、**移行処理は要らない**。
 **片方だけ書き換えないこと。** 書くときは必ず `suppliers` と `urlSupplier = supUrls(suppliers)` を揃える。
@@ -326,6 +326,13 @@ const ST_DEFAULT_FIELDS = [
   行の `保存`（件数が減るとき）。**`supDirty` を立て忘れると「やめる」で黙って消える。**
 - モーダルは決定しても**再描画しない**（打ちかけの他の欄が消えるため）。入力欄の `value` /
   `data-sup` / ボタンの文言だけ書き換える。
+- **1行の並びは 番号 / 画像(112px) / [URL＋↗開く ・ 画像URL＋⟳画像] / メモ / ✕**（v0.99.1）。
+  `.sup-open` は `<a target="_blank">`。URLが空のときは `.off` を付けて `pointer-events:none`。
+  **URL欄の `oninput` で href を追従させること**（`syncOpen`）。忘れると古いURLへ飛ぶ。
+- **モーダルは `.modal.modal-sup{max-height:94vh}` ＋ `.sup-rows{flex:1;overflow:auto}`。**
+  「先に一番上から一番下まで大きく出してほしい」というユーザー要望なので、
+  `.sup-rows` に固定の `max-height` を戻さないこと。**セレクタは `.modal.modal-sup`**：
+  `.modal{max-width:640px}` が後ろにあるので、クラス1つでは効かない。
 
 ### 3-2c2. 仕入れ先URLを複数（v0.98.0）
 
@@ -640,7 +647,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v0.96.3 バージョン表示をロゴの右へ移動
 - v0.97.0 メモ欄を追加／幅のつまみを見つけやすく
 - v0.98.0 仕入れ先URLを複数入れられるように
-- **v0.99.0 文字/URL切替を廃止／仕入れ先に画像／消えるときの確認（最新）**
+- v0.99.0 文字/URL切替を廃止／仕入れ先に画像／消えるときの確認
+- **v0.99.1 仕入れ先モーダル: 画像2倍・開くボタン・メモ・高さいっぱい（最新）**
 
 ---
 
