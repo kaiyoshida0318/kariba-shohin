@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:38:19.815Z",
+  "updatedAt": "2026-12-22T06:41:24.772Z",
   "fields": [
     {
       "key": "rival",
@@ -35,6 +35,11 @@
       {
         "v": "o_ww912j",
         "label": "売れそうにない",
+        "color": "red"
+      },
+      {
+        "v": "o_bo9s8j",
+        "label": "単価微妙",
         "color": "red"
       },
       {
