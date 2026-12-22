@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:52:52.225Z",
+  "updatedAt": "2026-12-22T05:54:23.555Z",
   "fields": [
     {
       "key": "rival",
@@ -80,6 +80,11 @@
         "v": "before",
         "label": "買付前",
         "color": "gray"
+      },
+      {
+        "v": "plan",
+        "label": "買付予定",
+        "color": "blue"
       },
       {
         "v": "done",
@@ -369,7 +374,6 @@
       "added": [],
       "pick_amazon": [
         "p_rimg",
-        "p_rurl",
         "p_check",
         "p_buy",
         "a_qual",
@@ -384,6 +388,10 @@
         "a_rival"
       ],
       "pick_rivals": []
+    },
+    "mig": {
+      "surl": true,
+      "buyplan": true
     }
   },
   "sections": {
@@ -423,6 +431,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "https://www.amazon.co.jp/%E3%82%A2%E3%83%83%E3%83%97%E3%83%AB%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81%E7%94%A8-USB-C%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-%E3%82%A2%E3%83%83%E3%83%97%E3%83%AB%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81-%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%AC%E3%82%B9%E7%A3%81%E6%B0%97%E5%85%85%E9%9B%BB-%E3%82%A2%E3%83%83%E3%83%97%E3%82%B0%E3%83%AC%E3%83%BC%E3%83%89%E7%89%88/dp/B0H82CMVND/ref=zg_bs_g_14616559051_d_sccl_7/358-4793265-5585447?th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/71Mce2pcq1L._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -439,6 +448,7 @@
               "addedAt": "2026-12-21",
               "urlAmazon": "https://www.amazon.co.jp/Xiaomi-Smart-%E5%85%85%E9%9B%BB%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-%E4%B8%A6%E8%A1%8C%E8%BC%B8%E5%85%A5%E5%93%81-USB%E5%85%85%E9%9B%BB/dp/B0H43W21B3/ref=zg_bs_g_14616559051_d_sccl_16/358-4793265-5585447?th=1",
               "urlRakuten": "https://detail.1688.com/offer/852070416472.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/513Qhx4SyjL._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -455,6 +465,7 @@
               "addedAt": "2026-08-19",
               "urlAmazon": "https://www.amazon.co.jp/%E3%82%AC%E3%83%BC%E3%83%9F%E3%83%B3%E5%85%85%E9%9B%BB%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-GARMIN%E3%82%B9%E3%83%9E%E3%83%BC%E3%83%88%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81%E5%85%85%E9%9B%BB%E5%99%A8-%E3%83%81%E3%83%A3%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E3%82%B1%E3%83%BC%E3%83%96-Forerunner-Vivoactive/dp/B0FJ23374F/ref=zg_bs_g_14616559051_d_sccl_4/355-8190517-1304632?th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://images-fe.ssl-images-amazon.com/images/I/616cSzDOwqL._AC_UL600_SR600,400_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -471,6 +482,7 @@
               "addedAt": "2026-08-19",
               "urlAmazon": "https://www.amazon.co.jp/UrbanPulse-Google-%E3%83%9E%E3%82%B0%E3%83%8D%E3%83%83%E3%83%88%E5%85%85%E9%9B%BB%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-%E6%8C%81%E3%81%A1%E9%81%8B%E3%81%B3%E3%81%AB%E4%BE%BF%E5%88%A9-Type-C/dp/B0DK4HCR2K/ref=zg_bs_g_14616559051_d_sccl_10/355-0893691-4316449?th=1",
               "urlRakuten": "https://item.rakuten.co.jp/nnbay/pixelwatch2-cable/",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/513eXe95hcL._AC_SL1200_.jpg",
               "imageRakuten": "https://shop.r10s.jp/nnbay/cabinet/sumaho-sonota/sonota/pw2c_new1.jpg",
               "modes": {},
@@ -520,6 +532,7 @@
               "addedAt": "2026-08-20",
               "urlAmazon": "https://www.amazon.co.jp/YealRed-Garmin-Vivoactive-vivoactive-%E4%BF%9D%E8%AD%B7%E3%82%B1%E3%83%BC%E3%82%B9%EF%BC%88%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%EF%BC%89/dp/B0DL5PQB3Y/ref=zg_bs_g_14616561051_d_sccl_21/355-0893691-4316449?th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/61wEzhIpBiL._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -536,6 +549,7 @@
               "addedAt": "2026-08-20",
               "urlAmazon": "https://www.amazon.co.jp/TEMEDO-%E3%83%94%E3%82%AF%E3%82%BB%E3%83%AB%E3%82%A6%E3%82%A9%E3%83%83%E3%83%814-Google-%E3%82%B0%E3%83%BC%E3%82%B0%E3%83%AB%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81-pixel%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81/dp/B0FRM5YFLF/ref=zg_bs_g_14616561051_d_sccl_22/355-0893691-4316449?th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/61rHzyh301L._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -569,6 +583,7 @@
               "addedAt": "2026-08-20",
               "urlAmazon": "https://www.amazon.co.jp/Dikeshgu-Xiaomi-10%E4%BA%A4%E6%8F%9B%E3%83%90%E3%83%B3%E3%83%89-%E3%82%B7%E3%83%A3%E3%82%AA%E3%83%9F%E3%82%B9%E3%83%9E%E3%83%BC%E3%83%88%E3%83%90%E3%83%B3%E3%83%8910-8%E6%9B%BF%E3%81%88%E3%83%90%E3%83%B3%E3%83%89/dp/B0GT4P3GN2/ref=zg_bs_g_18195127051_d_sccl_19/355-8190517-1304632?th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/61BCdw3T2aL._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -602,6 +617,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "https://www.amazon.co.jp/Lix-Rix-%E3%82%B9%E3%83%91%E3%82%A4%E3%83%A9%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89-%E3%82%AB%E3%83%BC%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89-%E5%B0%8F%E7%89%A9%E3%81%AE%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2/dp/B08SBXRJ5M/ref=zg_bs_g_16397314051_d_sccl_6/358-4793265-5585447?th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/61UKSsYqgKL._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -635,6 +651,7 @@
               "addedAt": "2026-12-21",
               "urlAmazon": "https://www.amazon.co.jp/BINGPET-airtag-Airtag%E5%AF%BE%E5%BF%9C-%E3%82%BB%E3%83%BC%E3%83%95%E3%83%86%E3%82%A3%E3%83%90%E3%83%83%E3%82%AF%E3%83%AB-%E5%8F%AF%E6%84%9B%E3%81%84%E9%A6%96%E9%A3%BE%E3%82%8A/dp/B0C5R2R7LD/ref=zg_bs_g_2155362051_d_sccl_10/358-4793265-5585447?th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/71Pgf2NuV-L._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -651,6 +668,7 @@
               "addedAt": "2026-08-20",
               "urlAmazon": "https://www.amazon.co.jp/BINGPET-airtag-Airtag%E5%AF%BE%E5%BF%9C-%E3%82%BB%E3%83%BC%E3%83%95%E3%83%86%E3%82%A3%E3%83%90%E3%83%83%E3%82%AF%E3%83%AB-%E5%8F%AF%E6%84%9B%E3%81%84%E9%A6%96%E9%A3%BE%E3%82%8A/dp/B0C5R5M23J/ref=sr_1_1_sspa?dib=eyJ2IjoiMSJ9.9f7bxHMncc7DTqr9ITwtGlfx5j21oQ5oIwxThhfFid7qQWCBMoKts20217VV5k6RYVWfh5ZkX9ziohKhGgWgl_jwD09OLv96_xLRLhtHtbArgQBNT7TuoEMIO3fbkFC-d6w3B6O48hnJgLqbAhcaht-rITtxttE4XrnEorPzbvSE3yN-b299IVd20AJuiwxy93T31GBdQOLz2SmfzgD04hSG1TrWcxLRO4sasNFTStVUbgc6N3iATCnteq2uMRXwPRWUG0Xe8sQO949g2GugMtWT3w8fmdlySGNp7baow9U.F_hBC8fjMqO9H22yGEEExtYlcbT9UO_CHpMHkycJeqI&dib_tag=se&keywords=airtag%E3%83%9A%E3%83%83%E3%83%88%E7%94%A8%E9%A6%96%E8%BC%AA&qid=1787207200&sr=8-1-spons&sp_csd=d2lkZ2V0TmFtZT1zcF9hdGY&th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/71XNdNQ6YeL._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -667,6 +685,7 @@
               "addedAt": "2026-08-20",
               "urlAmazon": "https://www.amazon.co.jp/Airtag-%E3%82%A6%E3%82%A9%E3%83%AC%E3%83%83%E3%83%88%E3%83%9B%E3%83%AB%E3%83%80%E3%83%BC-2%E5%80%8B%E3%83%91%E3%83%83%E3%82%AF-%E3%83%91%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88%E3%80%81%E3%83%8F%E3%83%B3%E3%83%89%E3%83%90%E3%83%83%E3%82%B0%E3%80%81%E3%83%90%E3%83%83%E3%82%AF%E3%83%91%E3%83%83%E3%82%AF%E8%B2%A1%E5%B8%83%E3%80%81%E3%82%AF%E3%83%A9%E3%83%83%E3%83%81%E3%80%81%E3%83%9D%E3%82%B1%E3%83%83%E3%83%88%E7%94%A8-%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%80%81Airtag%E3%81%AF%E5%90%AB%E3%81%BE%E3%82%8C%E3%81%A6%E3%81%84%E3%81%BE%E3%81%9B%E3%82%93/dp/B0D925HGJM/ref=sr_1_9?dib=eyJ2IjoiMSJ9.9f7bxHMncc7DTqr9ITwtGlfx5j21oQ5oIwxThhfFid7qQWCBMoKts20217VV5k6RYVWfh5ZkX9ziohKhGgWgl_jwD09OLv96_xLRLhtHtbArgQBNT7TuoEMIO3fbkFC-d6w3B6O48hnJgLqbAhcaht-rITtxttE4XrnEorPzbvSE3yN-b299IVd20AJuiwxy93T31GBdQOLz2SmfzgD04hSG1TrWcxLRO4sasNFTStVUbgc6N3iATCnteq2uMRXwPRWUG0Xe8sQO949g2GugMtWT3w8fmdlySGNp7baow9U.F_hBC8fjMqO9H22yGEEExtYlcbT9UO_CHpMHkycJeqI&dib_tag=se&keywords=airtag%E3%83%9A%E3%83%83%E3%83%88%E7%94%A8%E9%A6%96%E8%BC%AA&qid=1787207200&sr=8-9&th=1",
               "urlRakuten": "",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/61il31UO0vL._AC_SL1500_.jpg",
               "imageRakuten": "",
               "modes": {},
@@ -683,6 +702,7 @@
               "addedAt": "2026-08-20",
               "urlAmazon": "https://www.amazon.co.jp/JEDirect-AirTag-%E3%82%AD%E3%83%BC%E3%83%81%E3%82%A7%E3%83%BC%E3%83%B3%E4%BB%98%E3%81%8D-%E5%85%A8%E9%9D%A2%E3%81%AB%E5%82%B7%E3%81%A4%E3%81%91%E9%98%B2%E6%AD%A2-Tag%E3%82%AD%E3%83%BC%E3%83%AA%E3%83%B3%E3%82%B0%E3%83%9B%E3%83%AB%E3%83%80%E3%83%BC%E3%82%AB%E3%83%90%E3%83%BC/dp/B0CFXKMLJZ/ref=sr_1_12_sspa?dib=eyJ2IjoiMSJ9.9f7bxHMncc7DTqr9ITwtGlfx5j21oQ5oIwxThhfFid7qQWCBMoKts20217VV5k6RYVWfh5ZkX9ziohKhGgWgl_jwD09OLv96_xLRLhtHtbArgQBNT7TuoEMIO3fbkFC-d6w3B6O48hnJgLqbAhcaht-rITtxttE4XrnEorPzbvSE3yN-b299IVd20AJuiwxy93T31GBdQOLz2SmfzgD04hSG1TrWcxLRO4sasNFTStVUbgc6N3iATCnteq2uMRXwPRWUG0Xe8sQO949g2GugMtWT3w8fmdlySGNp7baow9U.F_hBC8fjMqO9H22yGEEExtYlcbT9UO_CHpMHkycJeqI&dib_tag=se&keywords=airtag%E3%83%9A%E3%83%83%E3%83%88%E7%94%A8%E9%A6%96%E8%BC%AA&qid=1787207200&sr=8-12-spons&sp_csd=d2lkZ2V0TmFtZT1zcF9tdGY&th=1",
               "urlRakuten": "https://ranking.rakuten.co.jp/keyword/airtag_case/",
+              "urlSupplier": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/71LpeHSk79L._AC_SL1500_.jpg",
               "imageRakuten": "https://r.r10s.jp/com/img/home/logo/ogp.png",
               "modes": {},
@@ -736,6 +756,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/neshexst/ndew100/",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/neshexst/cabinet/12362571/whistle_rakuten_01.jpg",
               "modes": {},
@@ -769,6 +790,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/lily-story/220103/",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://tshop.r10s.jp/lily-story/cabinet/10262409/220103/220103_1_3p25m.jpg",
               "modes": {},
@@ -802,6 +824,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/eleplaza/ks240229/?s-id=rk_shop_pc_rnkInShop",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/eleplaza/cabinet/09412263/imgrc0085612137.jpg",
               "modes": {},
@@ -818,6 +841,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/eleplaza/sr241130/?s-id=rk_shop_pc_rnkInShop",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/eleplaza/cabinet/09412263/imgrc0090069356.jpg",
               "modes": {},
@@ -901,6 +925,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/churacy/r100shoe_pad/",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "",
               "modes": {},
@@ -917,6 +942,7 @@
               "addedAt": "2026-08-25",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/inso-ru/sizeadjustment_2and3/",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/inso-ru/cabinet/shohin/moxibustion/size23set_08.jpg",
               "modes": {},
@@ -933,12 +959,13 @@
               "addedAt": "2026-08-20",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/insole-phoenix/ys00028/",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/insole-phoenix/cabinet/10095176/1-ys00028.jpg",
               "modes": {},
               "title": "サンダル用 インソール",
               "check": "after",
-              "buy": "before",
+              "buy": "plan",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -949,6 +976,7 @@
               "addedAt": "2026-08-20",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/tujya666/p241203091253299/",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/tujya666/cabinet/12291642/0722-080302_4.jpg",
               "modes": {},
@@ -962,7 +990,7 @@
             }
           ],
           "createdAt": "2026-08-20T03:15:15.528Z",
-          "updatedAt": "2026-12-22T05:41:19.812Z"
+          "updatedAt": "2026-12-22T05:54:20.852Z"
         }
       ]
     },
@@ -986,6 +1014,7 @@
               "addedAt": "2026-09-09",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/gs-b18/?s-id=rk_shop_pc_rnkInShop",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/09368504/gs-b18-k5-1-6.jpg",
               "modes": {},
@@ -1002,6 +1031,7 @@
               "addedAt": "2026-09-09",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/ca-001/?s-id=rk_shop_pc_rnkInShop",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/07176189/ca-1-6.jpg",
               "modes": {},
@@ -1018,6 +1048,7 @@
               "addedAt": "2026-09-09",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/gs-b31/?s-id=rk_shop_pc_rnkInShop",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/09368504/gs-b31-k-1-6.jpg",
               "modes": {},
@@ -1034,6 +1065,7 @@
               "addedAt": "2026-09-09",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/ca-010/?variantId=4804&s-id=step0_pc_itemname",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/07176189/ca-010-1-6.jpg",
               "modes": {},
@@ -1083,6 +1115,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/shotr-/pinrock/?s-id=rk_shop_pc_rnkInShop",
+              "urlSupplier": "",
               "imageAmazon": "",
               "imageRakuten": "",
               "modes": {},
@@ -1119,6 +1152,9 @@
           "updatedAt": "2026-08-20T07:23:44.222Z"
         }
       ]
+    },
+    "buylist": {
+      "items": []
     }
   }
 }
