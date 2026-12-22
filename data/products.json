@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:43:23.716Z",
+  "updatedAt": "2026-09-09T06:34:12.530Z",
   "fields": [
     {
       "key": "rival",
@@ -400,10 +400,10 @@
           "nameAmazon": "イヤーピースの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-21",
+          "checkedAt": "2026-08-26",
           "picks": [],
           "createdAt": "2026-08-26T07:52:39.941Z",
-          "updatedAt": "2026-12-21T08:29:41.055Z"
+          "updatedAt": "2026-08-26T07:55:06.760Z"
         },
         {
           "id": "itm_f8u59p96341",
@@ -416,40 +416,8 @@
           "nameAmazon": "スマートウォッチ用ケーブルの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-08-19",
           "picks": [
-            {
-              "id": "itm_66fjlf3wvzp",
-              "addedAt": "2026-12-22",
-              "title": "Apple watch 充電器",
-              "urlAmazon": "https://www.amazon.co.jp/%E3%82%A2%E3%83%83%E3%83%97%E3%83%AB%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81%E7%94%A8-USB-C%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-%E3%82%A2%E3%83%83%E3%83%97%E3%83%AB%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81-%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%AC%E3%82%B9%E7%A3%81%E6%B0%97%E5%85%85%E9%9B%BB-%E3%82%A2%E3%83%83%E3%83%97%E3%82%B0%E3%83%AC%E3%83%BC%E3%83%89%E7%89%88/dp/B0H82CMVND/ref=zg_bs_g_14616559051_d_sccl_7/358-4793265-5585447?th=1",
-              "urlRakuten": "",
-              "imageAmazon": "https://m.media-amazon.com/images/I/71Mce2pcq1L._AC_SL1500_.jpg",
-              "imageRakuten": "",
-              "sales30": "828",
-              "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {},
-              "modes": {}
-            },
-            {
-              "id": "itm_krbpa3i25yx",
-              "addedAt": "2026-12-21",
-              "urlAmazon": "https://www.amazon.co.jp/Xiaomi-Smart-%E5%85%85%E9%9B%BB%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-%E4%B8%A6%E8%A1%8C%E8%BC%B8%E5%85%A5%E5%93%81-USB%E5%85%85%E9%9B%BB/dp/B0H43W21B3/ref=zg_bs_g_14616559051_d_sccl_16/358-4793265-5585447?th=1",
-              "urlRakuten": "https://detail.1688.com/offer/852070416472.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-              "imageAmazon": "https://m.media-amazon.com/images/I/513Qhx4SyjL._AC_SL1500_.jpg",
-              "imageRakuten": "",
-              "modes": {},
-              "title": "シャオミ ケーブル",
-              "check": "before",
-              "buy": "before",
-              "sales30": "330",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {}
-            },
             {
               "id": "itm_o7c1yr9ubys",
               "addedAt": "2026-08-19",
@@ -484,7 +452,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-22T05:13:27.918Z"
+          "updatedAt": "2026-08-26T07:46:40.209Z"
         },
         {
           "id": "itm_l7plowx4grx",
@@ -497,10 +465,10 @@
           "nameAmazon": "スマートウォッチ用スクリーンプロテクター・ホイルの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-08-19",
           "picks": [],
           "createdAt": "2026-08-19T02:57:53.133Z",
-          "updatedAt": "2026-12-22T05:14:53.463Z"
+          "updatedAt": "2026-08-26T05:19:47.820Z"
         },
         {
           "id": "itm_ku2gtnx7no2",
@@ -513,7 +481,7 @@
           "nameAmazon": "スマートウォッチケースの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-21",
+          "checkedAt": "2026-08-20",
           "picks": [
             {
               "id": "itm_gz93e9c9zyo",
@@ -549,7 +517,7 @@
             }
           ],
           "createdAt": "2026-08-20T05:08:00.530Z",
-          "updatedAt": "2026-12-21T08:30:04.626Z"
+          "updatedAt": "2026-08-26T06:25:39.936Z"
         },
         {
           "id": "itm_d19g7p56jye",
@@ -562,7 +530,7 @@
           "nameAmazon": "スマートウォッチ交換ベルトの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-08-19",
           "picks": [
             {
               "id": "itm_u66ago127zf",
@@ -582,7 +550,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:59:30.566Z",
-          "updatedAt": "2026-12-22T05:15:50.986Z"
+          "updatedAt": "2026-08-26T05:10:47.331Z"
         },
         {
           "id": "itm_c0u7ctd2eau",
@@ -595,26 +563,10 @@
           "nameAmazon": "アクセサリ・カラビナキーチェーンの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
-          "picks": [
-            {
-              "id": "itm_j0qgd584vj8",
-              "addedAt": "2026-12-22",
-              "title": "スパイラルコード コイルチェーン",
-              "urlAmazon": "https://www.amazon.co.jp/Lix-Rix-%E3%82%B9%E3%83%91%E3%82%A4%E3%83%A9%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89-%E3%82%AB%E3%83%BC%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89-%E5%B0%8F%E7%89%A9%E3%81%AE%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2/dp/B08SBXRJ5M/ref=zg_bs_g_16397314051_d_sccl_6/358-4793265-5585447?th=1",
-              "urlRakuten": "",
-              "imageAmazon": "https://m.media-amazon.com/images/I/61UKSsYqgKL._AC_SL1500_.jpg",
-              "imageRakuten": "",
-              "sales30": "",
-              "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {}
-            }
-          ],
+          "checkedAt": "2026-08-19",
+          "picks": [],
           "createdAt": "2026-08-19T09:28:11.238Z",
-          "updatedAt": "2026-12-22T05:36:38.936Z"
+          "updatedAt": "2026-08-26T05:10:37.314Z"
         },
         {
           "id": "itm_5t0ipbd3tqv",
@@ -627,24 +579,8 @@
           "nameAmazon": "猫用首輪の売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-21",
+          "checkedAt": "2026-08-20",
           "picks": [
-            {
-              "id": "itm_vdvgh9d8mb8",
-              "addedAt": "2026-12-21",
-              "urlAmazon": "https://www.amazon.co.jp/BINGPET-airtag-Airtag%E5%AF%BE%E5%BF%9C-%E3%82%BB%E3%83%BC%E3%83%95%E3%83%86%E3%82%A3%E3%83%90%E3%83%83%E3%82%AF%E3%83%AB-%E5%8F%AF%E6%84%9B%E3%81%84%E9%A6%96%E9%A3%BE%E3%82%8A/dp/B0C5R2R7LD/ref=zg_bs_g_2155362051_d_sccl_10/358-4793265-5585447?th=1",
-              "urlRakuten": "",
-              "imageAmazon": "https://m.media-amazon.com/images/I/71Pgf2NuV-L._AC_SL1500_.jpg",
-              "imageRakuten": "",
-              "modes": {},
-              "title": "猫用首輪　airtag",
-              "check": "before",
-              "buy": "before",
-              "sales30": "",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {}
-            },
             {
               "id": "itm_cqg0js68e6n",
               "addedAt": "2026-08-20",
@@ -695,7 +631,7 @@
             }
           ],
           "createdAt": "2026-08-20T06:29:00.631Z",
-          "updatedAt": "2026-12-21T08:48:12.789Z"
+          "updatedAt": "2026-08-26T06:13:45.711Z"
         }
       ]
     },
@@ -712,10 +648,10 @@
           "nameAmazon": "コンセントガードの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-08-28",
           "picks": [],
           "createdAt": "2026-08-27T06:51:54.343Z",
-          "updatedAt": "2026-12-22T05:28:11.363Z"
+          "updatedAt": "2026-08-28T03:40:33.210Z"
         },
         {
           "id": "itm_lqfi703ayxs",
@@ -728,26 +664,10 @@
           "nameAmazon": "アウトドア用ホイッスル",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
-          "picks": [
-            {
-              "id": "itm_6q649tloaq2",
-              "addedAt": "2026-12-22",
-              "title": "ホイッスル",
-              "urlAmazon": "",
-              "urlRakuten": "https://item.rakuten.co.jp/neshexst/ndew100/",
-              "imageAmazon": "",
-              "imageRakuten": "https://shop.r10s.jp/neshexst/cabinet/12362571/whistle_rakuten_01.jpg",
-              "sales30": "",
-              "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {}
-            }
-          ],
+          "checkedAt": "2026-08-27",
+          "picks": [],
           "createdAt": "2026-08-27T06:32:15.712Z",
-          "updatedAt": "2026-12-22T05:32:07.371Z"
+          "updatedAt": "2026-08-27T06:32:50.759Z"
         },
         {
           "id": "itm_khs0mzi6m10",
@@ -760,26 +680,10 @@
           "nameAmazon": "アウトドア用ホイッスル",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
-          "picks": [
-            {
-              "id": "itm_xu461xfrbpw",
-              "addedAt": "2026-12-22",
-              "title": "ホイッスル",
-              "urlAmazon": "",
-              "urlRakuten": "https://item.rakuten.co.jp/lily-story/220103/",
-              "imageAmazon": "",
-              "imageRakuten": "https://tshop.r10s.jp/lily-story/cabinet/10262409/220103/220103_1_3p25m.jpg",
-              "sales30": "",
-              "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {}
-            }
-          ],
+          "checkedAt": "2026-08-27",
+          "picks": [],
           "createdAt": "2026-08-27T06:28:52.356Z",
-          "updatedAt": "2026-12-22T05:36:50.207Z"
+          "updatedAt": "2026-08-27T06:30:16.898Z"
         },
         {
           "id": "itm_mpff4sc7s84",
@@ -792,43 +696,10 @@
           "nameAmazon": "最新リリース: シューケア の新着ランキングです。",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
-          "picks": [
-            {
-              "id": "itm_r793qr3w3u0",
-              "addedAt": "2026-12-22",
-              "title": "かかと　補修",
-              "urlAmazon": "",
-              "urlRakuten": "https://item.rakuten.co.jp/eleplaza/ks240229/?s-id=rk_shop_pc_rnkInShop",
-              "imageAmazon": "",
-              "imageRakuten": "https://shop.r10s.jp/eleplaza/cabinet/09412263/imgrc0085612137.jpg",
-              "sales30": "",
-              "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {},
-              "modes": {}
-            },
-            {
-              "id": "itm_76a3fdavl6u",
-              "addedAt": "2026-12-22",
-              "title": "シルバークロス",
-              "urlAmazon": "",
-              "urlRakuten": "https://item.rakuten.co.jp/eleplaza/sr241130/?s-id=rk_shop_pc_rnkInShop",
-              "imageAmazon": "",
-              "imageRakuten": "https://shop.r10s.jp/eleplaza/cabinet/09412263/imgrc0090069356.jpg",
-              "sales30": "",
-              "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {},
-              "modes": {}
-            }
-          ],
+          "checkedAt": "2026-08-26",
+          "picks": [],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-22T05:40:06.025Z"
+          "updatedAt": "2026-08-27T06:30:41.680Z"
         },
         {
           "id": "itm_z3q7p368bm7",
@@ -841,10 +712,10 @@
           "nameAmazon": "外反母趾・内反小趾用サポーターの人気ギフトランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-08-26",
           "picks": [],
           "createdAt": "2026-08-26T02:58:34.831Z",
-          "updatedAt": "2026-12-22T05:40:07.851Z"
+          "updatedAt": "2026-08-27T07:16:57.457Z"
         },
         {
           "id": "itm_g6va2jv33n9",
@@ -859,10 +730,10 @@
             "urlAmazon": "text"
           },
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-08-28",
           "picks": [],
           "createdAt": "2026-08-26T02:54:31.221Z",
-          "updatedAt": "2026-12-22T05:29:29.707Z"
+          "updatedAt": "2026-08-28T03:37:20.993Z"
         },
         {
           "id": "itm_se7mgyhsmi8",
@@ -875,10 +746,10 @@
           "nameAmazon": "ベビー用手袋・ミトンの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-08-28",
           "picks": [],
           "createdAt": "2026-08-19T07:56:36.464Z",
-          "updatedAt": "2026-12-22T05:30:04.710Z"
+          "updatedAt": "2026-08-28T03:40:01.627Z"
         },
         {
           "id": "itm_iynsrce6nrc",
@@ -893,22 +764,6 @@
           "checkNote": "",
           "checkedAt": "2026-08-25",
           "picks": [
-            {
-              "id": "itm_3rprdjjzgfa",
-              "addedAt": "2026-12-22",
-              "title": "足の甲 クッション",
-              "urlAmazon": "",
-              "urlRakuten": "https://item.rakuten.co.jp/churacy/r100shoe_pad/",
-              "imageAmazon": "",
-              "imageRakuten": "",
-              "sales30": "",
-              "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {},
-              "modes": {}
-            },
             {
               "id": "itm_aghajz0h105",
               "addedAt": "2026-08-25",
@@ -959,7 +814,7 @@
             }
           ],
           "createdAt": "2026-08-20T03:15:15.528Z",
-          "updatedAt": "2026-12-22T05:41:19.812Z"
+          "updatedAt": "2026-08-27T07:12:22.450Z"
         }
       ]
     },
@@ -973,23 +828,20 @@
           "url": "",
           "urlAmazon": "",
           "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/ca-010/",
-          "nameAmazon": "",
-          "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-09-09",
           "picks": [
             {
               "id": "itm_cqhltoq3fwh",
               "addedAt": "2026-09-09",
+              "title": "DW-5600E/DW-6900",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/gs-b18/?s-id=rk_shop_pc_rnkInShop",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/09368504/gs-b18-k5-1-6.jpg",
-              "modes": {},
-              "title": "DW-5600E/DW-6900",
+              "sales30": "",
               "check": "before",
               "buy": "before",
-              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
@@ -997,15 +849,14 @@
             {
               "id": "itm_vl78qc90kuc",
               "addedAt": "2026-09-09",
+              "title": "チープ カシオ ベルト 18mm 20mm 22mm",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/ca-001/?s-id=rk_shop_pc_rnkInShop",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/07176189/ca-1-6.jpg",
-              "modes": {},
-              "title": "チープ カシオ ベルト 18mm 20mm 22mm",
+              "sales30": "",
               "check": "before",
               "buy": "before",
-              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
@@ -1013,15 +864,14 @@
             {
               "id": "itm_y1cf07cy2yq",
               "addedAt": "2026-09-09",
+              "title": "Gショック AW-590 ベルト",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/gs-b31/?s-id=rk_shop_pc_rnkInShop",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/09368504/gs-b31-k-1-6.jpg",
-              "modes": {},
-              "title": "Gショック AW-590 ベルト",
+              "sales30": "",
               "check": "before",
               "buy": "before",
-              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
@@ -1029,22 +879,23 @@
             {
               "id": "itm_o8kpxvtxcua",
               "addedAt": "2026-09-09",
+              "title": "カシオ MQ24 ベルト",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/ca-010/?variantId=4804&s-id=step0_pc_itemname",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/07176189/ca-010-1-6.jpg",
-              "modes": {},
-              "title": "カシオ MQ24 ベルト",
+              "sales30": "",
               "check": "before",
               "buy": "before",
-              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
             }
           ],
           "createdAt": "2026-09-09T06:26:47.378Z",
-          "updatedAt": "2026-12-22T05:42:21.750Z"
+          "updatedAt": "2026-09-09T06:34:07.553Z",
+          "modes": {},
+          "nameAmazon": ""
         },
         {
           "id": "itm_xwroabkf6ox",
@@ -1057,10 +908,10 @@
           "nameAmazon": "",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-12-22",
+          "checkedAt": "2026-08-26",
           "picks": [],
           "createdAt": "2026-08-26T07:43:51.201Z",
-          "updatedAt": "2026-12-22T05:42:22.125Z"
+          "updatedAt": "2026-08-26T07:44:15.756Z"
         },
         {
           "id": "itm_7ah1fntlc4x",
@@ -1074,25 +925,9 @@
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-08-26",
-          "picks": [
-            {
-              "id": "itm_oie8g7b2p2m",
-              "addedAt": "2026-12-22",
-              "title": "ピンロックシート",
-              "urlAmazon": "",
-              "urlRakuten": "https://item.rakuten.co.jp/shotr-/pinrock/?s-id=rk_shop_pc_rnkInShop",
-              "imageAmazon": "",
-              "imageRakuten": "",
-              "sales30": "",
-              "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
-              "st": {}
-            }
-          ],
+          "picks": [],
           "createdAt": "2026-08-26T02:40:42.417Z",
-          "updatedAt": "2026-12-22T05:43:19.150Z"
+          "updatedAt": "2026-08-26T07:39:18.748Z"
         }
       ]
     },

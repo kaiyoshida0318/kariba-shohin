@@ -1,6 +1,6 @@
 # セットアップ手順
 
-リポジトリ `syohin-junkai`（Public）+ GitHub Pages で公開する構成。
+リポジトリ `shohin-junkai`（Public）+ GitHub Pages で公開する構成。
 Publicなので中身は誰でも見られる。非公開にしたい情報は書かないこと。
 
 ---
@@ -33,7 +33,7 @@ data/products.json
 3. **Save**（初回は1〜2分かかる）
 
 ```
-https://kaiyoshida0318.github.io/syohin-junkai/
+https://kaiyoshida0318.github.io/shohin-junkai/
 ```
 
 ---
@@ -44,9 +44,9 @@ https://kaiyoshida0318.github.io/syohin-junkai/
 
 1. https://github.com/settings/personal-access-tokens/new
 2. 入力する
-   - **Token name**: `syohin-junkai`
+   - **Token name**: `shohin-junkai`
    - **Expiration**: 1年など
-   - **Repository access**: **Only select repositories** → `syohin-junkai`
+   - **Repository access**: **Only select repositories** → `shohin-junkai`
    - **Repository permissions** → **Contents** を **Read and write**
      （`Metadata: Read-only` が自動で付くのはそのまま。他はNo access）
 3. **Generate token** → 表示された `github_pat_…` をその場でコピー
@@ -62,7 +62,7 @@ https://kaiyoshida0318.github.io/syohin-junkai/
 1. Pages のURLを開く
 2. 右上 **⚙️ 設定**
    - オーナー: `kaiyoshida0318`
-   - リポジトリ: `syohin-junkai`
+   - リポジトリ: `shohin-junkai`
    - ブランチ: `main`
    - Personal Access Token: コピーしたもの
 3. **⤓ GitHubから読み込む** →「読み込み完了」が出れば疎通OK
@@ -108,22 +108,26 @@ AmazonアソシエイトのトラッキングID（`yourname-22` の形）を持�
 
 ---
 
-## 付録: リポジトリ名を変えたとき（`kataban-kakunin` → `syohin-junkai`）
+## 付録: リポジトリ名を変えたとき（`kataban-kakunin` → `shohin-junkai`）
 
-GitHubのリネームは**中身を作り直さなくてよい**。コミット履歴もIssueもそのまま引き継がれる。
+**実施済み（2026-12）。** GitHubのリネームは中身を作り直さなくてよく、コミット履歴もIssueもそのまま引き継がれる。
 
-1. リポジトリの **Settings → General** → いちばん上の **Repository name** を `syohin-junkai` に → **Rename**
+> ⚠️ **旧名でもアクセスできてしまうので注意。** GitHubはリネーム後も旧名からの転送を残すため、
+> `kataban-kakunin` で clone も API も通ってしまう（同じコミットが返る）。
+> 「旧名で動いた＝まだリネームしていない」ではない。**今の名前は Settings → General で確かめること。**
+
+1. リポジトリの **Settings → General** → いちばん上の **Repository name** を `shohin-junkai` に → **Rename**
 2. **Pages のURLが変わる。** ブックマークを取り直すこと
 
    ```
    旧: https://kaiyoshida0318.github.io/kataban-kakunin/
-   新: https://kaiyoshida0318.github.io/syohin-junkai/
+   新: https://kaiyoshida0318.github.io/shohin-junkai/
    ```
 
    GitHubは旧リポジトリの**ページ**（github.com/…）へのアクセスは新しい方へ転送してくれるが、
    **Pagesの公開URLの転送はあてにしない**。新しいURLを開き直す。
    Pages自体の設定（Deploy from a branch / main / root）は引き継がれるので触らなくてよい。
-3. **アプリの ⚙️設定 → リポジトリ を `syohin-junkai` に直して保存**。
+3. **アプリの ⚙️設定 → リポジトリ を `shohin-junkai` に直して保存**。
    そのあと **⤓ GitHubから読み込む** で「読み込み完了」が出れば疎通OK。
    設定はブラウザごと（localStorage）に入っているので、**使っている端末・ブラウザすべてで直す**。
 4. **PATは基本そのままで動く。** fine-grained tokenの対象リポジトリはリポジトリ名ではなく内部IDで
@@ -133,7 +137,7 @@ GitHubのリネームは**中身を作り直さなくてよい**。コミット�
 5. PCにgit cloneしてある場合だけ、転送先を差し替える（Web上でアップロードしているだけなら不要）
 
    ```bash
-   git remote set-url origin https://github.com/kaiyoshida0318/syohin-junkai.git
+   git remote set-url origin https://github.com/kaiyoshida0318/shohin-junkai.git
    ```
 
 > 旧名 `kataban-kakunin` は**空いた状態になる**。同じ名前で新しいリポジトリを作ると

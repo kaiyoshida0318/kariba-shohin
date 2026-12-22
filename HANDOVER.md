@@ -1,25 +1,25 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-08-31 / 現行版 **v0.93.0**
+最終更新: 2026-12-22 / 現行版 **v0.95.0**
 
 次のチャットに渡すもの:
 
-1. `syohinurl-junkai-v0.93.0-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v0.95.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
 ### 新しいチャットの最初にやること
 
 ```bash
-mkdir -p /root/work/syohinurl-junkai && cd /root/work/syohinurl-junkai
-unzip -oq /mnt/user-data/uploads/syohinurl-junkai-v0.93.0-full.zip -d /root/work/syohinurl-junkai
+mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.95.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
-検証用テストは別zip（`syohinurl-junkai-tests.zip`）で渡している。展開先は `/root/work`:
+検証用テストは別zip（`shohin-junkai-tests.zip`）で渡している。展開先は `/root/work`:
 
 ```bash
-unzip -oq /mnt/user-data/uploads/syohinurl-junkai-tests.zip -d /root/work
+unzip -oq /mnt/user-data/uploads/shohin-junkai-tests.zip -d /root/work
 node /root/work/t91.js        # 動くか確認（サーバが上がっていること）
 ```
 
@@ -53,14 +53,14 @@ HANDOVER.md         これ（作る側向け）
 
 ### 環境
 
-- 作業ディレクトリ: `/root/work/syohinurl-junkai`（zipを展開したもの）
-- テストスクリプト: `/root/work/t*.js`（52本。`syohinurl-junkai-tests.zip` で渡している）
+- 作業ディレクトリ: `/root/work/shohin-junkai`（zipを展開したもの）
+- テストスクリプト: `/root/work/t*.js`（52本。`shohin-junkai-tests.zip` で渡している）
   - よく回すもの: **t53**(列管理の並び/非表示) **t54**(列を隠した状態での追加・保存・リロード)
     **t56**(列管理モーダル) **t59**(チェックした商品の列) **t85/t86**(項目管理・項目の増減)
     **t89**(赤系で行が赤くなる) **t90**(出所2行) **t91**(操作列に編集ボタン)
     **t92/t93**(ジャンル一括取得。`window.fetchGenre` を差し替えて実ネットを叩かない)
     **t94**(日本語で取る。`window.fetch` を差し替えて英語/日本語のHTMLを返す)
-- ローカルサーバ: `cd /root/work/syohinurl-junkai && nohup python3 -m http.server 8899 &`
+- ローカルサーバ: `cd /root/work/shohin-junkai && nohup python3 -m http.server 8899 &`
 - Playwright: `/opt/pw-browsers/chromium-1194/chrome-linux/chrome` を `executablePath` に指定して使う
 
 ### 1サイクルの流れ
@@ -71,7 +71,7 @@ HANDOVER.md         これ（作る側向け）
 4. 既存テストを回してデグレを見る（列管理まわり＝列の並び/非表示、項目管理＝項目の増減、
    赤行、列を隠した状態での追加・保存、あたりを毎回見ておくと事故が減る）
 5. `VERSION`（app.js 7行目）と `index.html` の `verLabel` を上げる
-6. `zip -qr /root/work/syohinurl-junkai-vX.Y.Z-full.zip . -x "*.git*"` → `SendUserFile` で納品
+6. `zip -qr /root/work/shohin-junkai-vX.Y.Z-full.zip . -x "*.git*"` → `SendUserFile` で納品
 7. 返信は「何を直したか」＋**検証ログの実出力**を短く貼る。日本語。
 
 ### テストの書き方の型
@@ -135,6 +135,12 @@ const SECTIONS = [
   空で上書きすると、タブを移してきた行の情報が消える。
 
 - `kind:"added"` かどうかで表の作りが完全に分岐する（`isAdded(key)`）。
+- **`kind:"added"` のタブは2つある**（v0.95.0）。`products`（追加した商品）と `buylist`（買い付け商品）。
+  違いは **`buyOnly: ["plan","done"]`** だけで、`picksOfView(key)` がこの配列で商品を絞る。
+  表・列・列管理のグループ（`added`）は**共有**（ユーザーが「共通でよい」と決めた）。
+  **商品を数えるところは全部 `picksOfView()` を通すこと**（`allPicks()` を直に使うと買い付け商品タブでも
+  全件が出る）。いま通してあるのは `visiblePicks` / `pickTotal` / 役割の帯 / ツールバーの出所フィルタ。
+  `buildUrlIndex` だけは `kind === "added"` をまとめて飛ばすので触らなくてよい。
 - `side` があるタブには「区分」列が出て、ドロップダウンで**行がタブ間を移動**する（`moveItem`）。
 - 色は `accent` / `tint` を CSS変数 `--sec` / `--sec-soft` に流している（`applySecTheme`）。
   **巡回リスト2つ＝青、作業リスト＝緑**（v0.61.0で赤から変更）。役割で色を分けるのはユーザーが明示的に決めた仕様。
@@ -225,6 +231,12 @@ v0.56.0ではヘッダー直下のインラインパネルだったが、ユー�
   （どの表でも同じ名前・同じ幅にしたい）。旧 `off` は `normCols()` が全グループの hide へ移す。
 - `rank` の**URL列だけは、そのタブの基準側を必ず先に置く**（`arrangeCols` の中で入れ替える）。
   並びが2タブ共通なので、これが無いと楽天基準タブでAmazon URLが先に来てしまう。
+- **あとから足した列は、定義上の「ひとつ前の列」のすぐ右に入る**（v0.94.0）。`arrangeCols` は保存された
+  `order` に無いキーを以前は末尾（`900 + i`）へ送っていたので、**新しい列が「操作」より右に出ていた**。
+  いまは定義順に走って、直前の既知キーの順位 `×1000 + 連番` を振る。**列を足すときはここに頼ってよい。**
+- **一度だけの移行は `data.cols.mig.<名前>` のフラグで行う**（v0.94.0で導入）。
+  `normCols()` の最後で `if (!out.mig.surl)` のように1回だけ走らせる。`ensureCols()` の
+  初期化リストにも `mig` を入れてあるので、消さないこと。
 - **行を作る関数は「列キー → セル」の対応表を作って `cols.map()` で並べること。**
   `addedRow()` / `pickPanel()` は元々セルを固定順に書き並べていたので、v0.56.0で対応表に直した。
   ここを固定順のまま増やすと、並べ替え・非表示で列と中身がずれる。
@@ -276,6 +288,29 @@ const ST_DEFAULT_FIELDS = [
 `ST_FIELDS` の並び＝設定画面のグループの並び＝表の列の並び、を揃える約束になっている。
 選択肢を消したときは `reconcileLabels()` が既存データを先頭の値に付け替えるので、**孤立した値が
 残らない**。ここはテスト t32 が見ている。
+
+### 3-2c. 仕入れ先URL（v0.94.0）
+
+商品（pick）の3本目のURL。列キーは **`p_surl`**、項目は **`urlSupplier`**。
+
+- 追加した商品・チェックした商品の**両方に同じキーで出る**ので、項目名と幅は自動で共通（LKに載せる必要なし）。
+- **`URL_MODE_FIELDS` に入れてある**ので「文字 / URL」の切り替えと「唯一 / 他あり」の数えに自動で乗る。
+- **`normPick` に足すのを忘れないこと**（白紙から作り直すので、抜けると保存のたびに消える）。
+- 画像の自動取得は**しない**（`PICK_SIDES` は amazon / 楽天 の2つだけ。仕入れ先は入れない）。
+- 保存時の必須チェックは今まで通り「amazonか楽天のどちらかがあること」。仕入れ先だけでは通らない。
+- 幅は既定112px。**基準側のモールのURLだけ `w: 0`（自動で広い）**、もう片方と仕入れ先は細い固定幅。
+
+### 3-3c. 選択肢をあとから足す（v0.95.0の「買付予定」）
+
+`ST_DEFAULT_FIELDS` の `opts` に足すだけでは**既存ユーザーには出ない**。
+選択肢は `data.labels[key]` に丸ごと保存されていて（文言も色も順番も編集できる）、
+保存があるときは既定を見ないため。`normalize()` から `addBuyPlan(out)` を呼んで一度だけ差し込む。
+
+- **`data.cols.mig.<名前>` のフラグで1回だけ**。消したい人が消したあと復活しないように。
+- **既存の並びを壊さない。** `before` の次に入れ、`before` が無ければ末尾へ。
+- 値が重複していれば何もしない。項目ごと消していれば触らない。
+- `reconcileLabels()` は「選択肢に無い値を持つ商品を先頭に寄せる」処理なので、
+  **足す方向では何も起きない**（消す方向だけ効く）。
 
 ### 3-3a. URL欄の「文字 / URL」（v0.67.0）
 
@@ -331,6 +366,10 @@ URL欄に覚え書きを書きたいことがあるので、欄ごとに扱い�
 6. `isJunkImage()` でAmazonの汎用ロゴや `.svg` を弾く（これを入れないとロゴで止まる）
 
 商品追加は**先に完了させて、画像は裏で取る**（サムネは「取得中」表示 → `paintPickThumb`）。
+
+**「＋ 商品」の画像欄は既定で入力欄を出さない**（v0.95.0）。`autoImg()` が「🔄 URLから自動取得」の札
+（`.img-auto`）と、その隣に `hidden` の入力欄を置く。押すと札が消えて入力欄が出る。
+**入力欄はDOMには最初から在る**ので、`val(".pick-image")` 側は一切変えていない。消さないこと。
 設定画面に画像取得テスト（`runImgTest`）があり、どの段で落ちたかログが出る。ユーザーは
 画像が出ないとき、このログを貼ってくる。
 
@@ -501,9 +540,12 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v0.88.0 ジャンル名の一括取得ボタン（空の「—」だけ、途中で止められる）
 - v0.89.0 ジャンル名を必ず日本語で取る（英語は入れない）
 - v0.90.0 ロゴを「商品URL巡回くん」に差し替え
-- v0.91.0 ロゴを差し替え直し / zip・作業フォルダ名を `syohinurl-junkai` に
-- v0.92.0 GitHubリポジトリ名を `syohin-junkai` に変える手順をSETUP.mdに
-- **v0.93.0 買付が済んだ行を薄くする処理を廃止（最新）**
+- v0.91.0 ロゴを差し替え直し / zip・作業フォルダ名を `shohin-junkai` に
+- v0.92.0 GitHubリポジトリ名を `shohin-junkai` に変える手順をSETUP.mdに
+- v0.93.0 買付が済んだ行を薄くする処理を廃止
+- v0.94.0 仕入れ先URLの列を追加 / 楽天URLを細く出し直す
+- v0.94.1 リポジトリ名の表記を `shohin-junkai` に統一
+- **v0.95.0 「買い付け商品」タブ / 買付予定 / 画像欄を自動取得の札に（最新）**
 
 ---
 

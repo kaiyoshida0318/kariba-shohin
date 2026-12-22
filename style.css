@@ -152,6 +152,16 @@ body[data-kind="added"] .list .tbl-wrap{border-radius:var(--radius)}
 .wk-row > td:first-child::before{
   content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
 }
+/* 「＋ 商品」の画像欄：既定は「URLから自動取得」の札（v0.95.0） */
+.img-auto{
+  width:100%;min-height:38px;display:flex;align-items:center;justify-content:center;gap:4px;
+  border:1px dashed var(--border);border-radius:8px;background:var(--row-alt);
+  color:var(--muted);font-size:10px;line-height:1.25;text-align:left;cursor:pointer;padding:4px 5px;
+}
+.img-auto:hover{border-color:var(--sec);color:var(--sec);background:#fff}
+.img-auto-ico{font-size:12px;flex:0 0 auto}
+.img-auto-tx{white-space:nowrap}
+
 /* 赤系の項目が1つでも付いた商品は、行ごと赤っぽくする（追加した商品・チェックした商品の両方） */
 .added-tbl tr.pk-ng > td,.pick-tbl tr.pk-ng > td{background:#fdecea}
 .added-tbl tr.pk-ng:hover > td,.pick-tbl tr.pk-ng:hover > td{background:#fbdedb}

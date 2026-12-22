@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "0.93.0";
+const VERSION   = "0.95.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -24,7 +24,8 @@ const ADDED_STATIC = [
   { key: "p_rimg",  label: "楽天画像",        w: 74,  cls: "td-img"   },
   { key: "a_title", label: "商品名",          w: 230, cls: "td-title" },
   { key: "p_aurl",  label: "amazonURL",       w: 0,   cls: "td-url"   },
-  { key: "p_rurl",  label: "楽天URL",         w: 0,   cls: "td-url"   },
+  { key: "p_rurl",  label: "楽天URL",         w: 112, cls: "td-url"   },   // v0.94.0 細く
+  { key: "p_surl",  label: "仕入れ先URL",     w: 112, cls: "td-url"   },   // v0.94.0 追加
   { key: "a_sales", label: "30日販売数",      w: 106, cls: "td-sales" },
   { key: "@st" },                                   // ここに項目のぶんが入る
   { key: "a_act",   label: "操作",            w: 116, cls: "td-acts"  },
@@ -77,8 +78,15 @@ function arrangeCols(defs, group, secKey) {
   let out = defs.slice();
   if (Array.isArray(ord) && ord.length) {
     const r = new Map(ord.map((k, i) => [k, i]));
+    /* 保存された並びに無い列（あとから足した列）は、定義上の「ひとつ前の列」のすぐ右に入れる。
+       末尾送りにすると、新しい列が「操作」より右に出てしまう（v0.94.0で修正） */
+    let last = -1, sub = 0;
     out = out
-      .map((c, i) => ({ c, n: r.has(c.key) ? r.get(c.key) : 900 + i }))   // 知らない列は末尾へ
+      .map((c) => {
+        if (r.has(c.key)) { last = r.get(c.key); sub = 0; return { c, n: last * 1000 }; }
+        sub += 1;
+        return { c, n: last * 1000 + sub };
+      })
       .sort((a, b) => a.n - b.n)
       .map((x) => x.c);
   }
@@ -128,9 +136,10 @@ function pickDefs(sectionKey) {
     { key: "p_date",  label: "追加日",              w: 104, cls: "td-date"  },
     { key: "p_title", label: "商品名",              w: 260, cls: "td-title" },
     { key: sd.imgCol, label: `${sd.label}画像`,     w: 76,  cls: "td-img"   },
-    { key: sd.urlCol, label: `${sd.label}URL`,      w: 0,   cls: "td-url"   },   // 0 = 自動
+    { key: sd.urlCol, label: `${sd.label}URL`,      w: 0,   cls: "td-url"   },   // 0 = 自動（基準側は広く）
     { key: od.imgCol, label: `${od.label}画像`,     w: 76,  cls: "td-img"   },
-    { key: od.urlCol, label: `${od.label}URL`,      w: 0,   cls: "td-url"   },
+    { key: od.urlCol, label: `${od.label}URL`,      w: 112, cls: "td-url"   },   // v0.94.0 細く
+    { key: "p_surl",  label: "仕入れ先URL",         w: 112, cls: "td-url"   },   // v0.94.0 追加
     { key: "a_sales", label: "30日販売数",          w: 106, cls: "td-sales" },
     ...stCols("pick"),
     { key: "p_act",   label: "操作",                w: 116, cls: "td-acts"  },
@@ -158,7 +167,7 @@ function ensureCols() {
   const c = data.cols;
   if (!c || typeof c !== "object") data.cols = { rowH: ROW_H_DEF, pickRowH: PROW_H_DEF };
   const d = data.cols;
-  for (const k of ["labels", "layout", "order", "hide"]) {
+  for (const k of ["labels", "layout", "order", "hide", "mig"]) {
     if (!d[k] || typeof d[k] !== "object") d[k] = {};
   }
   return d;
@@ -188,6 +197,7 @@ function normCols(raw) {
     rowH: Number(raw?.rowH) >= 40 ? Math.min(600, Number(raw.rowH)) : ROW_H_DEF,
     pickRowH: Number(raw?.pickRowH) >= 30 ? Math.min(600, Number(raw.pickRowH)) : PROW_H_DEF,
     labels: {}, layout: {}, order: {}, hide: {},
+    mig: { ...(raw?.mig && typeof raw.mig === "object" ? raw.mig : {}) },
   };
   const name = (v) => String(v).slice(0, 24);
   for (const [k, v] of Object.entries(raw?.labels || {})) if (v) out.labels[k] = name(v);
@@ -256,6 +266,12 @@ function normCols(raw) {
       if (v.off && !out.hide[g].includes(k)) out.hide[g].push(k);   // v0.57.0以前の非表示
     }
   }
+  /* v0.94.0: 仕入れ先URLを足したタイミングで、隠されていた「楽天URL」を一度だけ出し直す。
+     （ユーザーの指示で両方を細い列として並べるため。以後また隠せば、その指定は残る） */
+  if (!out.mig.surl) {
+    for (const g of COL_GROUPS) out.hide[g] = out.hide[g].filter((k) => k !== "p_rurl");
+    out.mig.surl = true;
+  }
   return out;
 }
 
@@ -300,6 +316,14 @@ const SECTIONS = [
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
     emptySub: "ランキング／ライバルの各行にある「＋ 商品」から追加すると、ここに追加日ごとに並びます。" },
+  { key: "buylist", icon: "🛒", label: "買い付け商品", nameLabel: "商品名",
+    accent: "#b26a00", tint: "#fdf1e0", role: "買付リスト",
+    desc: "買付を「買付予定」「買付済」にした商品だけを集めた場所。ここから仕入れ先を開いて発注していく。",
+    kind: "added", buyOnly: ["plan", "done"],          // ← この状態の商品だけ出す
+    defSort: "addedAt", urlFields: ["url"],
+    search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
+    emptyTtl: "まだ1件もありません",
+    emptySub: "「追加した商品」で買付を『買付予定』か『買付済』にすると、ここに並びます。" },
 ];
 const SEC = (k) => SECTIONS.find((s) => s.key === k);
 
@@ -348,6 +372,7 @@ const ST_DEFAULT_FIELDS = [
   ] },
   { key: "buy", title: "買付", cols: ["a_buy", "p_buy"], opts: [
     { v: "before", label: "買付前",   color: "gray"   },
+    { v: "plan",   label: "買付予定", color: "blue"   },   // v0.95.0
     { v: "done",   label: "買付済",   color: "green"  },
     { v: "skip",   label: "スキップ", color: "purple" },
   ] },
@@ -585,7 +610,7 @@ const isRakutenUrl = (url) => {
 /* ---------- URL欄を「URL」で扱うか「文字」で扱うか ----------
    楽天/AmazonのURL欄には、URLではなく覚え書きを書きたいことがある。
    modes[項目] === "text" のときはリンクにせず、そのまま文字として出す。 */
-const URL_MODE_FIELDS = ["url", "urlAmazon", "urlRakuten"];
+const URL_MODE_FIELDS = ["url", "urlAmazon", "urlRakuten", "urlSupplier"];
 const normModes = (m) => {
   const out = {};
   for (const f of URL_MODE_FIELDS) if (m?.[f] === "text") out[f] = "text";
@@ -1153,6 +1178,7 @@ function normRank(it) {
         addedAt: ymd(p.addedAt) || today(),        // 追加日
         urlAmazon:    p.urlAmazon || "",
         urlRakuten:   p.urlRakuten || "",
+        urlSupplier:  p.urlSupplier || "",         // 仕入れ先URL（任意。v0.94.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
         modes:   normModes(p.modes),               // URL欄を文字として扱うか
@@ -1216,6 +1242,7 @@ function normalize(d) {
   out.fields = normFields(d?.fields);
   out.labels = upgradeLabels(normLabels(d?.labels, out.fields));
   out.cols   = normCols(d?.cols);
+  addBuyPlan(out);                      // 「買付予定」を一度だけ足す（v0.95.0）
   const s = d?.sections || {};
   // v1（items が直下）からの移行
   const legacy = Array.isArray(d?.items) ? d.items : null;
@@ -1232,6 +1259,23 @@ function normalize(d) {
   }
   reconcileLabels(out);
   return out;
+}
+
+/* v0.95.0: 買付の選択肢に「買付予定」を一度だけ差し込む。
+   すでに保存されている選択肢（文言も色も編集できる）を壊さないよう、
+   ・同じ値 plan がもう有れば何もしない
+   ・買付前（先頭）の次に入れる。先頭が分からなければ末尾に足す
+   ・一度やったら data.cols.mig.buyplan を立てて二度とやらない（消したい人は消せる） */
+function addBuyPlan(d) {
+  const mig = (d.cols.mig ||= {});
+  if (mig.buyplan) return;
+  mig.buyplan = true;
+  const list = d.labels?.buy;
+  if (!Array.isArray(list) || !list.length) return;          // 項目ごと消していれば触らない
+  if (list.some((o) => o.v === "plan")) return;
+  const at = list.findIndex((o) => o.v === "before");
+  list.splice(at >= 0 ? at + 1 : list.length, 0,
+    { v: "plan", label: "買付予定", color: "blue" });
 }
 
 /* 選択肢が消された場合、その値を使っている商品を先頭の選択肢に寄せる */
@@ -1383,7 +1427,7 @@ function renderNav() {
   $("gnav").innerHTML = SECTIONS.map((s) => `
     <button class="gnav-item${view === s.key ? " on" : ""}" data-k="${s.key}">
       <span class="gnav-ico">${s.icon}</span>${esc(s.label)}
-      <span class="gnav-cnt">${isAdded(s.key) ? pickTotal() : itemsOf(s.key).length}</span>
+      <span class="gnav-cnt">${isAdded(s.key) ? pickTotal(s.key) : itemsOf(s.key).length}</span>
     </button>`).join("");
   $("gnav").querySelectorAll(".gnav-item").forEach((b) => {
     b.onclick = () => { view = b.dataset.k; renderAll(); };
@@ -1407,7 +1451,7 @@ function renderSecBand() {
   const pill = `<span class="sec-role">${s.icon} ${esc(s.role || "")}</span>`;
 
   if (s.kind === "added") {
-    const rows = allPicks();
+    const rows = picksOfView();
     const chip = (field, o) => {
       const n = rows.filter((r) => pickVal(r.p, field) === o.v).length;
       return n ? `<span class="sec-chip ${o.cls}">${esc(o.label)} <b>${n}</b></span>` : "";
@@ -1461,7 +1505,7 @@ function renderToolbar() {
     `<button class="seg-btn${on ? " on" : ""}" data-k="${esc(k)}">${esc(label)}<span class="seg-cnt">${cnt}</span></button>`;
 
   if (s.kind === "added") {                                  // 出所（どのタブから追加したか）で絞る
-    const rows = allPicks();
+    const rows = picksOfView();
     const srcs = SECTIONS.filter((x) => !isAdded(x.key));
     $("catSeg").innerHTML =
       seg("*", "すべて", rows.length, F().cat === "*") +
@@ -1543,7 +1587,7 @@ function visibleItems() {
 /* 「追加した商品」ビュー：絞り込み後、追加日の新しい順 */
 function visiblePicks() {
   const q = F().q.trim().toLowerCase();
-  return allPicks()
+  return picksOfView()
     .filter((r) => {
       if (F().cat !== "*" && r.sec !== F().cat) return false;
       if (!q) return true;
@@ -1815,6 +1859,7 @@ function renderBody() {
         [sd.img]: image,
         [od.url]: url2,
         [od.img]: val(".pick-image2"),
+        urlSupplier: val(".pick-url3"),            // 仕入れ先URL（任意）
         sales30: val(".pick-sales"),
         ...Object.fromEntries(Object.values(BUILTIN_VAL).map((k) => [k, stFirst(k)])),
         st: Object.fromEntries(stFields().filter((f) => !BUILTIN_VAL[f.key]).map((f) => [f.key, stFirst(f.key)])),
@@ -1830,6 +1875,14 @@ function renderBody() {
         if (next) next.focus();
       }, 30);
     };
+    /* 「URLから自動取得」の札 → 押したら手入力欄に変わる */
+    row.querySelectorAll("[data-imgauto]").forEach((b) => {
+      b.onclick = () => {
+        const inp = row.querySelector("." + b.dataset.imgauto);
+        b.hidden = true;
+        if (inp) { inp.hidden = false; inp.focus(); }
+      };
+    });
     const addBtn = row.querySelector(".pick-add");
     if (addBtn) addBtn.onclick = add;
     row.querySelectorAll("input").forEach((inp) => {
@@ -2057,6 +2110,7 @@ function addedRow(r) {
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
     p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL"),
     p_rurl:  urlEditCell(p, "urlRakuten", "楽天URL"),
+    p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL"),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
@@ -2070,6 +2124,7 @@ function addedRow(r) {
     a_title: `<td class="td-title${p.title ? "" : " none"}">${esc(p.title || "—")}</td>`,
     p_aurl:  urlCell(AMZ),
     p_rurl:  urlCell(RAK),
+    p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30)}</td>`,
     a_sales: `<td class="td-sales">
       <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
              data-picksales="${esc(key)}" placeholder="—" title="30日販売数">
@@ -2577,6 +2632,7 @@ function pickPanel(it) {
         [sd.urlCol]: urlEdit(sd),
         [od.imgCol]: imgEdit(od),
         [od.urlCol]: urlEdit(od),
+        p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先のURL  https://…"),
         a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
         ...stCellsFor(p, it.id, "pick"),
         p_act:   `<td class="td-acts">
@@ -2590,6 +2646,7 @@ function pickPanel(it) {
         [sd.urlCol]: urlCell(sd),
         [od.imgCol]: imgCell(od),
         [od.urlCol]: urlCell(od),
+        p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30)}</td>`,
         a_sales: `<td class="td-sales">
           <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
                  data-picksales="${esc(key)}" placeholder="—" title="30日販売数">
@@ -2606,14 +2663,25 @@ function pickPanel(it) {
         : `<tr class="${pickAlert(p) ? "pk-ng" : ""}">${tds}</tr>`;
     }).join("");
 
+  /* 「＋ 商品」の画像欄（v0.95.0）。商品URLを入れれば画像は裏で自動取得されるので、
+     既定では入力欄を出さず「URLから自動取得」の札を見せる。押したときだけ手入力に変わる。 */
+  const autoImg = (cls, label) => `<td class="td-img">
+    <button type="button" class="img-auto" data-imgauto="${esc(cls)}"
+            title="${esc(label)}の画像は商品URLから自動で取得します。押すと手入力に切り替わります">
+      <span class="img-auto-ico">🔄</span><span class="img-auto-tx">URLから<br>自動取得</span>
+    </button>
+    <input class="input-sm ${esc(cls)}" type="url" placeholder="${esc(label)}画像URL" hidden>
+  </td>`;
+
   /* 「＋ 商品」の空行 */
   const newCells = {
     p_date:  `<td class="td-date"><input class="input-sm pick-added" type="date" value="${esc(today())}"></td>`,
     p_title: `<td class="td-title"><input class="input-sm pick-title" type="text" placeholder="商品名"></td>`,
-    [sd.imgCol]: `<td class="td-img"><input class="input-sm pick-image" type="url" placeholder="画像URL"></td>`,
+    [sd.imgCol]: autoImg("pick-image", sd.label),
     [sd.urlCol]: `<td class="td-url"><input class="input-sm pick-url" type="url" placeholder="${esc(sd.label)}の商品URL  https://…"></td>`,
-    [od.imgCol]: `<td class="td-img"><input class="input-sm pick-image2" type="url" placeholder="画像URL"></td>`,
+    [od.imgCol]: autoImg("pick-image2", od.label),
     [od.urlCol]: `<td class="td-url"><input class="input-sm pick-url2" type="url" placeholder="${esc(od.label)}の商品URL（任意）"></td>`,
+    p_surl:  `<td class="td-url"><input class="input-sm pick-url3" type="url" placeholder="仕入れ先URL（任意）"></td>`,
     a_sales: `<td class="td-sales"><input class="input-sm pick-sales" type="text" inputmode="numeric" placeholder="30日販売数"></td>`,
     p_act:   `<td class="td-acts"><button class="btn btn-add btn-xs pick-add">追加</button></td>`,
   };
@@ -2979,7 +3047,14 @@ function allPicks() {
   }
   return rows;
 }
-const pickTotal = () => allPicks().length;
+/* そのタブに出す商品。「買い付け商品」タブは買付の状態で絞る（v0.95.0） */
+function picksOfView(key = view) {
+  const only = SEC(key)?.buyOnly;
+  if (!only) return allPicks();
+  if (!hasField("buy")) return [];                 // 買付の項目を消していたら出しようがない
+  return allPicks().filter((r) => only.includes(pickVal(r.p, "buy")));
+}
+const pickTotal = (key = view) => picksOfView(key).length;
 
 /* "itemId|pickId" から、どのタブの何かを引き当てる（タブをまたいで使う） */
 function locatePick(key) {
