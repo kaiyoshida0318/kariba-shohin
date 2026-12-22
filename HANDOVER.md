@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-22 / 現行版 **v0.98.0**
+最終更新: 2026-12-22 / 現行版 **v0.99.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v0.98.0-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v0.99.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.98.0-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.99.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -309,6 +309,24 @@ const ST_DEFAULT_FIELDS = [
 - 追加した商品・チェックした商品の両方に同じキーで出るので、項目名と幅は自動で共通。
 - `alignStyle` は `textarea` を既に見ているので、揃えの対応は不要だった。
 
+### 3-2c3. 仕入れ先の画像（v0.99.0）
+
+**持ち方が変わった。`p.suppliers = [{url, img}]` が正**、`p.urlSupplier` は**その写し**
+（検索・重複チェック・列表示が文字列を前提にしているため残してある）。
+`normSuppliers(raw, legacy)` が旧い改行文字列からも配列を作るので、**移行処理は要らない**。
+**片方だけ書き換えないこと。** 書くときは必ず `suppliers` と `urlSupplier = supUrls(suppliers)` を揃える。
+
+- 編集中の入力欄は `data-sup`（JSON配列）に全部を控え、`value` は1件目のURLだけ。
+  保存のループは `data-sup` があれば `next.suppliers` と `next.urlSupplier` の**両方**を書く。
+- 画像は `fetchSupImage(row)` → `guessImage(url)`。**アリババ/1688 は og:image で拾える**
+  （`guessImage` の汎用フォールバックに乗っているだけで、専用処理は入れていない）。
+  URL欄から離れたとき、画像が空のときだけ自動で取る。`⟳ 画像` は空でなくても取り直す。
+- **消える操作には必ず confirm を出す**（ユーザーの明示要望）。4か所:
+  行の `✕`（中身があるとき）／`決定`（件数が減るとき）／`やめる`・Esc・背景（`supDirty` のとき）／
+  行の `保存`（件数が減るとき）。**`supDirty` を立て忘れると「やめる」で黙って消える。**
+- モーダルは決定しても**再描画しない**（打ちかけの他の欄が消えるため）。入力欄の `value` /
+  `data-sup` / ボタンの文言だけ書き換える。
+
 ### 3-2c2. 仕入れ先URLを複数（v0.98.0）
 
 **持ち方は「改行区切りの1本の文字列」**。1件だけなら今までと同じ値なので、**移行処理が要らない**のが肝。
@@ -350,7 +368,14 @@ const ST_DEFAULT_FIELDS = [
 - `reconcileLabels()` は「選択肢に無い値を持つ商品を先頭に寄せる」処理なので、
   **足す方向では何も起きない**（消す方向だけ効く）。
 
-### 3-3a. URL欄の「文字 / URL」（v0.67.0）
+### 3-3a. URL欄の「文字 / URL」（v0.67.0 → **v0.99.0で切替UIを廃止**）
+
+**切替ボタン（`modeToggle` / `[data-editmode]` / `[data-rankmode]`）は削除済み。**
+`it.modes[項目] === "text"` の**データと読み取りは残してある**ので、昔そうした欄は文字のまま出る。
+`isTextMode()` / `normModes()` / `setUrlMode()` は残す。消すと旧データの表示が変わる。
+`paintUrlMode()` は見出し横の箱を空にして、入力欄の型だけ合わせるだけの関数になった。
+
+
 
 URL欄に覚え書きを書きたいことがあるので、欄ごとに扱いを選べる。
 `it.modes[項目] === "text"`（商品は `p.modes`）でリンクをやめて素の文字で出す。
@@ -614,7 +639,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v0.96.2 「チェックした商品」の閉じるボタンを分かりやすく／下にも追加
 - v0.96.3 バージョン表示をロゴの右へ移動
 - v0.97.0 メモ欄を追加／幅のつまみを見つけやすく
-- **v0.98.0 仕入れ先URLを複数入れられるように（最新）**
+- v0.98.0 仕入れ先URLを複数入れられるように
+- **v0.99.0 文字/URL切替を廃止／仕入れ先に画像／消えるときの確認（最新）**
 
 ---
 

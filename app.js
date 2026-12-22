@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "0.98.0";
+const VERSION   = "0.99.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -630,27 +630,36 @@ const MULTI_FIELDS = new Set(["urlSupplier"]);
 const urlLines = (v) => String(v || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 const joinUrls = (list) => list.map((x) => String(x || "").trim()).filter(Boolean).join("\n");
 
+/* 仕入れ先は URL と画像の対で持つ（v0.99.0）。
+   p.suppliers = [{url, img}] が正。p.urlSupplier は検索・重複チェック・列表示のための写し。 */
+function normSuppliers(raw, legacy) {
+  const src = Array.isArray(raw) ? raw : urlLines(legacy);
+  return src
+    .map((o) => (typeof o === "string"
+      ? { url: o.trim(), img: "" }
+      : { url: String(o?.url || "").trim(), img: String(o?.img || "").trim() }))
+    .filter((o) => o.url)
+    .slice(0, 30);
+}
+const supList = (p) => normSuppliers(p?.suppliers, p?.urlSupplier);
+const supUrls = (list) => joinUrls(list.map((o) => o.url));
+
 /* URL / 文字 の切り替え（右端の小さなボタン） */
-const modeToggle = (attr, text) => `<span class="url-mode">
-    <button type="button" class="${text ? "on" : ""}" ${attr} data-mode="text" title="文字として扱う">文字</button>
-    <button type="button" class="${text ? "" : "on"}" ${attr} data-mode="url" title="URLとして扱う">URL</button>
-  </span>`;
+/* v0.99.0: 「文字 / URL」の切り替えボタンは廃止した（modeToggle を削除）。
+   保存済みの modes は読むときだけ効くので、昔そうしていた欄は文字のまま出る。 */
 /* 編集中のURL欄（入力＋文字/URLの切り替え）。切り替えは入力値を消さずにその場で効く */
 function urlEditCell(o, field, label) {
-  const t = isTextMode(o, field);
+  const t = isTextMode(o, field);                       // 旧データが文字扱いのときだけ効く（切替UIは廃止）
   const multi = MULTI_FIELDS.has(field);
-  const lines = multi ? urlLines(o[field]) : [];
-  const more  = multi ? lines.slice(1) : [];
-  const shown = multi ? (lines[0] || "") : (o[field] || "");
+  const list  = multi ? supList(o) : [];
+  const shown = multi ? (list[0]?.url || "") : (o[field] || "");
   return `<td class="td-url"><div class="url-cell">
-    <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}" data-pfmode="${t ? "text" : "url"}"
-           data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${t ? "文字" : esc(label)}"
-           ${multi ? `data-more="${esc(JSON.stringify(more))}"` : ""}>
-    <span class="url-tools">
-      ${modeToggle(`data-editmode="${esc(field)}"`, t)}
-      ${multi ? `<button type="button" class="url-multi${more.length ? " has" : ""}" data-multiedit="${esc(field)}"
-          title="仕入れ先URLを複数入れる">複数${more.length ? ` ${more.length + 1}` : ""}</button>` : ""}
-    </span>
+    <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}"
+           data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${esc(label)}"
+           ${multi ? `data-sup="${esc(JSON.stringify(list))}"` : ""}>
+    ${multi ? `<span class="url-tools"><button type="button" class="url-multi${list.length > 1 ? " has" : ""}"
+        data-multiedit="${esc(field)}" title="仕入れ先URLを複数入れる・画像を見る"
+        >複数${list.length > 1 ? ` ${list.length}` : ""}</button></span>` : ""}
   </div></td>`;
 }
 
@@ -659,13 +668,15 @@ function urlCellHtml(o, field, cut, self = "") {
   const v = o[field] || "";
   if (!v) return '<span class="dash">—</span>';
   if (isTextMode(o, field)) return `<span class="url-plain" title="${esc(v)}">${esc(v)}</span>`;
-  const lines = MULTI_FIELDS.has(field) ? urlLines(v) : [v];
+  const multi = MULTI_FIELDS.has(field);
+  const list  = multi ? supList(o) : [];
+  const lines = multi ? list.map((x) => x.url) : [v];
   const head  = lines[0] || v;
   const link  = `<a href="${esc(head)}" target="_blank" rel="noopener noreferrer" title="${esc(head)}">${esc(prettyUrl(head, cut))}</a>`;
   if (lines.length < 2) return link + dupTag(head, self);
   /* 2件以上。1件目を出して、残りは「複数 N」を押すと全部見える */
   return `${link}<div class="url-badges">${dupTag(head, self)}<button type="button" class="url-more"
-    data-urlmore="${esc(joinUrls(lines))}" title="${esc(lines.length)}件の仕入れ先URL。押すと全部出ます">複数 ${lines.length}</button></div>`;
+    data-urlmore="${esc(JSON.stringify(list))}" title="${esc(lines.length)}件の仕入れ先。押すと全部出ます">複数 ${lines.length}</button></div>`;
 }
 
 /* パンくず（A > B > C）は「>」で改行して見せる。1段ずつ縦に並ぶので読みやすい */
@@ -734,59 +745,126 @@ function dupTag(u, self = "") {
 /* ---------- 仕入れ先URLを複数入れる（v0.98.0） ----------
    入力欄には1件目だけを出して、残りは入力欄の data-more（JSON配列）に控えておく。
    保存のときに1本の文字列へまとめる。再描画せずに済むので、打ちかけの値が消えない。 */
-const safeMore = (el) => { try { return JSON.parse(el.dataset.more || "[]"); } catch { return []; } };
+const safeSup = (el) => {
+  try { return normSuppliers(JSON.parse(el.dataset.sup || "[]")); } catch { return []; }
+};
 
 let supTarget = null;                       // いま編集している入力欄
+let supDirty  = false;                      // モーダルの中で何か変えたか（やめるときの注意用）
+
 function openSupModal(inputEl) {
   supTarget = inputEl;
-  const list = [inputEl.value, ...safeMore(inputEl)].map((x) => String(x || "").trim());
-  renderSupRows(list.length ? list : [""]);
+  supDirty = false;
+  const list = safeSup(inputEl);
+  if (list.length) list[0] = { ...list[0], url: inputEl.value.trim() };
+  else if (inputEl.value.trim()) list.push({ url: inputEl.value.trim(), img: "" });
+  renderSupRows(list.filter((o) => o.url).length ? list : [{ url: "", img: "" }]);
   $("supModal").hidden = false;
-  setTimeout(() => $("supRows").querySelector("input")?.focus(), 30);
+  setTimeout(() => $("supRows").querySelector(".sup-in")?.focus(), 30);
 }
-function closeSupModal() { $("supModal").hidden = true; supTarget = null; }
+function closeSupModal(force) {
+  if (!force && supDirty && !confirm("入力した内容は保存されません。閉じてよろしいですか？")) return;
+  $("supModal").hidden = true; supTarget = null; supDirty = false;
+}
+
+/* 1行ぶん。左に商品画像の四角、右にURLと画像URL */
+const supThumb = (o) => o.img
+  ? `<img src="${esc(o.img)}" alt="" loading="lazy"
+       onerror="this.onerror=null;this.closest('.sup-img').classList.add('ng');this.remove()">`
+  : `<span class="sup-img-none">画像</span>`;
 
 function renderSupRows(list) {
-  $("supRows").innerHTML = list.map((v, i) => `
-    <div class="sup-row">
+  $("supRows").innerHTML = list.map((o, i) => `
+    <div class="sup-row" data-i="${i}">
       <span class="sup-no">${i + 1}</span>
-      <input class="input-sm sup-in" type="url" value="${esc(v)}" placeholder="https://…（仕入れ先のページ）">
+      <div class="sup-img">${supThumb(o)}</div>
+      <div class="sup-fields">
+        <input class="input-sm sup-in" type="url" value="${esc(o.url)}" placeholder="https://…（仕入れ先のページ）">
+        <div class="sup-imgrow">
+          <input class="input-sm sup-img-in" type="url" value="${esc(o.img)}" placeholder="画像URL（自動で取れないときはここに貼る）">
+          <button type="button" class="btn btn-ghost btn-xs sup-get" title="このURLのページから画像を取り直す">⟳ 画像</button>
+        </div>
+      </div>
       <button type="button" class="icon-btn sup-del" title="この行を消す">✕</button>
     </div>`).join("");
-  $("supRows").querySelectorAll(".sup-del").forEach((b, i) => {
-    b.onclick = () => {
+
+  $("supRows").querySelectorAll(".sup-row").forEach((row, i) => {
+    const urlIn = row.querySelector(".sup-in");
+    const imgIn = row.querySelector(".sup-img-in");
+
+    row.querySelector(".sup-del").onclick = () => {
       const now = supValues();
+      if (now[i]?.url && !confirm(`${i + 1}件目のURLを消します。よろしいですか？\n\n${now[i].url}`)) return;
       now.splice(i, 1);
-      renderSupRows(now.length ? now : [""]);
+      supDirty = true;
+      renderSupRows(now.length ? now : [{ url: "", img: "" }]);
     };
+    urlIn.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addSupRow(); } };
+    urlIn.oninput = () => { supDirty = true; supCount(); };
+    imgIn.oninput = () => { supDirty = true; paintSupThumb(row); };
+    /* URLを入れて離れたら、画像が空のときだけ裏で取りにいく */
+    urlIn.onchange = () => { supDirty = true; if (!imgIn.value.trim()) fetchSupImage(row); };
+    row.querySelector(".sup-get").onclick = () => fetchSupImage(row, true);
   });
-  $("supRows").querySelectorAll(".sup-in").forEach((el) => {
-    el.onkeydown = (e) => {
-      if (e.key === "Enter") { e.preventDefault(); addSupRow(); }
-    };
-  });
-  $("supCnt").textContent = `${list.filter((x) => x.trim()).length} 件`;
+  supCount();
 }
-const supValues = () => [...$("supRows").querySelectorAll(".sup-in")].map((x) => x.value);
+const supCount = () => { $("supCnt").textContent = `${supValues().filter((o) => o.url).length} 件`; };
+
+function paintSupThumb(row) {
+  const o = { url: row.querySelector(".sup-in").value.trim(), img: row.querySelector(".sup-img-in").value.trim() };
+  const box = row.querySelector(".sup-img");
+  box.classList.remove("ng", "busy");
+  box.innerHTML = supThumb(o);
+}
+
+/* 仕入れ先ページ（アリババ等）から主画像を取る。取れなければ何もしない */
+async function fetchSupImage(row, force) {
+  const urlIn = row.querySelector(".sup-in");
+  const imgIn = row.querySelector(".sup-img-in");
+  const box   = row.querySelector(".sup-img");
+  const url = urlIn.value.trim();
+  if (!url) return;
+  if (!force && imgIn.value.trim()) return;
+  box.classList.remove("ng"); box.classList.add("busy");
+  box.innerHTML = `<span class="sup-img-none">取得中</span>`;
+  let found = "";
+  try { found = await guessImage(url); } catch { found = ""; }
+  if (!row.isConnected) return;                 // 閉じた・描き直した
+  box.classList.remove("busy");
+  if (found) { imgIn.value = found; supDirty = true; }
+  paintSupThumb(row);
+  if (!found && force) toast("画像が見つかりませんでした。画像URLを貼ってください", true);
+}
+
+const supValues = () => [...$("supRows").querySelectorAll(".sup-row")].map((r) => ({
+  url: r.querySelector(".sup-in").value.trim(),
+  img: r.querySelector(".sup-img-in").value.trim(),
+}));
+
 function addSupRow() {
-  renderSupRows([...supValues(), ""]);
+  supDirty = true;
+  renderSupRows([...supValues(), { url: "", img: "" }]);
   const all = $("supRows").querySelectorAll(".sup-in");
   all[all.length - 1]?.focus();
 }
+
 function applySupModal() {
-  if (!supTarget) return closeSupModal();
-  const list = supValues().map((x) => x.trim()).filter(Boolean);
-  supTarget.value = list[0] || "";
-  supTarget.dataset.more = JSON.stringify(list.slice(1));
-  /* ボタンの表示を更新（再描画はしない。打ちかけの他の欄が消えるため） */
+  if (!supTarget) return closeSupModal(true);
+  const list = supValues().filter((o) => o.url);
+  const was  = safeSup(supTarget).filter((o) => o.url).length;
+  if (was >= 2 && list.length < was &&
+      !confirm(`仕入れ先URLが ${was}件 → ${list.length}件 に減ります。よろしいですか？`)) return;
+
+  supTarget.value = list[0]?.url || "";
+  supTarget.dataset.sup = JSON.stringify(list);
+  /* ボタンの表示だけ更新（再描画はしない。打ちかけの他の欄が消えるため） */
   const btn = supTarget.closest(".url-cell")?.querySelector("[data-multiedit]");
   if (btn) {
     btn.classList.toggle("has", list.length > 1);
     btn.textContent = list.length > 1 ? `複数 ${list.length}` : "複数";
   }
-  closeSupModal();
-  toast(list.length > 1 ? `仕入れ先URLを ${list.length}件 にしました（保存で確定します）`
-                        : "仕入れ先URLを1件にしました（保存で確定します）");
+  closeSupModal(true);
+  toast(`仕入れ先を ${list.length}件 にしました（行の「保存」で確定します）`);
 }
 
 /* 一覧の「複数 N」を押したとき。全部をリンクで出すだけ */
@@ -794,13 +872,17 @@ let urlMenuClose = null;
 function closeUrlMenu() { if (urlMenuClose) urlMenuClose(); }
 function openUrlMenu(btn) {
   closeUrlMenu();
-  const list = urlLines(btn.dataset.urlmore);
+  let list = [];
+  try { list = normSuppliers(JSON.parse(btn.dataset.urlmore || "[]")); } catch { list = []; }
   const box = $("urlMenu");
-  box.innerHTML = `<div class="dup-hd">仕入れ先URL　<b>${list.length}</b> 件</div>` +
-    list.map((u, i) => `<a class="dup-row" href="${esc(u)}" target="_blank" rel="noopener noreferrer">
+  box.innerHTML = `<div class="dup-hd">仕入れ先　<b>${list.length}</b> 件</div>` +
+    list.map((o, i) => `<a class="dup-row" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">
       <span class="sup-no">${i + 1}</span>
-      <span class="dup-main"><span class="dup-ttl">${esc(prettyUrl(u, 52))}</span>
-      <span class="dup-sub">${esc(u)}</span></span>
+      <span class="sup-img sm">${o.img
+        ? `<img src="${esc(o.img)}" alt="" loading="lazy" onerror="this.remove()">`
+        : `<span class="sup-img-none">画像</span>`}</span>
+      <span class="dup-main"><span class="dup-ttl">${esc(prettyUrl(o.url, 48))}</span>
+      <span class="dup-sub">${esc(o.url)}</span></span>
       <span class="dup-go">開く →</span></a>`).join("");
   box.hidden = false;
   const r = btn.getBoundingClientRect();
@@ -1392,7 +1474,8 @@ function normRank(it) {
         addedAt: ymd(p.addedAt) || today(),        // 追加日
         urlAmazon:    p.urlAmazon || "",
         urlRakuten:   p.urlRakuten || "",
-        urlSupplier:  p.urlSupplier || "",         // 仕入れ先URL（任意。v0.94.0）
+        suppliers:    normSuppliers(p.suppliers, p.urlSupplier),   // 仕入れ先（URL＋画像。v0.99.0）
+        urlSupplier:  supUrls(normSuppliers(p.suppliers, p.urlSupplier)),  // 上の写し（検索・重複用）
         memo:         p.memo || "",                // 自由メモ（任意。v0.97.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
@@ -2087,9 +2170,14 @@ function renderBody() {
         [sd.img]: image,
         [od.url]: url2,
         [od.img]: val(".pick-image2"),
-        urlSupplier: (() => {                      // 仕入れ先URL（任意・複数可）
+        ...(() => {                                // 仕入れ先（任意・複数可）
           const el = inp(".pick-url3");
-          return el ? joinUrls([el.value, ...safeMore(el)]) : "";
+          if (!el) return { suppliers: [], urlSupplier: "" };
+          const list = safeSup(el);
+          if (list.length) list[0] = { ...list[0], url: el.value.trim() };
+          else if (el.value.trim()) list.push({ url: el.value.trim(), img: "" });
+          const kept = list.filter((o) => o.url);
+          return { suppliers: kept, urlSupplier: supUrls(kept) };
         })(),
         sales30: val(".pick-sales"),
         memo:    val(".pick-memo"),
@@ -2182,20 +2270,6 @@ function renderBody() {
   root.querySelectorAll("[data-pickcancel]").forEach((b) => {
     b.onclick = () => { editPicks.delete(b.dataset.pickcancel); renderBody(); };
   });
-  /* 編集中の行の「文字 / URL」。入力値は消さずに、その場で入力欄の型だけ変える */
-  root.querySelectorAll("[data-editmode]").forEach((b) => {
-    b.onclick = () => {
-      const box = b.closest(".url-cell");
-      const inp = box.querySelector("[data-pf]");
-      const mode = b.dataset.mode;
-      inp.dataset.pfmode = mode;
-      inp.type = mode === "text" ? "text" : "url";
-      inp.placeholder = mode === "text" ? "文字" : (inp.dataset.ph || inp.placeholder);
-      box.querySelectorAll("[data-editmode]").forEach((x) =>
-        x.classList.toggle("on", x.dataset.mode === mode));
-      inp.focus();
-    };
-  });
   root.querySelectorAll("[data-picksave]").forEach((b) => {
     const key = b.dataset.picksave;
     const row = root.querySelector(`.pick-editing[data-row="${key}"]`);
@@ -2206,13 +2280,20 @@ function renderBody() {
       /* 入力欄は data-pf に書き込み先の項目名を持たせている。
          列を非表示にしていると欄自体が無いので、その項目は今の値のままになる */
       const next = {};
+      let warn = "";
       row.querySelectorAll("[data-pf]").forEach((el) => {
-        /* 複数入れられる欄は、入力欄の値 ＋ data-more に控えてある残りを1本にまとめる */
-        next[el.dataset.pf] = el.dataset.more != null
-          ? joinUrls([el.value, ...safeMore(el)])
-          : el.value.trim();
-        if (el.dataset.pfmode) setUrlMode(p, el.dataset.pf, el.dataset.pfmode);   // 文字 / URL
+        if (el.dataset.sup == null) { next[el.dataset.pf] = el.value.trim(); return; }
+        /* 仕入れ先は [{url,img}] を控えてある。1件目のURLだけ入力欄の値で上書きする */
+        const list = safeSup(el);
+        if (list.length) list[0] = { ...list[0], url: el.value.trim() };
+        else if (el.value.trim()) list.push({ url: el.value.trim(), img: "" });
+        const kept = list.filter((o) => o.url);
+        const was  = supList(p).length;
+        if (was >= 2 && kept.length < was) warn = `仕入れ先URLが ${was}件 → ${kept.length}件 に減ります。`;
+        next.suppliers   = kept;
+        next.urlSupplier = supUrls(kept);
       });
+      if (warn && !confirm(`${warn}\nこのまま保存しますか？`)) return;
       if (!next.addedAt) delete next.addedAt;                 // 空の日付は今の値を残す
 
       const after = { ...p, ...next };
@@ -2967,9 +3048,9 @@ function pickPanel(it) {
     [od.imgCol]: autoImg("pick-image2", od.label),
     [od.urlCol]: `<td class="td-url"><input class="input-sm pick-url2" type="url" placeholder="${esc(od.label)}の商品URL（任意）"></td>`,
     p_surl:  `<td class="td-url"><div class="url-cell">
-      <input class="input-sm pick-url3 url-main" type="url" placeholder="仕入れ先URL（任意）" data-more="[]">
+      <input class="input-sm pick-url3 url-main" type="url" placeholder="仕入れ先URL（任意）" data-sup="[]">
       <span class="url-tools"><button type="button" class="url-multi" data-multiedit="urlSupplier"
-        title="仕入れ先URLを複数入れる">複数</button></span>
+        title="仕入れ先URLを複数入れる・画像を見る">複数</button></span>
     </div></td>`,
     a_sales: `<td class="td-sales"><input class="input-sm pick-sales" type="text" inputmode="numeric" placeholder="30日販売数"></td>`,
     p_memo:  `<td class="td-memo"><textarea class="memo-in pick-memo" rows="2" placeholder="メモ（任意）"></textarea></td>`,
@@ -3147,20 +3228,15 @@ const URL_MODE_UI = {
   urlAmazon:  { box: "mUrlAmz", input: "rUrlAmz", ph: "https://www.amazon.co.jp/…" },
   urlRakuten: { box: "mUrlRak", input: "rUrlRak", ph: "https://ranking.rakuten.co.jp/…" },
 };
+/* v0.99.0: 「文字 / URL」の切り替えは廃止。切替UIは出さず、
+   旧データで文字扱いになっている欄だけ、入力欄の型をそれに合わせる。 */
 function paintUrlMode(field) {
   const ui = URL_MODE_UI[field];
   if (!ui) return;
+  if ($(ui.box)) $(ui.box).innerHTML = "";
   const text = isTextMode(entry, field);
-  $(ui.box).innerHTML = modeToggle(`data-rankmode="${field}"`, text).replace(/^<span class="url-mode">|<\/span>$/g, "");
   $(ui.input).type = text ? "text" : "url";
   $(ui.input).placeholder = text ? "文字（URL以外の覚え書き）" : ui.ph;
-  $(ui.box).querySelectorAll("[data-rankmode]").forEach((b) => {
-    b.onclick = () => {
-      setUrlMode(entry, field, b.dataset.mode);
-      paintUrlMode(field);
-      $(ui.input).focus();
-    };
-  });
 }
 function openRank(item) {
   isNew = !item;
@@ -3961,11 +4037,12 @@ function bind() {
   $("btnCols").onclick     = () => openColModal(!colModalOpen());
   $("colClose").onclick    = () => openColModal(false);
   /* 仕入れ先URLを複数入れるモーダル（v0.98.0） */
-  $("supClose").onclick  = closeSupModal;
-  $("supCancel").onclick = closeSupModal;
+  $("supClose").onclick  = () => closeSupModal();
+  $("supCancel").onclick = () => closeSupModal();
   $("supAdd").onclick    = addSupRow;
   $("supOk").onclick     = applySupModal;
   $("supModal").onmousedown = (e) => { if (e.target === $("supModal")) closeSupModal(); };
+  $("supModal").onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); closeSupModal(); } };
   $("btnColsDone").onclick = () => openColModal(false);
   $("btnColsReset").onclick = () => {
     if (!confirm("表示する列・並び順・項目名・幅・揃え・行の高さを既定に戻します。よろしいですか？")) return;
@@ -4087,7 +4164,7 @@ function bind() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!$("lightbox").hidden) { closeLightbox(); return; }
-      if (!$("supModal").hidden) { closeSupModal(); return; }
+      if (!$("supModal").hidden) { closeSupModal(); return; }   // 中身があれば確認が出る
       if (colModalOpen()) { openColModal(false); return; }
       ["rankModal", "cfgModal"].forEach((id) => ($(id).hidden = true));
     }
