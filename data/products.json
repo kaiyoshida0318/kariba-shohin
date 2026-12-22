@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:10:53.578Z",
+  "updatedAt": "2026-12-22T05:11:04.783Z",
   "fields": [
     {
       "key": "rival",
@@ -426,7 +426,7 @@
               "urlRakuten": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/71Mce2pcq1L._AC_SL1500_.jpg",
               "imageRakuten": "",
-              "sales30": "",
+              "sales30": "828",
               "check": "before",
               "buy": "before",
               "rival": "o_p14mmp",
@@ -483,7 +483,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-22T05:10:48.565Z"
+          "updatedAt": "2026-12-22T05:11:00.346Z"
         },
         {
           "id": "itm_l7plowx4grx",
