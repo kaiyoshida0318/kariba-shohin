@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T06:35:14.351Z",
+  "updatedAt": "2026-12-22T06:36:10.242Z",
   "fields": [
     {
       "key": "rival",
@@ -1006,9 +1006,26 @@
           "urlRakuten": "https://item.rakuten.co.jp/krara/gol-043/?s-id=rk_shop_pc_rnkInShop",
           "checkNote": "",
           "checkedAt": "2026-12-22",
-          "picks": [],
+          "picks": [
+            {
+              "id": "itm_5943xvxykcv",
+              "addedAt": "2026-12-22",
+              "title": "",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/krara/gol-043/?s-id=rk_shop_pc_rnkInShop",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "urlSupplier": "",
+              "sales30": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
           "createdAt": "2026-12-22T06:34:48.442Z",
-          "updatedAt": "2026-12-22T06:35:09.942Z",
+          "updatedAt": "2026-12-22T06:36:05.647Z",
           "modes": {},
           "nameAmazon": ""
         },
