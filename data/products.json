@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T09:20:58.108Z",
+  "updatedAt": "2026-12-22T09:21:15.230Z",
   "fields": [
     {
       "key": "rival",
@@ -465,14 +465,14 @@
               "urlSupplier": "https://detail.1688.com/offer/1069736440943.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/71Mce2pcq1L._AC_SL1500_.jpg",
-              "imageRakuten": "",
+              "imageRakuten": "https://shop.r10s.jp/annnara/cabinet/09971389/09981870/14447401/imgrc0119006974.jpg",
               "modes": {},
               "title": "Apple watch 充電器",
               "check": "before",
-              "buy": "before",
+              "buy": "plan",
               "sales30": "828",
               "rival": "o_dn58o9",
-              "quality": "",
+              "quality": "high",
               "st": {}
             },
             {
@@ -540,7 +540,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-22T09:20:53.713Z"
+          "updatedAt": "2026-12-22T09:21:13.350Z"
         },
         {
           "id": "itm_l7plowx4grx",
@@ -830,15 +830,15 @@
               "modes": {},
               "title": "ホイッスル",
               "check": "before",
-              "buy": "before",
+              "buy": "plan",
               "sales30": "",
               "rival": "o_dn58o9",
-              "quality": "",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-08-27T06:32:15.712Z",
-          "updatedAt": "2026-12-22T09:07:20.588Z"
+          "updatedAt": "2026-12-22T09:21:09.676Z"
         },
         {
           "id": "itm_khs0mzi6m10",
@@ -872,15 +872,15 @@
               "modes": {},
               "title": "ホイッスル",
               "check": "before",
-              "buy": "before",
+              "buy": "plan",
               "sales30": "",
               "rival": "o_dn58o9",
-              "quality": "",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-08-27T06:28:52.356Z",
-          "updatedAt": "2026-12-22T09:07:15.701Z"
+          "updatedAt": "2026-12-22T09:21:08.357Z"
         },
         {
           "id": "itm_mpff4sc7s84",
@@ -914,10 +914,10 @@
               "modes": {},
               "title": "かかと　補修",
               "check": "before",
-              "buy": "before",
+              "buy": "plan",
               "sales30": "",
               "rival": "o_dn58o9",
-              "quality": "",
+              "quality": "high",
               "st": {}
             },
             {
@@ -947,7 +947,7 @@
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-22T09:07:21.943Z"
+          "updatedAt": "2026-12-22T09:21:06.883Z"
         },
         {
           "id": "itm_z3q7p368bm7",
