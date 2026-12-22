@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T07:03:57.151Z",
+  "updatedAt": "2026-12-22T07:05:14.383Z",
   "fields": [
     {
       "key": "rival",
@@ -1055,7 +1055,7 @@
               "urlRakuten": "https://item.rakuten.co.jp/norah78/10000009/?s-id=rk_shop_pc_rnkInShop",
               "urlSupplier": "",
               "imageAmazon": "",
-              "imageRakuten": "",
+              "imageRakuten": "https://image.rakuten.co.jp/norah78/cabinet/1/07230166/1.jpg",
               "modes": {},
               "title": "曇り止めクロス",
               "check": "before",
@@ -1067,7 +1067,7 @@
             }
           ],
           "createdAt": "2026-12-22T06:45:12.032Z",
-          "updatedAt": "2026-12-22T06:47:47.132Z"
+          "updatedAt": "2026-12-22T07:05:11.766Z"
         },
         {
           "id": "itm_44pgydvwwsa",
