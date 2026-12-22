@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T08:32:28.032Z",
+  "updatedAt": "2026-12-22T08:34:10.221Z",
   "fields": [
     {
       "key": "rival",
@@ -228,6 +228,9 @@
         },
         "a_src": {
           "w": 413
+        },
+        "p_surl": {
+          "w": 116
         }
       },
       "pick_amazon": {
