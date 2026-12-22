@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T07:44:46.353Z",
+  "updatedAt": "2026-12-22T08:08:59.000Z",
   "fields": [
     {
       "key": "rival",
@@ -405,18 +405,18 @@
         {
           "id": "itm_9e836ardncz",
           "name": "靴 > 靴ケア用品・アクセサリー > 靴ずれ防止",
-          "category": "",
+          "category": "未分類",
           "image": "https://tshop.r10s.jp/yukaiya/cabinet/foot/foot-23-03-c-01.jpg?fitin=128:128",
           "url": "",
           "urlAmazon": "https://www.amazon.co.jp/gp/bestsellers/hpc/169822011",
           "urlRakuten": "https://ranking.rakuten.co.jp/daily/402786/",
+          "nameAmazon": "足用保護パッド",
+          "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-12-22T07:43:48.611Z",
-          "updatedAt": "2026-12-22T07:44:41.714Z",
-          "modes": {},
-          "nameAmazon": "足用保護パッド"
+          "updatedAt": "2026-12-22T07:44:41.714Z"
         },
         {
           "id": "itm_5czjtwnqio5",
@@ -862,7 +862,7 @@
               "addedAt": "2026-12-22",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/eleplaza/sr241130/?s-id=rk_shop_pc_rnkInShop",
-              "urlSupplier": "",
+              "urlSupplier": "https://detail.1688.com/offer/680941362577.html?spm=a26352.13672862.offerlist.8.44987c04hZGS37&cosite=-&tracelog=p4p&_p_isad=1&clickid=d22042cc44c94f9989344cfa49f3ef4c&sessionid=72cfe8d21dba48be96ec6c60c86a303b&sourceId=V1-208034e2a3af9d3d7791003f78b66481-S02",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/eleplaza/cabinet/09412263/imgrc0090069356.jpg",
               "modes": {},
@@ -876,7 +876,7 @@
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-22T05:40:06.025Z"
+          "updatedAt": "2026-12-22T08:08:54.500Z"
         },
         {
           "id": "itm_z3q7p368bm7",
