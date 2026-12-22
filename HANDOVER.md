@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-22 / 現行版 **v0.95.0**
+最終更新: 2026-12-22 / 現行版 **v0.96.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v0.95.0-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v0.96.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.95.0-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.96.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -338,8 +338,25 @@ URL欄に覚え書きを書きたいことがあるので、欄ごとに扱い�
   クエリを落とす）。同じ商品の別表記を同一視するためで、ここを厳密なURL一致に戻すと役に立たなくなる。
 - 数える対象は**巡回タブの行のURLと、その行の商品のURL**。「追加した商品」は他タブの商品の写しなので
   数えない（数えると全部が「他あり」になる）。
-- 押せない飾り（`<span>`。`cursor:default`）。リンクの中には入れない。
+- **「他あり」は `<button>`（v0.96.0）。「唯一」は今まで通り `<span>`。** リンクの中には入れない。
 - 出すのは表の3箇所だけ。**編集モーダルや表編集の入力欄には出さない**（ユーザーと確認済み）。
+
+### 3-3d. 「他あり」から元の場所へ飛ぶ（v0.96.0）
+
+`buildUrlIndex()` は件数（`urlCount`）だけでなく**場所の一覧（`urlWhere`）**も作る。
+`urlKey → [{sec,itemId,pickId,field,label,sub,url}]`。
+
+- セルは自分の居場所を `dupTag(url, self)` に渡す。**self は `"<itemId>|<pickId>"`**、
+  巡回タブの行そのものは `"<itemId>|"`。`openDupMenu()` がこれで自分を一覧から外す。
+  **URLセルを増やしたら self を渡し忘れないこと**（渡さないと自分も一覧に出る）。
+- 飛び先を引けるよう、`tr.r-main` に `data-item`、商品行に `data-pick` を付けてある。**消さないこと。**
+- `gotoPlace()` は **検索語と出所の絞り込みを外す**（絞られていると飛び先がDOMに無い）。
+  商品なら `openRows.add(itemId)` してから `renderAll()`、描き終わってから `scrollIntoView`。
+  見つからなければトーストを出して終わる（黙って何も起きないのが一番困るため）。
+- `#dupMenu` は `#stMenu` と同じ作り（body直下の単一要素・`position:fixed`・外側クリック/Escで閉じる）。
+  `renderBody()` の頭で `closeDupMenu()` している。**再描画で参照が切れるので必ず閉じる。**
+- 「追加した商品」「買い付け商品」は `buildUrlIndex` の対象外（他タブの写し）なので、
+  そこから押すと**写し元を含む全部**が出る。self が効くのは同じ pickId のときだけ。
 
 ### 3-4. 保存（ここが一番こわい）
 
@@ -545,7 +562,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v0.93.0 買付が済んだ行を薄くする処理を廃止
 - v0.94.0 仕入れ先URLの列を追加 / 楽天URLを細く出し直す
 - v0.94.1 リポジトリ名の表記を `shohin-junkai` に統一
-- **v0.95.0 「買い付け商品」タブ / 買付予定 / 画像欄を自動取得の札に（最新）**
+- v0.95.0 「買い付け商品」タブ / 買付予定 / 画像欄を自動取得の札に
+- **v0.96.0 「他あり」を押すと同じURLの場所一覧が出て、そこへ飛べる（最新）**
 
 ---
 

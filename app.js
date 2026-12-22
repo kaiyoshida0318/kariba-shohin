@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "0.95.0";
+const VERSION   = "0.96.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -637,12 +637,12 @@ function urlEditCell(o, field, label) {
 }
 
 /* 一覧のセルの中身。切り替えボタンは出さない（編集画面だけに置く） */
-function urlCellHtml(o, field, cut) {
+function urlCellHtml(o, field, cut, self = "") {
   const v = o[field] || "";
   if (!v) return '<span class="dash">—</span>';
   return isTextMode(o, field)
     ? `<span class="url-plain" title="${esc(v)}">${esc(v)}</span>`
-    : `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer" title="${esc(v)}">${esc(prettyUrl(v, cut))}</a>${dupTag(v)}`;
+    : `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer" title="${esc(v)}">${esc(prettyUrl(v, cut))}</a>${dupTag(v, self)}`;
 }
 
 /* パンくず（A > B > C）は「>」で改行して見せる。1段ずつ縦に並ぶので読みやすい */
@@ -665,27 +665,122 @@ function urlKey(u) {
   } catch { return t.toLowerCase(); }
 }
 let urlCount = new Map();
-/* 画面を描くたびに数え直す（行・商品の両方をまとめて1つの帳簿にする） */
+let urlWhere = new Map();     // urlKey → そのURLが入っている場所の一覧（v0.96.0）
+/* 画面を描くたびに数え直す（行・商品の両方をまとめて1つの帳簿にする）。
+   「他あり」を押したときに中身を出せるよう、件数だけでなく場所も控えておく。 */
 function buildUrlIndex() {
   const m = new Map();
-  const add = (u) => { const k = urlKey(u); if (k) m.set(k, (m.get(k) || 0) + 1); };
+  const w = new Map();
+  const add = (u, place) => {
+    const k = urlKey(u);
+    if (!k) return;
+    m.set(k, (m.get(k) || 0) + 1);
+    (w.get(k) || w.set(k, []).get(k)).push({ ...place, url: String(u).trim() });
+  };
   for (const sec of SECTIONS) {
     if (sec.kind === "added") continue;                 // 追加した商品は他タブの商品の写し
     for (const it of itemsOf(sec.key)) {
-      for (const f of URL_MODE_FIELDS) if (!isTextMode(it, f)) add(it[f]);
-      for (const p of it.picks) for (const f of URL_MODE_FIELDS) if (!isTextMode(p, f)) add(p[f]);
+      for (const f of URL_MODE_FIELDS) {
+        if (isTextMode(it, f)) continue;
+        add(it[f], { sec: sec.key, itemId: it.id, pickId: "", field: f,
+                     label: it.name || it.nameAmazon || "（名称なし）", sub: "" });
+      }
+      for (const p of it.picks) for (const f of URL_MODE_FIELDS) {
+        if (isTextMode(p, f)) continue;
+        add(p[f], { sec: sec.key, itemId: it.id, pickId: p.id, field: f,
+                    label: p.title || "（商品名なし）", sub: it.name || it.nameAmazon || "" });
+      }
     }
   }
-  urlCount = m;
+  urlCount = m; urlWhere = w;
 }
+/* URL欄の項目名 → 見出し */
+const URL_FIELD_LABEL = { url: "URL", urlAmazon: "amazonURL", urlRakuten: "楽天URL", urlSupplier: "仕入れ先URL" };
 const urlDupes = (u) => Math.max(0, (urlCount.get(urlKey(u)) || 0) - 1);
 /* URLの下に出す小さな印（押せない） */
-function dupTag(u) {
+function dupTag(u, self = "") {
   if (!String(u || "").trim()) return "";
   const n = urlDupes(u);
-  return n
-    ? `<span class="url-dup multi" title="同じURLが他に${n}件あります">他あり ${n}</span>`
-    : `<span class="url-dup uniq" title="このURLはここだけです">唯一</span>`;
+  if (!n) return `<span class="url-dup uniq" title="このURLはここだけです">唯一</span>`;
+  return `<button type="button" class="url-dup multi" data-dup="${esc(urlKey(u))}"
+    data-dupself="${esc(self)}" title="同じURLが他に${n}件あります。押すとどこに在るか出ます">他あり ${n}</button>`;
+}
+
+/* ---------- 「他あり」を押したときの一覧（v0.96.0） ----------
+   同じURLがどこに入っているかを並べて、押すとその行まで飛ぶ。
+   「なぜ他ありが出ているのか」をその場で確かめられるようにするのが目的。 */
+let dupMenuClose = null;
+function closeDupMenu() { if (dupMenuClose) dupMenuClose(); }
+
+function openDupMenu(btn) {
+  closeDupMenu();
+  const k = btn.dataset.dup;
+  const self = btn.dataset.dupself || "";
+  const all = urlWhere.get(k) || [];
+  /* 自分自身は出さない。「追加した商品」から押したときは写し元が自分なので、そこも省く */
+  const list = all.filter((e) => `${e.itemId}|${e.pickId}` !== self);
+  const box = $("dupMenu");
+  if (!list.length) { toast("同じURLの行が見つかりませんでした"); return; }
+
+  box.innerHTML =
+    `<div class="dup-hd">同じURLが入っている場所　<b>${list.length}</b> 件
+       <div class="dup-url">${esc(prettyUrl(list[0].url, 64))}</div></div>` +
+    list.map((e, i) => `<button type="button" class="dup-row" data-i="${i}">
+        <span class="src-side ${SIDE_OF_SEC(e.sec)}">${esc(SEC(e.sec).label)}</span>
+        <span class="dup-main">
+          <span class="dup-ttl">${esc(e.label)}</span>
+          <span class="dup-sub">${esc([e.sub, URL_FIELD_LABEL[e.field] || e.field].filter(Boolean).join("　/　"))}</span>
+        </span>
+        <span class="dup-go">開く →</span>
+      </button>`).join("");
+  box.hidden = false;
+
+  const r = btn.getBoundingClientRect();
+  const h = box.offsetHeight, w = box.offsetWidth;
+  const below = window.innerHeight - r.bottom;
+  box.style.top  = (below >= h + 8 || r.top < h + 8 ? r.bottom + 4 : r.top - h - 4) + "px";
+  box.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left - 10)) + "px";
+  btn.classList.add("dup-open");
+
+  box.querySelectorAll(".dup-row").forEach((b) => {
+    b.onclick = (ev) => { ev.stopPropagation(); closeDupMenu(); gotoPlace(list[Number(b.dataset.i)]); };
+  });
+  const away = (ev) => { if (!box.contains(ev.target) && ev.target !== btn) closeDupMenu(); };
+  const esc2 = (ev) => { if (ev.key === "Escape") closeDupMenu(); };
+  setTimeout(() => document.addEventListener("mousedown", away), 0);
+  document.addEventListener("keydown", esc2);
+  window.addEventListener("scroll", closeDupMenu, true);
+  window.addEventListener("resize", closeDupMenu);
+  dupMenuClose = () => {
+    box.hidden = true;
+    btn.classList.remove("dup-open");
+    document.removeEventListener("mousedown", away);
+    document.removeEventListener("keydown", esc2);
+    window.removeEventListener("scroll", closeDupMenu, true);
+    window.removeEventListener("resize", closeDupMenu);
+    dupMenuClose = null;
+  };
+}
+
+/* 区分バッジの色。巡回タブのキーから引く */
+const SIDE_OF_SEC = (sec) => (SIDES.find((x) => x.sec === sec)?.cls || "sd-off");
+
+/* その場所まで飛ぶ。絞り込みが掛かっていると出てこないので外す */
+function gotoPlace(e) {
+  view = e.sec;
+  F().q = ""; F().cat = "*";
+  $("q").value = "";
+  if (e.pickId) openRows.add(e.itemId);
+  renderAll();
+  setTimeout(() => {
+    const sel = e.pickId ? `[data-pick="${CSS.escape(e.itemId + "|" + e.pickId)}"]`
+                         : `tr.r-main[data-item="${CSS.escape(e.itemId)}"]`;
+    const row = $("list").querySelector(sel);
+    if (!row) { toast("その行が見つかりませんでした", true); return; }
+    row.scrollIntoView({ block: "center", behavior: "smooth" });
+    row.classList.add("row-flash");
+    setTimeout(() => row.classList.remove("row-flash"), 2000);
+  }, 60);
 }
 
 /* URLがどちら側のものか。判別できなければタブの基準側に寄せる */
@@ -1668,7 +1763,7 @@ function th(key, label, cls) {
 }
 
 function renderBody() {
-  closeStMenu();
+  closeStMenu(); closeDupMenu();
   buildUrlIndex();
   const s = SEC(view);
   const added = s.kind === "added";
@@ -1691,6 +1786,9 @@ function renderBody() {
   });
   bindResizers(root);
   fitColumns();
+  root.querySelectorAll("[data-dup]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); openDupMenu(b); };
+  });
   root.querySelectorAll("[data-f]").forEach((inp) => {
     const commit = () => {
       const it = itemsOf(view).find((i) => i.id === inp.dataset.id);
@@ -2100,7 +2198,7 @@ function addedRow(r) {
 
   const imgCell = (sd) =>
     `<td class="td-img" data-pickimg="${esc(key)}|${sd.k}">${pickThumb(it.id, p, sd.k)}</td>`;
-  const urlCell = (sd) => `<td class="td-url">${urlCellHtml(p, sd.url, 52)}</td>`;
+  const urlCell = (sd) => `<td class="td-url">${urlCellHtml(p, sd.url, 52, key)}</td>`;
 
   /* 列キー → セル。列の並べ替え・非表示にそのまま追従する */
   const cells = editing ? {
@@ -2124,7 +2222,7 @@ function addedRow(r) {
     a_title: `<td class="td-title${p.title ? "" : " none"}">${esc(p.title || "—")}</td>`,
     p_aurl:  urlCell(AMZ),
     p_rurl:  urlCell(RAK),
-    p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30)}</td>`,
+    p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30, key)}</td>`,
     a_sales: `<td class="td-sales">
       <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
              data-picksales="${esc(key)}" placeholder="—" title="30日販売数">
@@ -2143,7 +2241,7 @@ function addedRow(r) {
   const chkColor = hasField("check")
     ? ((stList("check").find((o) => o.v === pickVal(p, "check")) || {}).color || "gray") : "gray";
   /* v0.93.0: 買付が済んだ行を薄くする処理は廃止（読みにくいのでユーザーの指示で削除） */
-  return `<tr class="wk-row bar-${esc(chkColor)}${pickAlert(p) ? " pk-ng" : ""}">${tds}</tr>`;
+  return `<tr class="wk-row bar-${esc(chkColor)}${pickAlert(p) ? " pk-ng" : ""}" data-pick="${esc(key)}">${tds}</tr>`;
 }
 
 /* 画面が狭いときは、はみ出さないよう全列を比率のまま縮める（横スクロールを出さない） */
@@ -2447,7 +2545,7 @@ function rankRow(it, idx = 0, all = []) {
     return tableEdit
       ? `<td class="c-url"><input class="cell-input mono" type="${text ? "text" : "url"}" data-f="${c.field}" data-id="${esc(it.id)}"
              value="${esc(v)}" placeholder="${esc(text ? "文字" : c.label)}"></td>`
-      : `<td class="c-url">${urlCellHtml(it, c.field, 42)}</td>`;
+      : `<td class="c-url">${urlCellHtml(it, c.field, 42, it.id + "|")}</td>`;
   };
 
   const cell = (c) => {
@@ -2532,7 +2630,7 @@ function rankRow(it, idx = 0, all = []) {
     }
   };
 
-  return `<tr class="r-main${open ? " open" : ""}${pinned.has(it.id) ? " is-new" : ""}">${cols.map(cell).join("")}</tr>
+  return `<tr class="r-main${open ? " open" : ""}${pinned.has(it.id) ? " is-new" : ""}" data-item="${esc(it.id)}">${cols.map(cell).join("")}</tr>
   ${open ? `<tr class="r-sub"><td colspan="${cols.length}">${pickPanel(it)}</td></tr>` : ""}`;
 }
 
@@ -2619,7 +2717,7 @@ function pickPanel(it) {
       const editing = editPicks.has(key);
       const imgCell = (x) =>
         `<td class="td-img" data-pickimg="${esc(key)}|${x.k}">${pickThumb(it.id, p, x.k)}</td>`;
-      const urlCell = (x) => `<td class="td-url">${urlCellHtml(p, x.url, 62)}</td>`;
+      const urlCell = (x) => `<td class="td-url">${urlCellHtml(p, x.url, 62, key)}</td>`;
       const imgEdit = (x) =>
         `<td class="td-img"><input class="input-sm pe-image" type="url" data-pf="${x.img}" value="${esc(p[x.img])}" placeholder="${esc(x.label)}画像"></td>`;
       const urlEdit = (x) => urlEditCell(p, x.url, `${x.label}のURL  https://…`);
@@ -2646,7 +2744,7 @@ function pickPanel(it) {
         [sd.urlCol]: urlCell(sd),
         [od.imgCol]: imgCell(od),
         [od.urlCol]: urlCell(od),
-        p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30)}</td>`,
+        p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30, key)}</td>`,
         a_sales: `<td class="td-sales">
           <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
                  data-picksales="${esc(key)}" placeholder="—" title="30日販売数">
@@ -2660,7 +2758,7 @@ function pickPanel(it) {
       const tds = cols.map((c) => cells[c.key] || `<td class="${c.cls}"></td>`).join("");
       return editing
         ? `<tr class="pick-editing" data-row="${esc(key)}">${tds}</tr>`
-        : `<tr class="${pickAlert(p) ? "pk-ng" : ""}">${tds}</tr>`;
+        : `<tr class="${pickAlert(p) ? "pk-ng" : ""}" data-pick="${esc(key)}">${tds}</tr>`;
     }).join("");
 
   /* 「＋ 商品」の画像欄（v0.95.0）。商品URLを入れれば画像は裏で自動取得されるので、

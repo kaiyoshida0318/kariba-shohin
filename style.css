@@ -708,7 +708,48 @@ body.resizing *{cursor:col-resize !important}
   border:1px solid;white-space:nowrap;user-select:none;cursor:default;vertical-align:middle;
 }
 .url-dup.uniq {background:#f2f4f8;border-color:#dfe4ec;color:#8b93a1}
-.url-dup.multi{background:var(--warn-soft);border-color:#f0d5a8;color:var(--warn)}
+.url-dup.multi{
+  background:var(--warn-soft);border-color:#f0d5a8;color:var(--warn);
+  cursor:pointer;font-family:inherit;
+}
+.url-dup.multi:hover{background:#fbe6c2;border-color:var(--warn)}
+.url-dup.multi.dup-open{box-shadow:0 0 0 2px #f0d5a8}
+
+/* 「他あり」を押したときの一覧（v0.96.0） */
+.dup-menu{
+  position:fixed;z-index:320;max-width:460px;min-width:300px;max-height:60vh;overflow:auto;
+  padding:0;border-radius:12px;background:var(--surface);border:1px solid var(--border);
+  box-shadow:0 16px 40px rgba(20,25,35,.22);
+}
+.dup-hd{
+  padding:9px 12px 8px;border-bottom:1px solid var(--border);background:var(--row-alt);
+  font-size:11px;font-weight:700;color:var(--muted);border-radius:12px 12px 0 0;
+}
+.dup-url{
+  margin-top:3px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;
+  font-weight:400;color:var(--muted);word-break:break-all;
+}
+.dup-row{
+  display:flex;align-items:center;gap:9px;width:100%;padding:8px 12px;
+  background:none;border:0;border-bottom:1px solid var(--border);
+  font-family:inherit;text-align:left;cursor:pointer;
+}
+.dup-row:last-child{border-bottom:0}
+.dup-row:hover{background:var(--sec-soft)}
+.dup-main{flex:1 1 auto;min-width:0}
+.dup-ttl{display:block;font-size:12px;font-weight:700;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dup-sub{display:block;margin-top:1px;font-size:10px;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dup-go{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--sec)}
+.dup-row .src-side{flex:0 0 auto}
+
+/* 飛んだ先の行を少しのあいだ光らせる */
+@keyframes rowFlash{
+  0%,55%{background:#fff3cd;box-shadow:inset 0 0 0 2px var(--warn)}
+  100%  {background:transparent;box-shadow:none}
+}
+tr.row-flash > td{animation:rowFlash 2s ease-out}
 .added-tbl .td-sales{text-align:center;padding:4px 6px}
 .added-tbl .td-rival{text-align:center;padding:4px 6px}
 .sales-in{
