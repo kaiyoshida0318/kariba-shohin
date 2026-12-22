@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-09-09T06:34:12.530Z",
+  "updatedAt": "2026-12-22T05:02:48.462Z",
   "fields": [
     {
       "key": "rival",
@@ -400,10 +400,10 @@
           "nameAmazon": "イヤーピースの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-08-26",
+          "checkedAt": "2026-12-21",
           "picks": [],
           "createdAt": "2026-08-26T07:52:39.941Z",
-          "updatedAt": "2026-08-26T07:55:06.760Z"
+          "updatedAt": "2026-12-21T08:29:41.055Z"
         },
         {
           "id": "itm_f8u59p96341",
@@ -418,6 +418,22 @@
           "checkNote": "",
           "checkedAt": "2026-08-19",
           "picks": [
+            {
+              "id": "itm_krbpa3i25yx",
+              "addedAt": "2026-12-21",
+              "urlAmazon": "https://www.amazon.co.jp/Xiaomi-Smart-%E5%85%85%E9%9B%BB%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB-%E4%B8%A6%E8%A1%8C%E8%BC%B8%E5%85%A5%E5%93%81-USB%E5%85%85%E9%9B%BB/dp/B0H43W21B3/ref=zg_bs_g_14616559051_d_sccl_16/358-4793265-5585447?th=1",
+              "urlRakuten": "https://detail.1688.com/offer/852070416472.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+              "imageAmazon": "https://m.media-amazon.com/images/I/513Qhx4SyjL._AC_SL1500_.jpg",
+              "imageRakuten": "",
+              "modes": {},
+              "title": "シャオミ ケーブル",
+              "check": "before",
+              "buy": "before",
+              "sales30": "330",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
             {
               "id": "itm_o7c1yr9ubys",
               "addedAt": "2026-08-19",
@@ -452,7 +468,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-08-26T07:46:40.209Z"
+          "updatedAt": "2026-12-21T09:16:45.226Z"
         },
         {
           "id": "itm_l7plowx4grx",
@@ -481,7 +497,7 @@
           "nameAmazon": "スマートウォッチケースの売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-08-20",
+          "checkedAt": "2026-12-21",
           "picks": [
             {
               "id": "itm_gz93e9c9zyo",
@@ -517,7 +533,7 @@
             }
           ],
           "createdAt": "2026-08-20T05:08:00.530Z",
-          "updatedAt": "2026-08-26T06:25:39.936Z"
+          "updatedAt": "2026-12-21T08:30:04.626Z"
         },
         {
           "id": "itm_d19g7p56jye",
@@ -579,8 +595,24 @@
           "nameAmazon": "猫用首輪の売れ筋ランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-08-20",
+          "checkedAt": "2026-12-21",
           "picks": [
+            {
+              "id": "itm_vdvgh9d8mb8",
+              "addedAt": "2026-12-21",
+              "urlAmazon": "https://www.amazon.co.jp/BINGPET-airtag-Airtag%E5%AF%BE%E5%BF%9C-%E3%82%BB%E3%83%BC%E3%83%95%E3%83%86%E3%82%A3%E3%83%90%E3%83%83%E3%82%AF%E3%83%AB-%E5%8F%AF%E6%84%9B%E3%81%84%E9%A6%96%E9%A3%BE%E3%82%8A/dp/B0C5R2R7LD/ref=zg_bs_g_2155362051_d_sccl_10/358-4793265-5585447?th=1",
+              "urlRakuten": "",
+              "imageAmazon": "https://m.media-amazon.com/images/I/71Pgf2NuV-L._AC_SL1500_.jpg",
+              "imageRakuten": "",
+              "modes": {},
+              "title": "猫用首輪　airtag",
+              "check": "before",
+              "buy": "before",
+              "sales30": "",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
             {
               "id": "itm_cqg0js68e6n",
               "addedAt": "2026-08-20",
@@ -631,7 +663,7 @@
             }
           ],
           "createdAt": "2026-08-20T06:29:00.631Z",
-          "updatedAt": "2026-08-26T06:13:45.711Z"
+          "updatedAt": "2026-12-21T08:48:12.789Z"
         }
       ]
     },
@@ -828,20 +860,23 @@
           "url": "",
           "urlAmazon": "",
           "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/ca-010/",
+          "nameAmazon": "",
+          "modes": {},
           "checkNote": "",
           "checkedAt": "2026-09-09",
           "picks": [
             {
               "id": "itm_cqhltoq3fwh",
               "addedAt": "2026-09-09",
-              "title": "DW-5600E/DW-6900",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/gs-b18/?s-id=rk_shop_pc_rnkInShop",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/09368504/gs-b18-k5-1-6.jpg",
-              "sales30": "",
+              "modes": {},
+              "title": "DW-5600E/DW-6900",
               "check": "before",
               "buy": "before",
+              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
@@ -849,14 +884,15 @@
             {
               "id": "itm_vl78qc90kuc",
               "addedAt": "2026-09-09",
-              "title": "チープ カシオ ベルト 18mm 20mm 22mm",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/ca-001/?s-id=rk_shop_pc_rnkInShop",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/07176189/ca-1-6.jpg",
-              "sales30": "",
+              "modes": {},
+              "title": "チープ カシオ ベルト 18mm 20mm 22mm",
               "check": "before",
               "buy": "before",
+              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
@@ -864,14 +900,15 @@
             {
               "id": "itm_y1cf07cy2yq",
               "addedAt": "2026-09-09",
-              "title": "Gショック AW-590 ベルト",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/gs-b31/?s-id=rk_shop_pc_rnkInShop",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/09368504/gs-b31-k-1-6.jpg",
-              "sales30": "",
+              "modes": {},
+              "title": "Gショック AW-590 ベルト",
               "check": "before",
               "buy": "before",
+              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
@@ -879,23 +916,22 @@
             {
               "id": "itm_o8kpxvtxcua",
               "addedAt": "2026-09-09",
-              "title": "カシオ MQ24 ベルト",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/gutto-kuru-r/ca-010/?variantId=4804&s-id=step0_pc_itemname",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/gutto-kuru-r/cabinet/07176189/ca-010-1-6.jpg",
-              "sales30": "",
+              "modes": {},
+              "title": "カシオ MQ24 ベルト",
               "check": "before",
               "buy": "before",
+              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
             }
           ],
           "createdAt": "2026-09-09T06:26:47.378Z",
-          "updatedAt": "2026-09-09T06:34:07.553Z",
-          "modes": {},
-          "nameAmazon": ""
+          "updatedAt": "2026-09-09T06:34:07.553Z"
         },
         {
           "id": "itm_xwroabkf6ox",
