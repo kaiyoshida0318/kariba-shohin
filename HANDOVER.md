@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-22 / 現行版 **v0.96.2**
+最終更新: 2026-12-22 / 現行版 **v0.97.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v0.96.2-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v0.97.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.96.2-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.97.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -296,6 +296,19 @@ const ST_DEFAULT_FIELDS = [
 選択肢を消したときは `reconcileLabels()` が既存データを先頭の値に付け替えるので、**孤立した値が
 残らない**。ここはテスト t32 が見ている。
 
+### 3-2d. メモ欄（v0.97.0）
+
+商品（pick）の自由記入欄。列キーは **`p_memo`**、項目は **`memo`**。並びは **`a_sales` の右・`@st` の左**
+＝楽天ライバル状況の左（ユーザー指定）。
+
+- `<textarea class="memo-in">`。一覧では `data-pickmemo="<itemId>|<pickId>"` で、`onchange`（＝欄から離れた時）に保存。
+  編集行では `data-pf="memo"` なので、ほかの欄と同じ仕組みで保存に乗る。
+- **`normPick` に足してある**（抜くと保存のたびに消える）。
+- 高さは `height:100%` で行の高さいっぱい。既定の `pickRowH`(66px) で2行ぶん見える。
+  **3行以上見せたいときは行の高さを上げる**のであって、`rows` を増やすのではない。
+- 追加した商品・チェックした商品の両方に同じキーで出るので、項目名と幅は自動で共通。
+- `alignStyle` は `textarea` を既に見ているので、揃えの対応は不要だった。
+
 ### 3-2c. 仕入れ先URL（v0.94.0）
 
 商品（pick）の3本目のURL。列キーは **`p_surl`**、項目は **`urlSupplier`**。
@@ -482,12 +495,19 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
   新しいロゴに絵が含まれるので `.brand-icon` は廃止した。`favicon.png` はそのロゴの左のアイコンを
   切り出して64pxにしたもの。**差し替えるときは `src="logo.png?v=N"` の N も上げる**（キャッシュ対策）。
   表示は `.brand-logo{height:36px}`、スクロール時は `body.scrolled .brand-logo{height:26px}`。
+  **バージョン（`#verLabel`）はロゴのすぐ右**（v0.96.3でヘッダー右から移動）。中身は `renderAll()` から
+  `"v" + VERSION` を書き込むので、index.html に書いた値は初期表示用。両方上げること。
   ヘッダーの高さが変わると `--head-h` も変わるが `ResizeObserver` が拾うので、固定の数値は書かないこと。
 - ウィンドウを2つ開ける（`btnNewWin`）。`storage` イベントで中身を同期するが、
   **モーダルを開いている／インライン編集中は割り込まない**（入力が消えないように）。
 - 履歴から復元: 直近Nコミットを取って `mergeVersions()` で合成する。事故ったときの命綱。
 - 画像クリックで拡大（`openLightbox`）。
-- 列の境目はドラッグでも幅を変えられる（`bindResizers`）。ダブルクリックで既定に戻る。
+- **列の幅は見出しの右端のつまみ（`.col-resizer`）をドラッグで変えられる**（`bindResizers`）。
+  ダブルクリックで既定に戻る。**v0.97.0で見つけやすくした**：つまみを11px幅にして常時うっすら表示、
+  hoverでアクセント色、ドラッグ中は `.col-wtip`（`position:fixed` の小さな札）に
+  **項目名と今のpx**を出す。札は `up` で必ず `remove()` すること（消し忘れると residue が残る）。
+  書き込み先の表は `<table data-grp>` から決めるので、**表を増やしたら data-grp を付けること**。
+  ユーザーは「列管理を開かずに表を見ながら調整したい」と明言している。ここを列管理専用に戻さないこと。
 
 ---
 
@@ -573,7 +593,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v0.95.0 「買い付け商品」タブ / 買付予定 / 画像欄を自動取得の札に
 - v0.96.0 「他あり」を押すと同じURLの場所一覧が出て、そこへ飛べる
 - v0.96.1 項目がぜんぶ青系なら行を青くする（赤の対）
-- **v0.96.2 「チェックした商品」の閉じるボタンを分かりやすく／下にも追加（最新）**
+- v0.96.2 「チェックした商品」の閉じるボタンを分かりやすく／下にも追加
+- v0.96.3 バージョン表示をロゴの右へ移動
+- **v0.97.0 メモ欄を追加／幅のつまみを見つけやすく（最新）**
 
 ---
 

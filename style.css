@@ -76,7 +76,9 @@ a:hover{text-decoration:underline}
   padding:3px 10px;border-radius:999px;white-space:nowrap;
 }
 .repo-badge.unset{background:var(--row-alt);color:var(--muted);border-color:var(--border)}
-.win-btn{margin-left:14px;white-space:nowrap}
+/* バージョンはロゴのすぐ右（v0.96.3でヘッダー右から移動） */
+.brand .ver-badge{flex:0 0 auto;margin-left:2px;align-self:center}
+.win-btn{margin-left:10px;white-space:nowrap}
 .ver-badge{
   font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);
   background:var(--row-alt);border:1px solid var(--border);padding:3px 9px;border-radius:999px;
@@ -515,16 +517,32 @@ img.pick-thumb,.rank-tbl img.thumb{cursor:zoom-in}
 .img-in{font-size:10.5px;padding:4px 6px;flex:1;min-width:0}
 
 /* 列幅ドラッグ */
+/* 列の幅は見出しの右端をつまんで引っぱる（v0.97.0で見つけやすくした）。
+   以前は hover のとき1pxの線が出るだけで、あることに気づけなかった。 */
 .col-resizer{
-  position:absolute;top:0;right:-3px;width:7px;height:100%;
-  cursor:col-resize;z-index:2;
+  position:absolute;top:0;right:-5px;width:11px;height:100%;
+  cursor:col-resize;z-index:3;
 }
-.col-resizer::after{
-  content:"";position:absolute;top:22%;left:3px;width:1px;height:56%;
-  background:transparent;transition:.12s;
+.col-resizer::after{                       /* つまみ本体（縦棒） */
+  content:"";position:absolute;top:18%;left:5px;width:2px;height:64%;border-radius:2px;
+  background:#dde3ec;transition:background .12s,height .12s,top .12s;
 }
-.grid-tbl th:hover .col-resizer::after{background:#b9c4d4}
-.col-resizer.dragging::after{background:var(--accent);width:2px;height:100%;top:0}
+.col-resizer::before{                      /* つかみやすいように、上に小さな取っ手 */
+  content:"";position:absolute;top:3px;left:1px;width:10px;height:7px;border-radius:3px;
+  background:transparent;transition:background .12s;
+}
+.grid-tbl th:hover .col-resizer::after{background:#8fa3bd}
+.col-resizer:hover::after{background:var(--accent);width:3px;height:100%;top:0}
+.col-resizer:hover::before{background:var(--accent)}
+.col-resizer.dragging::after{background:var(--accent);width:3px;height:100%;top:0}
+.col-resizer.dragging::before{background:var(--accent)}
+/* いま何pxかを引っぱっている間だけ出す */
+.col-wtip{
+  position:fixed;z-index:400;pointer-events:none;
+  padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(20,25,35,.25);
+}
 body.resizing{cursor:col-resize;user-select:none}
 body.resizing *{cursor:col-resize !important}
 
@@ -773,6 +791,19 @@ body.resizing *{cursor:col-resize !important}
   100%  {background:transparent;box-shadow:none}
 }
 tr.row-flash > td{animation:rowFlash 2s ease-out}
+/* メモ欄（v0.97.0）。行の高さいっぱいに広がる。既定で2〜3行ぶん見える */
+.td-memo{padding:4px 6px;vertical-align:top}
+.memo-in{
+  display:block;width:100%;height:100%;min-height:34px;resize:none;
+  font-family:inherit;font-size:11.5px;line-height:1.45;color:var(--text);
+  padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;
+}
+.memo-in:hover{border-color:var(--border);background:var(--surface)}
+.memo-in:focus{outline:none;border-color:var(--accent);background:var(--surface);
+  box-shadow:0 0 0 2px var(--accent-soft)}
+.memo-in::placeholder{color:#c3cad6}
+.pick-editing .memo-in,tr.pick-new .memo-in{border-color:var(--border);background:var(--surface)}
+
 .added-tbl .td-sales{text-align:center;padding:4px 6px}
 .added-tbl .td-rival{text-align:center;padding:4px 6px}
 .sales-in{

@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "0.96.2";
+const VERSION   = "0.97.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -27,6 +27,7 @@ const ADDED_STATIC = [
   { key: "p_rurl",  label: "楽天URL",         w: 112, cls: "td-url"   },   // v0.94.0 細く
   { key: "p_surl",  label: "仕入れ先URL",     w: 112, cls: "td-url"   },   // v0.94.0 追加
   { key: "a_sales", label: "30日販売数",      w: 106, cls: "td-sales" },
+  { key: "p_memo",  label: "メモ",            w: 200, cls: "td-memo"  },   // v0.97.0
   { key: "@st" },                                   // ここに項目のぶんが入る
   { key: "a_act",   label: "操作",            w: 116, cls: "td-acts"  },
 ];
@@ -141,6 +142,7 @@ function pickDefs(sectionKey) {
     { key: od.urlCol, label: `${od.label}URL`,      w: 112, cls: "td-url"   },   // v0.94.0 細く
     { key: "p_surl",  label: "仕入れ先URL",         w: 112, cls: "td-url"   },   // v0.94.0 追加
     { key: "a_sales", label: "30日販売数",          w: 106, cls: "td-sales" },
+    { key: "p_memo",  label: "メモ",                w: 200, cls: "td-memo"  },   // v0.97.0
     ...stCols("pick"),
     { key: "p_act",   label: "操作",                w: 116, cls: "td-acts"  },
   ];
@@ -1274,6 +1276,7 @@ function normRank(it) {
         urlAmazon:    p.urlAmazon || "",
         urlRakuten:   p.urlRakuten || "",
         urlSupplier:  p.urlSupplier || "",         // 仕入れ先URL（任意。v0.94.0）
+        memo:         p.memo || "",                // 自由メモ（任意。v0.97.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
         modes:   normModes(p.modes),               // URL欄を文字として扱うか
@@ -1959,6 +1962,7 @@ function renderBody() {
         [od.img]: val(".pick-image2"),
         urlSupplier: val(".pick-url3"),            // 仕入れ先URL（任意）
         sales30: val(".pick-sales"),
+        memo:    val(".pick-memo"),
         ...Object.fromEntries(Object.values(BUILTIN_VAL).map((k) => [k, stFirst(k)])),
         st: Object.fromEntries(stFields().filter((f) => !BUILTIN_VAL[f.key]).map((f) => [f.key, stFirst(f.key)])),
       });
@@ -1999,6 +2003,15 @@ function renderBody() {
     };
   });
 
+  root.querySelectorAll("[data-pickmemo]").forEach((t) => {
+    t.onchange = () => {
+      const at = locatePick(t.dataset.pickmemo);
+      if (!at) return;
+      at.p.memo = t.value.trim();
+      at.it.updatedAt = nowIso();
+      persistLocal(); markDirty(true);
+    };
+  });
   root.querySelectorAll("[data-picksales]").forEach((inp) => {
     inp.onchange = () => {
       const at = locatePick(inp.dataset.picksales);
@@ -2106,12 +2119,12 @@ function rankTable(list) {
       const on = F().sort === "manual";
       return `<th class="c-ord sortable${on ? " on" : ""}" data-sort="manual" ` +
         `title="↑↓ で手動並べ替え。押すと手動⇔自動を切り替えます">${esc(label)}` +
-        `${on ? '<span class="sort-mark">手動</span>' : ""}<span class="col-resizer" data-col="ord"></span></th>`;
+        `${on ? '<span class="sort-mark">手動</span>' : ""}<span class="col-resizer" data-col="ord" title="横に引っぱると幅が変わります（ダブルクリックで既定に戻る）"></span></th>`;
     }
     const on = c.sort && F().sort === c.sort;
     return `<th class="${c.cls}${c.sort ? " sortable" : ""}${on ? " on" : ""}"${c.sort ? ` data-sort="${c.sort}"` : ""}>` +
       `${esc(label)}${c.sort ? sortMark(c.sort) : ""}` +
-      `<span class="col-resizer" data-col="${c.key}"></span></th>`;
+      `<span class="col-resizer" data-col="${c.key}" title="横に引っぱると幅が変わります（ダブルクリックで既定に戻る）"></span></th>`;
   }).join("");
 
   /* 行の高さに収まる行数だけ、ジャンル名を折り返して見せる */
@@ -2159,7 +2172,7 @@ function addedTable(rows) {
     return `<col data-col="${c.key}"${w ? ` style="width:${w}px"` : ""}>`;
   }).join("");
   const heads = COLS.map((c) =>
-    `<th class="${c.cls}">${esc(colLabel(c))}<span class="col-resizer" data-col="${c.key}"></span></th>`).join("");
+    `<th class="${c.cls}">${esc(colLabel(c))}<span class="col-resizer" data-col="${c.key}" title="横に引っぱると幅が変わります（ダブルクリックで既定に戻る）"></span></th>`).join("");
 
   /* 追加日ごとにまとめる */
   const groups = [];
@@ -2214,6 +2227,7 @@ function addedRow(r) {
     p_rurl:  urlEditCell(p, "urlRakuten", "楽天URL"),
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL"),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
+    p_memo:  memoEditCell(p),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
       <button class="btn btn-add btn-xs" data-picksave="${esc(key)}">保存</button>
@@ -2231,6 +2245,7 @@ function addedRow(r) {
       <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
              data-picksales="${esc(key)}" placeholder="—" title="30日販売数">
     </td>`,
+    p_memo:  memoCell(p, key),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
       <button class="btn btn-edit btn-xs" data-pickedit="${esc(key)}">編集</button>
@@ -2509,14 +2524,29 @@ function bindResizers(root) {
       document.body.classList.add("resizing");
       rz.classList.add("dragging");
 
+      /* 引っぱっている間、いま何pxかを指の横に出す（v0.97.0） */
+      const tip = document.createElement("div");
+      tip.className = "col-wtip";
+      document.body.appendChild(tip);
+      const paintTip = (ev, px) => {
+        const nm = (rz.parentElement?.textContent || "").replace(/\s+/g, " ").trim();
+        tip.textContent = `${nm || "幅"}　${px}px`;
+        tip.style.left = Math.min(window.innerWidth - 140, ev.clientX + 14) + "px";
+        tip.style.top  = Math.max(6, ev.clientY - 30) + "px";
+      };
+      paintTip(e, Math.round(startW));
+
       const move = (ev) => {
-        col.style.width = Math.max(44, Math.round(startW + ev.clientX - startX)) + "px";
+        const px = Math.max(44, Math.round(startW + ev.clientX - startX));
+        col.style.width = px + "px";
+        paintTip(ev, px);
       };
       const up = () => {
         document.removeEventListener("mousemove", move);
         document.removeEventListener("mouseup", up);
         document.body.classList.remove("resizing");
         rz.classList.remove("dragging");
+        tip.remove();
         const px = parseInt(col.style.width, 10);
         const grp = table.dataset.grp || colGroupOf(view);
         (layoutOf(grp)[rz.dataset.col] ||= {}).w = px;
@@ -2691,6 +2721,14 @@ const toneCls = (p) => { const t = pickTone(p); return t ? " pk-" + t : ""; };
 /* 旧名（赤かどうかだけ見たいとき用） */
 const pickAlert = (p) => pickTone(p) === "ng";
 
+/* メモ欄（v0.97.0）。行の中で直接書けて、欄から離れた時点で保存する。
+   高さは行の高さに合わせて伸びる（列管理の「行の高さ」で2行にも3行にもなる）。 */
+const memoCell = (p, key) => `<td class="td-memo">
+  <textarea class="memo-in" rows="2" data-pickmemo="${esc(key)}"
+            placeholder="—" title="メモ">${esc(p.memo || "")}</textarea></td>`;
+const memoEditCell = (p) => `<td class="td-memo">
+  <textarea class="memo-in" rows="2" data-pf="memo" placeholder="メモ">${esc(p.memo || "")}</textarea></td>`;
+
 /* 商品1件ぶんの「項目」のセル。列キー → セル で返す */
 function stCellsFor(p, itemId, where) {
   const out = {};
@@ -2746,6 +2784,7 @@ function pickPanel(it) {
         [od.urlCol]: urlEdit(od),
         p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先のURL  https://…"),
         a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
+        p_memo:  memoEditCell(p),
         ...stCellsFor(p, it.id, "pick"),
         p_act:   `<td class="td-acts">
           <button class="btn btn-add btn-xs" data-picksave="${esc(key)}">保存</button>
@@ -2763,6 +2802,7 @@ function pickPanel(it) {
           <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
                  data-picksales="${esc(key)}" placeholder="—" title="30日販売数">
         </td>`,
+        p_memo:  memoCell(p, key),
         ...stCellsFor(p, it.id, "pick"),
         p_act:   `<td class="td-acts">
           <button class="btn btn-edit btn-xs" data-pickedit="${esc(key)}">編集</button>
@@ -2795,6 +2835,7 @@ function pickPanel(it) {
     [od.urlCol]: `<td class="td-url"><input class="input-sm pick-url2" type="url" placeholder="${esc(od.label)}の商品URL（任意）"></td>`,
     p_surl:  `<td class="td-url"><input class="input-sm pick-url3" type="url" placeholder="仕入れ先URL（任意）"></td>`,
     a_sales: `<td class="td-sales"><input class="input-sm pick-sales" type="text" inputmode="numeric" placeholder="30日販売数"></td>`,
+    p_memo:  `<td class="td-memo"><textarea class="memo-in pick-memo" rows="2" placeholder="メモ（任意）"></textarea></td>`,
     p_act:   `<td class="td-acts"><button class="btn btn-add btn-xs pick-add">追加</button></td>`,
   };
   let newRow = "";
@@ -2821,7 +2862,7 @@ function pickPanel(it) {
         const w = colWidth(c, pickGrp);
         return `<col data-col="${c.key}"${w ? ` style="width:${w}px"` : ""}>`;
       }).join("")}</colgroup>
-      <thead><tr>${cols.map((c) => `<th class="${c.cls}">${esc(colLabel(c))}<span class="col-resizer" data-col="${c.key}"></span></th>`).join("")}</tr></thead>
+      <thead><tr>${cols.map((c) => `<th class="${c.cls}">${esc(colLabel(c))}<span class="col-resizer" data-col="${c.key}" title="横に引っぱると幅が変わります（ダブルクリックで既定に戻る）"></span></th>`).join("")}</tr></thead>
       <tbody>
         ${newRow}
         ${picks}
