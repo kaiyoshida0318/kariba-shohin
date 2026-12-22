@@ -165,6 +165,12 @@ body[data-kind="added"] .list .tbl-wrap{border-radius:var(--radius)}
 /* 赤系の項目が1つでも付いた商品は、行ごと赤っぽくする（追加した商品・チェックした商品の両方） */
 .added-tbl tr.pk-ng > td,.pick-tbl tr.pk-ng > td{background:#fdecea}
 .added-tbl tr.pk-ng:hover > td,.pick-tbl tr.pk-ng:hover > td{background:#fbdedb}
+/* 逆に、項目がぜんぶ青系なら「買い寄り」。行ごと青くする（v0.96.1） */
+.added-tbl tr.pk-ok > td,.pick-tbl tr.pk-ok > td{background:#e8f1ff}
+.added-tbl tr.pk-ok:hover > td,.pick-tbl tr.pk-ok:hover > td{background:#d8e7ff}
+.added-tbl tr.pk-ok > td:first-child,.pick-tbl tr.pk-ok > td:first-child{
+  box-shadow:inset 3px 0 0 #2f6fe0;
+}
 /* 買付が済んだ行を薄くする .wk-done は v0.93.0 で廃止 */
 
 /* --- 3段目: ツールバー --- */
@@ -561,7 +567,24 @@ body.resizing *{cursor:col-resize !important}
   font-size:10.5px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;
   background:var(--surface);border:1px solid var(--border);padding:1px 8px;border-radius:999px;
 }
+/* 「閉じる」はボタンだと分かる形にする（v0.96.2）。
+   以前は .btn-ghost で枠も背景も無く、見つけにくいと言われた。 */
+.pick-close{
+  display:inline-flex;align-items:center;gap:2px;
+  font-family:inherit;font-size:11.5px;font-weight:700;line-height:1;
+  padding:7px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;
+  background:var(--surface);border:1px solid #c8d0dc;color:var(--text);
+  box-shadow:0 1px 2px rgba(20,25,35,.06);
+}
+.pick-close:hover{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 2px 6px rgba(200,70,55,.25)}
+.pick-close:active{transform:translateY(1px)}
 .pick-hdr .pick-close{margin-left:auto}
+
+/* 商品が多いと上の「閉じる」まで戻るのが遠いので、下にも置く */
+.pick-foot{
+  display:flex;justify-content:flex-end;
+  padding:9px 16px;border-top:1px solid var(--border);background:var(--row-alt);
+}
 
 .pick-none{margin:0;padding:14px 16px;font-size:12px;color:var(--muted);background:var(--surface)}
 

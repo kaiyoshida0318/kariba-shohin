@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "0.96.0";
+const VERSION   = "0.96.2";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -2025,7 +2025,11 @@ function renderBody() {
         btn.title = cur.label;
         btn.querySelector(".st-lb").textContent = cur.label;
         const row = btn.closest("tr");
-        if (row) row.classList.toggle("pk-ng", pickAlert(at.p));
+        if (row) {                                   // 選び直した直後は描き直さないので、ここで色を当てる
+          const t = pickTone(at.p);
+          row.classList.toggle("pk-ng", t === "ng");
+          row.classList.toggle("pk-ok", t === "ok");
+        }
       });
     };
   });
@@ -2241,7 +2245,7 @@ function addedRow(r) {
   const chkColor = hasField("check")
     ? ((stList("check").find((o) => o.v === pickVal(p, "check")) || {}).color || "gray") : "gray";
   /* v0.93.0: 買付が済んだ行を薄くする処理は廃止（読みにくいのでユーザーの指示で削除） */
-  return `<tr class="wk-row bar-${esc(chkColor)}${pickAlert(p) ? " pk-ng" : ""}" data-pick="${esc(key)}">${tds}</tr>`;
+  return `<tr class="wk-row bar-${esc(chkColor)}${toneCls(p)}" data-pick="${esc(key)}">${tds}</tr>`;
 }
 
 /* 画面が狭いときは、はみ出さないよう全列を比率のまま縮める（横スクロールを出さない） */
@@ -2667,15 +2671,25 @@ function thumbTag(src, cls, id) {
 }
 
 /* サムネ1枚。side は "amazon" / "rakuten" */
-/* 赤系の選択肢が1つでも付いていたら、その商品は「見送り寄り」。行ごと赤くする */
+/* 行の色。赤系が1つでもあれば「見送り寄り」で赤、
+   ぜんぶ青系なら「買い寄り」で青（v0.96.1）。それ以外は色を付けない。
+   灰色（未調査・未判定）が1つでも残っていれば青にはしない＝まだ判断が済んでいないため。 */
 const NG_COLORS = new Set(["red", "pink"]);
-function pickAlert(p) {
-  for (const f of stFields()) {
+const OK_COLORS = new Set(["blue", "teal"]);
+function pickTone(p) {
+  const fs = stFields();
+  if (!fs.length) return "";
+  let allOk = true;
+  for (const f of fs) {
     const cur = stList(f.key).find((o) => o.v === pickVal(p, f.key));
-    if (cur && NG_COLORS.has(cur.color)) return true;
+    if (cur && NG_COLORS.has(cur.color)) return "ng";          // 赤が最優先
+    if (!cur || !OK_COLORS.has(cur.color)) allOk = false;
   }
-  return false;
+  return allOk ? "ok" : "";
 }
+const toneCls = (p) => { const t = pickTone(p); return t ? " pk-" + t : ""; };
+/* 旧名（赤かどうかだけ見たいとき用） */
+const pickAlert = (p) => pickTone(p) === "ng";
 
 /* 商品1件ぶんの「項目」のセル。列キー → セル で返す */
 function stCellsFor(p, itemId, where) {
@@ -2758,7 +2772,7 @@ function pickPanel(it) {
       const tds = cols.map((c) => cells[c.key] || `<td class="${c.cls}"></td>`).join("");
       return editing
         ? `<tr class="pick-editing" data-row="${esc(key)}">${tds}</tr>`
-        : `<tr class="${pickAlert(p) ? "pk-ng" : ""}" data-pick="${esc(key)}">${tds}</tr>`;
+        : `<tr class="${toneCls(p).trim()}" data-pick="${esc(key)}">${tds}</tr>`;
     }).join("");
 
   /* 「＋ 商品」の画像欄（v0.95.0）。商品URLを入れれば画像は裏で自動取得されるので、
@@ -2797,7 +2811,8 @@ function pickPanel(it) {
     <div class="pick-hdr">
       <span class="pick-hdr-ttl">チェックした商品</span>
       <span class="pick-hdr-cnt">${it.picks.length} 件</span>
-      <button class="btn btn-ghost btn-xs pick-close" data-rowclose="${esc(it.id)}">✕ 閉じる</button>
+      <button class="pick-close" data-rowclose="${esc(it.id)}"
+              title="この行の商品欄を閉じます">✕　閉じる</button>
     </div>
 
     ${alignStyle(cols, pickGrp, "table.pick-tbl:not(.added-tbl)")}
@@ -2813,6 +2828,11 @@ function pickPanel(it) {
         ${!it.picks.length && !addRows.has(it.id) ? `<tr><td class="pick-empty" colspan="${cols.length}">まだありません。右の「＋ 商品」から追加できます。</td></tr>` : ""}
       </tbody>
     </table></div>
+
+    <div class="pick-foot">
+      <button class="pick-close" data-rowclose="${esc(it.id)}"
+              title="この行の商品欄を閉じます">✕　チェックした商品を閉じる</button>
+    </div>
   </section>`;
 }
 
