@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:15:52.760Z",
+  "updatedAt": "2026-12-22T05:17:05.657Z",
   "fields": [
     {
       "key": "rival",
@@ -596,9 +596,25 @@
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-08-19",
-          "picks": [],
+          "picks": [
+            {
+              "id": "itm_j0qgd584vj8",
+              "addedAt": "2026-12-22",
+              "title": "スパイラルコード コイルチェーン",
+              "urlAmazon": "https://www.amazon.co.jp/Lix-Rix-%E3%82%B9%E3%83%91%E3%82%A4%E3%83%A9%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89-%E3%82%AB%E3%83%BC%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89-%E5%B0%8F%E7%89%A9%E3%81%AE%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2/dp/B08SBXRJ5M/ref=zg_bs_g_16397314051_d_sccl_6/358-4793265-5585447?th=1",
+              "urlRakuten": "",
+              "imageAmazon": "https://m.media-amazon.com/images/I/61UKSsYqgKL._AC_SL1500_.jpg",
+              "imageRakuten": "",
+              "sales30": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
           "createdAt": "2026-08-19T09:28:11.238Z",
-          "updatedAt": "2026-08-26T05:10:37.314Z"
+          "updatedAt": "2026-12-22T05:17:01.220Z"
         },
         {
           "id": "itm_5t0ipbd3tqv",
