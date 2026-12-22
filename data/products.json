@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:28:13.004Z",
+  "updatedAt": "2026-12-22T05:29:31.743Z",
   "fields": [
     {
       "key": "rival",
@@ -794,10 +794,10 @@
             "urlAmazon": "text"
           },
           "checkNote": "",
-          "checkedAt": "2026-08-28",
+          "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-08-26T02:54:31.221Z",
-          "updatedAt": "2026-08-28T03:37:20.993Z"
+          "updatedAt": "2026-12-22T05:29:29.707Z"
         },
         {
           "id": "itm_se7mgyhsmi8",
