@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T05:38:55.308Z",
+  "updatedAt": "2026-12-22T05:40:09.744Z",
   "fields": [
     {
       "key": "rival",
@@ -792,7 +792,7 @@
           "nameAmazon": "最新リリース: シューケア の新着ランキングです。",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-08-26",
+          "checkedAt": "2026-12-22",
           "picks": [
             {
               "id": "itm_r793qr3w3u0",
@@ -813,7 +813,7 @@
             {
               "id": "itm_76a3fdavl6u",
               "addedAt": "2026-12-22",
-              "title": "",
+              "title": "シルバークロス",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/eleplaza/sr241130/?s-id=rk_shop_pc_rnkInShop",
               "imageAmazon": "",
@@ -823,11 +823,12 @@
               "buy": "before",
               "rival": "o_p14mmp",
               "quality": "",
-              "st": {}
+              "st": {},
+              "modes": {}
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-22T05:38:50.866Z"
+          "updatedAt": "2026-12-22T05:40:06.025Z"
         },
         {
           "id": "itm_z3q7p368bm7",
@@ -840,10 +841,10 @@
           "nameAmazon": "外反母趾・内反小趾用サポーターの人気ギフトランキング",
           "modes": {},
           "checkNote": "",
-          "checkedAt": "2026-08-26",
+          "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-08-26T02:58:34.831Z",
-          "updatedAt": "2026-08-27T07:16:57.457Z"
+          "updatedAt": "2026-12-22T05:40:07.851Z"
         },
         {
           "id": "itm_g6va2jv33n9",
