@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T07:44:33.440Z",
+  "updatedAt": "2026-12-22T07:44:46.353Z",
   "fields": [
     {
       "key": "rival",
@@ -406,7 +406,7 @@
           "id": "itm_9e836ardncz",
           "name": "靴 > 靴ケア用品・アクセサリー > 靴ずれ防止",
           "category": "",
-          "image": "",
+          "image": "https://tshop.r10s.jp/yukaiya/cabinet/foot/foot-23-03-c-01.jpg?fitin=128:128",
           "url": "",
           "urlAmazon": "https://www.amazon.co.jp/gp/bestsellers/hpc/169822011",
           "urlRakuten": "https://ranking.rakuten.co.jp/daily/402786/",
@@ -414,7 +414,7 @@
           "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-12-22T07:43:48.611Z",
-          "updatedAt": "2026-12-22T07:44:28.991Z",
+          "updatedAt": "2026-12-22T07:44:41.714Z",
           "modes": {},
           "nameAmazon": "足用保護パッド"
         },
