@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.5.0";
+const VERSION   = "1.6.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -1861,8 +1861,11 @@ function persistLocal(stamp = true) {
   localStorage.setItem(LS_DATA, JSON.stringify(data));
 }
 /* 中身の総数。うっかり全消しを検知するための目安 */
+/* 消し飛ばし防止の件数。pickTotal() は「いま開いているタブの件数」なので、
+   ここで使うと買い付け商品などの絞り込みタブを開いただけで
+   「件数が減った」と誤検知して保存が止まる（v1.6.0で修正）。全部を数える。 */
 const totalCount = () =>
-  SECTIONS.reduce((t, s) => t + itemsOf(s.key).length, 0) + pickTotal();
+  SECTIONS.reduce((t, s) => t + itemsOf(s.key).length, 0) + allPicks().length;
 function loadLocal() {
   for (const key of [LS_DATA, "kata_data_v1"]) {          // 旧キーからも拾う
     try {
@@ -1909,6 +1912,7 @@ function markDirty(v) {
 
 function scheduleAutoSave() {
   if (booting || !cfg.autoSave || !canSave() || saving) return;
+  if (heldMoves.size) return;        // 「保存して移動」を押してもらうまで待つ（v1.6.0）
   clearTimeout(autoTimer);
   const capLeft = dirtySince + AUTO_MAX - Date.now();
   autoTimer = setTimeout(() => saveToGitHub(true), Math.max(0, Math.min(AUTO_IDLE, capLeft)));
@@ -1928,6 +1932,7 @@ function renderSaveState() {
   el.textContent = txt;
   el.hidden = !txt;
   el.title = saveErr || "";
+  renderSaveBar();
 }
 
 /* =========================================================
@@ -2468,6 +2473,7 @@ function renderBody() {
         setPickVal(at.p, field, v);
         at.it.updatedAt = nowIso();
         persistLocal(); markDirty(true);
+        noteMove(`${id}|${pid}`, at.p, btn);
         const cur = list.find((o) => o.v === v) || list[0];
         btn.className = "st-sel " + cur.cls;
         btn.title = cur.label;
@@ -3425,7 +3431,8 @@ let headRO = null;
 function syncHeadH() {
   const h = document.querySelector(".app-header");
   if (!h) return;
-  document.documentElement.style.setProperty("--head-h", Math.round(h.getBoundingClientRect().height) + "px");
+  /* 切り上げる。切り捨てると小数ぶんのすき間から下の行が1px覗く（v1.5.1） */
+  document.documentElement.style.setProperty("--head-h", Math.ceil(h.getBoundingClientRect().height) + "px");
 }
 function watchHeadH() {
   syncHeadH();
@@ -3771,13 +3778,77 @@ const secLabel = (sec) => (sec.buyOnly === "last" ? (buySets().lastOpt?.label ||
 const buyActiveSet = () => buySets().active;       // 旧名（まだ使っているところ用）
 
 /* そのタブに出す商品。買い付け商品 / 買付済 は買付の状態で絞る（v0.95.0 / v1.4.1） */
+/* 買付のドロップダウンを選び直すと、その行は別のタブへ移る。
+   でも選んだ瞬間に目の前から消えると何をしたのか分からないので、
+   「保存」を押すまでは元のタブに留めておく（v1.6.0）。
+   key は "商品ID|行ID"、値は { from: 元のタブ, to: 行き先のタブ }。 */
+const heldMoves = new Map();
+
+/* この行が本来いるべき買付タブ */
+function buySecOf(p) {
+  const sets = buySets();
+  const v = pickVal(p, "buy");
+  for (const s of SECTIONS) {
+    if (s.kind !== "added" || !s.buyOnly) continue;
+    const ok = s.buyOnly === "done" ? sets.done : s.buyOnly === "last" ? sets.last : sets.active;
+    if (ok.has(v)) return s.key;
+  }
+  return SECTIONS.find((s) => s.kind === "added" && !s.buyOnly)?.key || "products";
+}
+
 function picksOfView(key = view) {
   const mode = SEC(key)?.buyOnly;
   if (!mode) return allPicks();                    // 追加した商品は全部（履歴として残す）
   if (!hasField("buy")) return [];                 // 買付の項目を消していたら出しようがない
   const sets = buySets();
   const ok = mode === "done" ? sets.done : mode === "last" ? sets.last : sets.active;
-  return allPicks().filter((r) => ok.has(pickVal(r.p, "buy")));
+  return allPicks().filter((r) => {
+    const held = heldMoves.get(`${r.item.id}|${r.p.id}`);
+    if (held) return held.from === key;            // 保存するまでは元のタブに居座る
+    return ok.has(pickVal(r.p, "buy"));
+  });
+}
+
+/* ドロップダウンを選び直した直後に呼ぶ。行き先が変わるなら控えておく */
+function noteMove(key, p, btn) {
+  if (hasField("buy")) {
+    const held = heldMoves.get(key);
+    const from = held ? held.from : view;
+    const to   = buySecOf(p);
+    if (to === from || !SEC(from)?.buyOnly) heldMoves.delete(key);
+    else heldMoves.set(key, { from, to });
+  }
+  const cell = btn?.parentElement;
+  if (cell) {                                      // 行き先を小さく添える
+    const held = heldMoves.get(key);
+    let tag = cell.querySelector(".mv-to");
+    if (held) {
+      if (!tag) { tag = document.createElement("span"); tag.className = "mv-to"; cell.appendChild(tag); }
+      tag.textContent = "→ " + (secLabel(SEC(held.to)) || "");
+    } else if (tag) tag.remove();
+    btn.closest("tr")?.classList.toggle("pk-moving", Boolean(held));
+  }
+  renderSaveBar();
+}
+
+/* 画面の下に出る保存の帯 */
+function renderSaveBar() {
+  const bar = $("saveBar"); if (!bar) return;
+  const n = heldMoves.size;
+  const show = dirty || n > 0 || saving;
+  bar.hidden = !show;
+  if (!show) return;
+  const btn = $("sbSave"), msg = $("sbMsg");
+  if (saving) { msg.textContent = "保存しています…"; btn.disabled = true; btn.textContent = "⟳ 保存中"; return; }
+  btn.disabled = false;
+  if (n) {
+    const names = [...new Set([...heldMoves.values()].map((h) => secLabel(SEC(h.to))).filter(Boolean))];
+    msg.textContent = `${n}件の行き先が変わりました（保存すると「${names.join("」「")}」へ移ります）`;
+    btn.textContent = `💾 保存して移動（${n}件）`;
+  } else {
+    msg.textContent = saveErr ? saveErr : "未保存の変更があります";
+    btn.textContent = "💾 保存";
+  }
 }
 const pickTotal = (key = view) => picksOfView(key).length;
 
@@ -3923,6 +3994,7 @@ async function saveToGitHub(auto = false) {
     dirty = false; dirtySince = 0;
     logLine("保存", `GitHubに保存（${auto ? "自動" : "手動"}）商品=${allPicks().length}件`);
     if (!auto) toast("GitHubに保存しました");
+    if (heldMoves.size) { heldMoves.clear(); renderAll(); }   // ここで行がタブを移る（v1.6.0）
   } catch (e) {
     saveErr = e.message;
     saveFails++;
@@ -4403,6 +4475,17 @@ function bind() {
     if (widthMode) toast("表の下で幅・揃え・ロックを調整できます");
   };
   $("btnLog").onclick   = openLog;
+  $("sbSave").onclick   = async () => {
+    if (canSave()) {
+      await saveToGitHub(false);
+      if (saveErr) { renderSaveBar(); return; }               // 失敗したら動かさない
+    } else {
+      /* 保存先が未設定でも、この端末の中では動かしてあげる */
+      if (heldMoves.size) { heldMoves.clear(); renderAll(); }
+      toast("この端末に保存しました（GitHubへは⚙️設定の登録が要ります）");
+    }
+    renderSaveBar();
+  };
   $("logClose").onclick = () => { $("logModal").hidden = true; };
   $("logModal").onmousedown = (e) => { if (e.target === $("logModal")) $("logModal").hidden = true; };
   $("logClear").onclick = () => { LOG.length = 0; logLine("操作", "記録を消しました"); $("logBody").textContent = logText(); };
@@ -4589,12 +4672,16 @@ function bind() {
     fitTimer = setTimeout(fitColumns, 120);
   });
   watchHeadH();
-  /* スクロール量でヘッダーを薄く（行ったり来たりしないよう閾値に幅を持たせる） */
+  /* スクロール量でヘッダーを薄く（行ったり来たりしないよう閾値に幅を持たせる）。
+     ヘッダーの高さはここで変わるので、--head-h も毎フレーム合わせ直す（v1.5.1）。
+     ずれていると、ヘッダーと表の見出しの間にすき間ができて、そこから下の行が覗く。 */
+  let headTick = 0;
   window.addEventListener("scroll", () => {
     const y = window.scrollY || 0;
     const on = document.body.classList.contains("scrolled");
     if (!on && y > 130) document.body.classList.add("scrolled");
     else if (on && y < 60) document.body.classList.remove("scrolled");
+    if (!headTick) headTick = requestAnimationFrame(() => { headTick = 0; syncHeadH(); });
   }, { passive: true });
 }
 
