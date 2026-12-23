@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T03:03:45.097Z",
+  "updatedAt": "2026-12-23T03:09:33.811Z",
   "fields": [
     {
       "key": "rival",
@@ -464,7 +464,7 @@
               "modes": {},
               "title": "つま先用インソール",
               "check": "before",
-              "buy": "plan",
+              "buy": "o_jga4di",
               "sales30": "",
               "rival": "o_9rscsw",
               "quality": "high",
@@ -472,7 +472,7 @@
             }
           ],
           "createdAt": "2026-12-22T07:43:48.611Z",
-          "updatedAt": "2026-12-23T02:16:20.798Z"
+          "updatedAt": "2026-12-23T03:09:30.827Z"
         },
         {
           "id": "itm_5czjtwnqio5",
@@ -1496,6 +1496,9 @@
       ]
     },
     "buylist": {
+      "items": []
+    },
+    "laststage": {
       "items": []
     },
     "bought": {
