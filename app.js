@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.1.1";
+const VERSION   = "1.2.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -322,12 +322,12 @@ const SECTIONS = [
     emptySub: "ランキング／ライバルの各行にある「＋ 商品」から追加すると、ここに追加日ごとに並びます。" },
   { key: "buylist", icon: "🛒", label: "買い付け商品", nameLabel: "商品名",
     accent: "#b26a00", tint: "#fdf1e0", role: "買付リスト",
-    desc: "買付を「買付予定」「買付済」にした商品だけを集めた場所。ここから仕入れ先を開いて発注していく。",
-    kind: "added", buyOnly: ["plan", "done"],          // ← この状態の商品だけ出す
+    desc: "買付を「買付予定」「仕入れ確定」「買付済」にした商品だけを集めた場所。ここから仕入れ先を開いて発注していく。",
+    kind: "added", buyOnly: ["plan", "fixed", "done"],   // ← この状態の商品だけ出す
     defSort: "addedAt", urlFields: ["url"],
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
-    emptySub: "「追加した商品」で買付を『買付予定』か『買付済』にすると、ここに並びます。" },
+    emptySub: "「追加した商品」で買付を『買付予定』『仕入れ確定』『買付済』のどれかにすると、ここに並びます。" },
 ];
 const SEC = (k) => SECTIONS.find((s) => s.key === k);
 
@@ -376,8 +376,9 @@ const ST_DEFAULT_FIELDS = [
   ] },
   { key: "buy", title: "買付", cols: ["a_buy", "p_buy"], opts: [
     { v: "before", label: "買付前",   color: "gray"   },
-    { v: "plan",   label: "買付予定", color: "blue"   },   // v0.95.0
-    { v: "done",   label: "買付済",   color: "green"  },
+    { v: "plan",   label: "買付予定",   color: "blue"  },   // v0.95.0
+    { v: "fixed",  label: "仕入れ確定", color: "teal"  },   // v1.2.0
+    { v: "done",   label: "買付済",     color: "green" },
     { v: "skip",   label: "スキップ", color: "purple" },
   ] },
 ];
@@ -1726,6 +1727,7 @@ function normalize(d) {
   out.labels = upgradeLabels(normLabels(d?.labels, out.fields));
   out.cols   = normCols(d?.cols);
   addBuyPlan(out);                      // 「買付予定」を一度だけ足す（v0.95.0）
+  addBuyOpt(out, "fixed", "仕入れ確定", "teal", ["plan", "before"], "buyfixed");   // v1.2.0
   const s = d?.sections || {};
   // v1（items が直下）からの移行
   const legacy = Array.isArray(d?.items) ? d.items : null;
@@ -1749,16 +1751,20 @@ function normalize(d) {
    ・同じ値 plan がもう有れば何もしない
    ・買付前（先頭）の次に入れる。先頭が分からなければ末尾に足す
    ・一度やったら data.cols.mig.buyplan を立てて二度とやらない（消したい人は消せる） */
-function addBuyPlan(d) {
+function addBuyPlan(d) { addBuyOpt(d, "plan", "買付予定", "blue", ["before"], "buyplan"); }
+
+/* 買付の選択肢を1つだけ差し込む。after に挙げた値のうち、最初に見つかったものの次に入れる。
+   すでに保存されている並び・文言・色は触らない。flag が立っていれば二度とやらない。 */
+function addBuyOpt(d, v, label, color, after, flag) {
   const mig = (d.cols.mig ||= {});
-  if (mig.buyplan) return;
-  mig.buyplan = true;
+  if (mig[flag]) return;
+  mig[flag] = true;
   const list = d.labels?.buy;
   if (!Array.isArray(list) || !list.length) return;          // 項目ごと消していれば触らない
-  if (list.some((o) => o.v === "plan")) return;
-  const at = list.findIndex((o) => o.v === "before");
-  list.splice(at >= 0 ? at + 1 : list.length, 0,
-    { v: "plan", label: "買付予定", color: "blue" });
+  if (list.some((o) => o.v === v)) return;
+  let at = -1;
+  for (const k of after) { at = list.findIndex((o) => o.v === k); if (at >= 0) break; }
+  list.splice(at >= 0 ? at + 1 : list.length, 0, { v, label, color });
 }
 
 /* 選択肢が消された場合、その値を使っている商品を先頭の選択肢に寄せる */

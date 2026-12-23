@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-22 / 現行版 **v1.1.1**
+最終更新: 2026-12-22 / 現行版 **v1.2.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.1.1-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.2.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.1.1-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.2.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -404,6 +404,10 @@ const ST_DEFAULT_FIELDS = [
 
 ### 3-3c. 選択肢をあとから足す（v0.95.0の「買付予定」）
 
+**選択肢を足す汎用の入口は `addBuyOpt(d, v, label, color, after[], flag)`**（v1.2.0で `addBuyPlan` から一般化）。
+`after` に挙げた値のうち最初に見つかったものの次へ入れる（`["plan","before"]` なら買付予定の次、無ければ買付前の次）。
+`normalize()` から呼ぶ。足したら **`buyOnly` に入れるかどうかも決めること**（買い付け商品タブに出すか）。
+
 `ST_DEFAULT_FIELDS` の `opts` に足すだけでは**既存ユーザーには出ない**。
 選択肢は `data.labels[key]` に丸ごと保存されていて（文言も色も順番も編集できる）、
 保存があるときは既定を見ないため。`normalize()` から `addBuyPlan(out)` を呼んで一度だけ差し込む。
@@ -707,7 +711,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.0.1 モーダルは入力したそばから保存
 - v1.0.2 「＋行を足す」を行のすぐ下へ／左の名称を「ライバルの形状画像」に
 - v1.1.0 ログボタン／「詳細」列からモーダルを開く／モーダル左上に商品情報
-- **v1.1.1 編集中に「出所」が日付の入力欄に化けていたのを修正（最新）**
+- v1.1.1 編集中に「出所」が日付の入力欄に化けていたのを修正
+- **v1.2.0 買付に「仕入れ確定」を追加し、買い付け商品タブにも出す（最新）**
 
 ---
 
