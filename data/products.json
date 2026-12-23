@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T02:31:10.175Z",
+  "updatedAt": "2026-12-23T02:31:37.053Z",
   "fields": [
     {
       "key": "rival",
@@ -247,7 +247,8 @@
         },
         "p_memo": {
           "w": 170
-        }
+        },
+        "a_act": {}
       },
       "pick_amazon": {
         "img": {
