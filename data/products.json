@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T07:22:57.161Z",
+  "updatedAt": "2026-12-23T07:23:50.582Z",
   "fields": [
     {
       "key": "rival",
@@ -223,13 +223,14 @@
           "w": 100
         },
         "a_rival": {
-          "align": "center"
+          "align": "center",
+          "w": 100
         },
         "a_sales": {
           "align": "center"
         },
         "a_qual": {
-          "w": 120
+          "w": 100
         },
         "a_src": {
           "w": 380
@@ -238,10 +239,13 @@
           "w": 116
         },
         "a_buy": {
-          "w": 160
+          "w": 100
         },
         "p_memo": {
           "w": 156
+        },
+        "p_detail": {
+          "w": 80
         }
       },
       "pick_amazon": {
