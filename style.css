@@ -821,6 +821,32 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
 
 /* ---- 左：形状参考 ---- */
 .sup-ref{flex:0 0 376px;display:flex;flex-direction:column;gap:8px;min-width:0}
+/* 左上：その商品の検索キーワードと両モールのURL（v1.1.0） */
+.sup-head{
+  flex:0 0 auto;padding:9px 11px;border-radius:10px;
+  background:var(--row-alt);border:1px solid var(--border);
+}
+.sup-h-ttl{
+  font-size:12.5px;font-weight:700;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.sup-h-row{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.sup-h-chip{
+  text-decoration:none;font-size:10.5px;font-weight:700;line-height:18px;
+  padding:0 9px;border-radius:999px;white-space:nowrap;
+}
+.sup-h-chip.amz{background:#fff3e0;border:1px solid #f3d9b0;color:#a4650b}
+.sup-h-chip.rak{background:#ffeaea;border:1px solid #f3c4c4;color:#b53a3a}
+.sup-h-chip.amz:hover,.sup-h-chip.rak:hover{filter:brightness(.96)}
+.sup-h-chip.off{background:var(--surface);border:1px solid var(--border);color:#c3cad6}
+.sup-h-date{
+  margin-left:auto;font-size:10px;color:var(--muted);
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+/* 「詳細」列 */
+.td-detail{text-align:center;padding:4px 6px}
+.btn-detail{border-color:#c8d0dc;font-weight:700}
+.btn-detail:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .sup-ref-ttl{margin:0;font-size:12.5px;font-weight:700;color:var(--muted)}
 .sup-ref-box{
   flex:1 1 auto;min-height:336px;position:relative;border-radius:12px;overflow:hidden;
@@ -910,6 +936,30 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
 .sup-memo:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .sup-memo::placeholder{color:#c3cad6}
 .sup-row .sup-del{margin-top:44px;flex:0 0 auto}
+
+/* 「＋ 行を足す」は最後の行のすぐ下＝次の行が出てくる場所（v1.0.2） */
+.sup-add-here{
+  flex:0 0 auto;align-self:stretch;margin-left:42px;
+  padding:11px 14px;border-radius:10px;cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:700;color:var(--muted);
+  background:var(--row-alt);border:1px dashed var(--border);text-align:left;
+}
+.sup-add-here:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+/* ログ（v1.1.0） */
+.log-cnt{
+  display:inline-block;min-width:16px;margin-left:4px;padding:0 4px;border-radius:999px;
+  font-size:9.5px;font-weight:700;line-height:14px;text-align:center;
+  background:var(--row-alt);border:1px solid var(--border);color:var(--muted);
+}
+.modal.modal-log{max-width:900px;max-height:88vh;display:flex;flex-direction:column}
+.log-note{padding:10px 20px 0;flex:0 0 auto}
+.log-body{
+  flex:1 1 auto;min-height:0;overflow:auto;margin:10px 20px;padding:12px 14px;
+  background:#10151d;color:#d7e2f0;border-radius:10px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.65;
+  white-space:pre-wrap;word-break:break-all;
+}
 
 @media (max-width:1180px){
   .sup-body{flex-direction:column;overflow:auto}

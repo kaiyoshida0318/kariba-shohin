@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-22 / 現行版 **v1.0.1**
+最終更新: 2026-12-22 / 現行版 **v1.1.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.0.1-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.1.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.0.1-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.1.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -296,6 +296,24 @@ const ST_DEFAULT_FIELDS = [
 選択肢を消したときは `reconcileLabels()` が既存データを先頭の値に付け替えるので、**孤立した値が
 残らない**。ここはテスト t32 が見ている。
 
+### 3-2e. 「詳細」列とモーダルの2つの入口（v1.1.0）
+
+モーダルは **2通りで開く**。どちらも同じ `showSupModal(list)` に合流する。
+
+| 入口 | 関数 | `supTarget` | `supKey` |
+|---|---|---|---|
+| 行の編集中のURL欄の「複数」 | `openSupModal(inputEl)` | 入力欄 | 行から引く（`[data-row]`） |
+| 「詳細」列の「確認」 | `openSupFor(key)` | **null** | 引数 |
+
+- **`supCommit()` は `supTarget` が null でも動く**（入力欄の同期だけ飛ばす）。
+  ここを `if (!supTarget) return;` に戻すと、詳細から開いたときに何も保存されない。
+- **`closeSupModal()` は `supTarget` が無いとき `renderBody()` する**。
+  表の「複数 N」バッジや仕入れ先URL列を更新するため。
+- 列キーは **`p_detail`**。並びは `@st`（項目）の右・`a_act`/`p_act` の左＝「買付と操作の間」（ユーザー指定）。
+  セルは `detailCell(key)`。通常時も編集中も同じものを出す。
+- `paintSupHead()` がモーダル左上に **商品名・amazonURL・楽天URL・追加日** を出す。
+  `supKey` が null（＋商品の入力行）のときは `hidden`。
+
 ### 3-2d. メモ欄（v0.97.0）
 
 商品（pick）の自由記入欄。列キーは **`p_memo`**、項目は **`memo`**。並びは **`a_sales` の右・`@st` の左**
@@ -328,7 +346,11 @@ const ST_DEFAULT_FIELDS = [
   `data-sup` / ボタンの文言だけ書き換える。
 - **モーダルは2段組**（v1.0.0）。左 `.sup-ref`（形状参考・376px固定）／右 `.sup-right`（仕入れ先）。
   横幅は `.modal.modal-sup{max-width:1680px;width:calc(100vw - 28px)}`。
-- **形状参考は商品の `p.refImage`**（1枚だけ）。入れ方はドロップ・貼り付け・URL・ファイル選択の4通り。
+- **「＋ 行を足す」は `.sup-rows` の中、最後の行の直後**（`#supAddHere`。v1.0.2）。
+  フッターには置かない（「次の行が出る場所に欲しい」というユーザー指定）。
+  `renderSupRows()` が毎回描き直すので、**配線もその中でやる**（外で1回だけ貼ると消える）。
+- **左の名称は「ライバルの形状画像」**（v1.0.2で「形状参考」から変更）。内部のキーは `refImage` のまま。
+- **形状参考（ライバルの形状画像）は商品の `p.refImage`**（1枚だけ）。入れ方はドロップ・貼り付け・URL・ファイル選択の4通り。
   **ファイルは `shrinkImage()` で長辺900px・JPEG 0.78 に縮めてから data URL にする。**
   生のまま持つと `products.json` が数MB単位で膨らんでGitHubの保存が詰まる。**ここを外さないこと。**
   編集中の入力欄には `data-ref` で控え、保存の `[data-pf]` ループが `next.refImage` に書く。
@@ -339,6 +361,8 @@ const ST_DEFAULT_FIELDS = [
   URL確定・画像取得・形状参考）は `supCommit(true)` で即時。
   **`supKey`（"itemId|pickId"）が null のとき＝「＋商品」の入力行**は、まだ商品が無いので控えだけ更新する。
   入力欄の `value` / `data-sup` / `data-ref` も毎回そろえるので、**あとから行の「保存」が走っても同じ結果**になる。
+  **画像の入り口は4つ（ドロップ・貼り付け・URL欄・ファイル選択）あり、どれも `supCommit(true)` を呼ぶこと。**
+  v1.0.1ではURL欄とURLドロップで呼び忘れていて、形状画像だけ保存されなかった（t111で検知）。
   これに伴い「やめる＝破棄」は無くなり、フッターは `閉じる` だけ。`closeSupModal()` は
   打ちかけぶんを `supCommit(true)` してから閉じる。
 - **1行の並びは 番号＋↑↓ / 画像(112px) / [URL＋↗開く ・ 画像URL＋⟳画像] / メモ / ✕**。
@@ -576,6 +600,20 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 
 ---
 
+### 3-8. ログ（v1.1.0）
+
+`LOG`（最大300件の配列）＋ `logLine(tag, msg)`。画面の中だけで、保存も送信もしない。
+
+- 拾っているのは **`toast(msg, true)` のエラー / GitHub保存の成否 / `window.onerror` / `unhandledrejection` / 起動**。
+  **増やすときは `logLine` を足すだけ**。画像取得やジャンル取得の細かいログは入れていない（量が多すぎるため）。
+- `logText()` が先頭に環境（バージョン・保存先・タブ・件数・画面・UA）を付けて1本の文字列にする。
+  **ユーザーはこれをそのまま貼って渡してくる想定**なので、項目を減らさないこと。
+- ボタンは `#btnLog`（保存の左）。横の `#logCnt` が件数。
+- コピーは `navigator.clipboard`。**httpsかlocalhostでないと失敗する**ので、
+  失敗時は本文を選択状態にして「Ctrl+Cで」と案内するようにしてある。
+
+---
+
 ## 4. 触るときの地雷（実際に踏んだもの）
 
 | 事故 | 教訓 |
@@ -665,7 +703,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v0.99.0 文字/URL切替を廃止／仕入れ先に画像／消えるときの確認
 - v0.99.1 仕入れ先モーダル: 画像2倍・開くボタン・メモ・高さいっぱい
 - v1.0.0 形状参考（左）＋仕入れ先（右）の2段組／↑↓で並べ替え
-- **v1.0.1 モーダルは入力したそばから保存（最新）**
+- v1.0.1 モーダルは入力したそばから保存
+- v1.0.2 「＋行を足す」を行のすぐ下へ／左の名称を「ライバルの形状画像」に
+- **v1.1.0 ログボタン／「詳細」列からモーダルを開く／モーダル左上に商品情報（最新）**
 
 ---
 

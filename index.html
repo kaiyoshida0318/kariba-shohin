@@ -20,12 +20,13 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=4" alt="商品URL巡回くん" width="846" height="96">
-      <span class="ver-badge" id="verLabel">v1.0.1</span>
+      <span class="ver-badge" id="verLabel">v1.1.0</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
       <span class="repo-badge" id="repoBadge" title="保存先リポジトリ">未設定</span>
       <span class="dirty-badge" id="saveState" hidden title=""></span>
+      <button class="btn btn-ghost btn-sm" id="btnLog" title="動いた跡を見る（うまくいかないときに貼って渡せます）">🧾 ログ <span class="log-cnt" id="logCnt">0</span></button>
       <button class="btn btn-primary btn-sm" id="btnSaveGh">💾 保存</button>
       <button class="btn btn-ghost btn-sm" id="btnSettings">⚙️ 設定</button>
     </div>
@@ -309,11 +310,29 @@
 <div class="dup-menu" id="dupMenu" hidden></div>
 <div class="dup-menu" id="urlMenu" hidden></div>
 
+<!-- ログ -->
+<div class="modal-overlay" id="logModal" hidden>
+  <div class="modal modal-log">
+    <div class="modal-head">
+      <h2 class="modal-ttl">ログ</h2>
+      <div class="grow"></div>
+      <button class="icon-btn" id="logClose" title="閉じる">✕</button>
+    </div>
+    <p class="sup-note log-note">うまく動かないときは <b>コピー</b> して、そのまま貼って渡してください。</p>
+    <pre class="log-body" id="logBody"></pre>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" id="logClear">記録を消す</button>
+      <div class="grow"></div>
+      <button class="btn btn-primary btn-sm" id="logCopy">コピー</button>
+    </div>
+  </div>
+</div>
+
 <!-- 仕入れ先URLを複数入れる -->
 <div class="modal-overlay" id="supModal" hidden>
   <div class="modal modal-sup">
     <div class="modal-head">
-      <h2 class="modal-ttl">形状参考と仕入れ先</h2>
+      <h2 class="modal-ttl">ライバルの形状画像と仕入れ先</h2>
       <span class="pick-hdr-cnt" id="supCnt">0 件</span>
       <span class="sup-saved" id="supSaved"></span>
       <div class="grow"></div>
@@ -321,7 +340,8 @@
     </div>
     <div class="sup-body">
       <section class="sup-ref">
-        <h3 class="sup-ref-ttl">形状参考</h3>
+        <div class="sup-head" id="supHead" hidden></div>
+        <h3 class="sup-ref-ttl">ライバルの形状画像を入力</h3>
         <div class="sup-ref-box" id="supRefBox" tabindex="0"></div>
         <div class="sup-ref-tools">
           <input class="input-sm" id="supRefUrl" type="url" placeholder="画像URLを貼る">
@@ -329,7 +349,7 @@
             <input type="file" id="supRefFile" accept="image/*" hidden>
           </label>
         </div>
-        <p class="sup-ref-note">作りたい形のイメージを置いておく場所。<b>ドラッグ＆ドロップ</b>・<b>貼り付け（Ctrl+V）</b>・URL のどれでも入ります。</p>
+        <p class="sup-ref-note">ライバル商品の形がわかる画像を置いておく場所。<b>ドラッグ＆ドロップ</b>・<b>貼り付け（Ctrl+V）</b>・URL のどれでも入ります。</p>
       </section>
 
       <section class="sup-right">
@@ -338,7 +358,6 @@
       </section>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost btn-sm" id="supAdd">＋ 行を足す</button>
       <span class="sup-foot-note">入力したそばから保存されます</span>
       <div class="grow"></div>
       <button class="btn btn-primary btn-sm" id="supOk">閉じる</button>

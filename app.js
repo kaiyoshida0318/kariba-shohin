@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.0.1";
+const VERSION   = "1.1.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -29,6 +29,7 @@ const ADDED_STATIC = [
   { key: "a_sales", label: "30日販売数",      w: 106, cls: "td-sales" },
   { key: "p_memo",  label: "メモ",            w: 200, cls: "td-memo"  },   // v0.97.0
   { key: "@st" },                                   // ここに項目のぶんが入る
+  { key: "p_detail", label: "詳細",           w: 86,  cls: "td-detail" },   // v1.1.0
   { key: "a_act",   label: "操作",            w: 116, cls: "td-acts"  },
 ];
 const ADDED_COLS_OF = () =>
@@ -144,6 +145,7 @@ function pickDefs(sectionKey) {
     { key: "a_sales", label: "30日販売数",          w: 106, cls: "td-sales" },
     { key: "p_memo",  label: "メモ",                w: 200, cls: "td-memo"  },   // v0.97.0
     ...stCols("pick"),
+    { key: "p_detail", label: "詳細",               w: 86,  cls: "td-detail" },   // v1.1.0
     { key: "p_act",   label: "操作",                w: 116, cls: "td-acts"  },
   ];
 }
@@ -563,7 +565,39 @@ function daysSince(ymdStr) {
   const diff = (new Date(today()) - new Date(ymdStr)) / 86400000;
   return Number.isFinite(diff) ? Math.round(diff) : null;
 }
+/* ---------- 動いた跡を控えておく（v1.1.0） ----------
+   何かおかしいときに、そのまま貼って渡せるように。画面の中だけ・最大300件。 */
+const LOG = [];
+function logLine(tag, msg) {
+  const t = new Date();
+  LOG.push({ t: t.toTimeString().slice(0, 8), tag, msg: String(msg).slice(0, 400) });
+  if (LOG.length > 300) LOG.shift();
+  const n = $("logCnt");
+  if (n) n.textContent = LOG.length;
+}
+function logText() {
+  const head = [
+    `商品URL巡回くん v${VERSION}`,
+    `日時: ${new Date().toLocaleString("ja-JP")}`,
+    `保存先: ${cfg.owner || "(未設定)"}/${cfg.repo || "(未設定)"} @ ${cfg.branch || "-"}  トークン:${cfg.pat ? "あり" : "なし"}`,
+    `タブ: ${view}  未保存:${dirty ? "あり" : "なし"}`,
+    `件数: ${SECTIONS.filter((x) => !isAdded(x.key)).map((x) => `${x.label}=${itemsOf(x.key).length}`).join(" / ")} / 商品=${allPicks().length}`,
+    `画面: ${window.innerWidth}x${window.innerHeight}  ${navigator.userAgent}`,
+    "────────────────────────────",
+  ].join("\n");
+  const body = LOG.length
+    ? LOG.map((x) => `${x.t}  [${x.tag}] ${x.msg}`).join("\n")
+    : "（記録なし）";
+  return head + "\n" + body;
+}
+function openLog() {
+  $("logBody").textContent = logText();
+  $("logModal").hidden = false;
+  $("logBody").scrollTop = $("logBody").scrollHeight;
+}
+
 function toast(msg, isErr) {
+  if (isErr) logLine("エラー", msg);
   const t = $("toast");
   t.textContent = msg;
   t.className = "toast" + (isErr ? " err" : "");
@@ -760,16 +794,18 @@ let supTimer  = null;
    localStorage へはその場で書くので、ページを閉じても消えない。
    GitHub へは今までどおり自動保存（4秒アイドル）に乗せる。 */
 function supCommit(now) {
-  if (!supTarget) return;
+  if (!supTarget && !supKey) return;
   const list = supValues().filter((o) => o.url);
   /* 行の「保存」が後から走っても同じ結果になるよう、入力欄の控えも合わせる */
-  supTarget.value = list[0]?.url || "";
-  supTarget.dataset.sup = JSON.stringify(list);
-  supTarget.dataset.ref = supRef;
-  const btn = supTarget.closest(".url-cell")?.querySelector("[data-multiedit]");
-  if (btn) {
-    btn.classList.toggle("has", list.length > 1);
-    btn.textContent = list.length > 1 ? `複数 ${list.length}` : "複数";
+  if (supTarget) {
+    supTarget.value = list[0]?.url || "";
+    supTarget.dataset.sup = JSON.stringify(list);
+    supTarget.dataset.ref = supRef;
+    const btn = supTarget.closest(".url-cell")?.querySelector("[data-multiedit]");
+    if (btn) {
+      btn.classList.toggle("has", list.length > 1);
+      btn.textContent = list.length > 1 ? `複数 ${list.length}` : "複数";
+    }
   }
   if (!supKey) return;                       // ＋商品の入力行はまだ商品が無いので控えだけ
   const write = () => {
@@ -801,12 +837,12 @@ function paintSupRef() {
   const box = $("supRefBox");
   box.classList.toggle("has", Boolean(supRef));
   box.innerHTML = supRef
-    ? `<img src="${esc(supRef)}" alt="形状参考"
+    ? `<img src="${esc(supRef)}" alt="ライバルの形状画像"
          onerror="this.onerror=null;this.closest('#supRefBox').classList.add('ng')">
        <button type="button" class="sup-ref-clear" id="supRefClear" title="この画像を外す">✕</button>`
     : `<div class="sup-ref-empty">
          <div class="sup-ref-ico">🖼</div>
-         <div class="sup-ref-tx">ここに画像をドロップ<br><span>貼り付け（Ctrl+V）／下にURLでも可</span></div>
+         <div class="sup-ref-tx">ライバルの形状画像をここにドロップ<br><span>貼り付け（Ctrl+V）／下にURLでも可</span></div>
        </div>`;
   const cl = $("supRefClear");
   if (cl) cl.onclick = () => { supRef = ""; supDirty = true; $("supRefUrl").value = ""; paintSupRef(); supCommit(true); };
@@ -838,26 +874,63 @@ async function takeSupRefFile(file) {
   const url = await shrinkImage(file);
   if (!url) { toast("画像を読めませんでした", true); return; }
   supRef = url; supDirty = true; paintSupRef(); supCommit(true);
-  toast("形状参考の画像を入れました");
+  toast("ライバルの形状画像を入れました");
 }
 
+/* 行の編集中にある入力欄から開く（今までの入口） */
 function openSupModal(inputEl) {
   supTarget = inputEl;
-  supDirty = false;
   supKey = inputEl.closest("[data-row]")?.dataset.row || null;
   supRef = inputEl.dataset.ref || "";
-  paintSupRef();
   const list = safeSup(inputEl);
   if (list.length) list[0] = { ...list[0], url: inputEl.value.trim() };
   else if (inputEl.value.trim()) list.push({ url: inputEl.value.trim(), img: "", memo: "" });
+  showSupModal(list);
+}
+/* 表の「詳細」から直に開く（v1.1.0）。編集中でなくてよい */
+function openSupFor(key) {
+  const at = locatePick(key);
+  if (!at) { toast("この商品が見つかりませんでした", true); return; }
+  supTarget = null;
+  supKey = key;
+  supRef = at.p.refImage || "";
+  showSupModal(supList(at.p));
+}
+function showSupModal(list) {
+  supDirty = false;
+  paintSupRef();
+  paintSupHead();
+  $("supRefUrl").value = /^https?:/i.test(supRef) ? supRef : "";
   renderSupRows(list.filter((o) => o.url).length ? list : [{ url: "", img: "", memo: "" }]);
   $("supModal").hidden = false;
   setTimeout(() => $("supRows").querySelector(".sup-in")?.focus(), 30);
 }
+
+/* 左上に、その商品の検索キーワードと両モールのURLを出す（v1.1.0） */
+function paintSupHead() {
+  const box = $("supHead");
+  const at = supKey ? locatePick(supKey) : null;
+  if (!at) { box.hidden = true; box.innerHTML = ""; return; }
+  const p = at.p;
+  const chip = (label, url, cls) => url
+    ? `<a class="sup-h-chip ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"
+         title="${esc(url)}">${label} ↗</a>`
+    : `<span class="sup-h-chip off">${label} なし</span>`;
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="sup-h-ttl" title="${esc(p.title || "")}">${esc(p.title || "（商品名なし）")}</div>
+    <div class="sup-h-row">
+      ${chip("amazon", p.urlAmazon, "amz")}
+      ${chip("楽天", p.urlRakuten, "rak")}
+      <span class="sup-h-date">${esc(p.addedAt || "")}</span>
+    </div>`;
+}
 function closeSupModal() {
   supCommit(true);                           // 打ちかけのぶんを確実に書いてから閉じる
+  const redraw = !supTarget;                 // 「詳細」から開いたときは表を描き直す
   $("supModal").hidden = true;
   supTarget = null; supDirty = false; supKey = null;
+  if (redraw) renderBody();
 }
 
 /* 1行ぶん。左に商品画像の四角、右にURLと画像URL */
@@ -888,7 +961,10 @@ function renderSupRows(list) {
       </div>
       <textarea class="sup-memo" placeholder="メモ（価格・MOQ・担当者など）">${esc(o.memo || "")}</textarea>
       <button type="button" class="icon-btn sup-del" title="この行を消す">✕</button>
-    </div>`).join("");
+    </div>`).join("") +
+    /* 次の行が出てくる場所にボタンを置く（目の動きが自然になるようユーザー指定。v1.0.2） */
+    `<button type="button" class="sup-add-here" id="supAddHere">＋ 行を足す</button>`;
+  $("supRows").querySelector("#supAddHere").onclick = addSupRow;
 
   $("supRows").querySelectorAll(".sup-row").forEach((row, i) => {
     const urlIn = row.querySelector(".sup-in");
@@ -2104,6 +2180,9 @@ function renderBody() {
   root.querySelectorAll("[data-urlmore]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); openUrlMenu(b); };
   });
+  root.querySelectorAll("[data-detail]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); openSupFor(b.dataset.detail); };
+  });
   root.querySelectorAll("[data-multiedit]").forEach((b) => {
     b.onclick = (e) => {
       e.stopPropagation();
@@ -2552,6 +2631,7 @@ function addedRow(r) {
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL"),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     p_memo:  memoEditCell(p),
+    p_detail: detailCell(key),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
       <button class="btn btn-add btn-xs" data-picksave="${esc(key)}">保存</button>
@@ -2570,6 +2650,7 @@ function addedRow(r) {
              data-picksales="${esc(key)}" placeholder="—" title="30日販売数">
     </td>`,
     p_memo:  memoCell(p, key),
+    p_detail: detailCell(key),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
       <button class="btn btn-edit btn-xs" data-pickedit="${esc(key)}">編集</button>
@@ -3047,6 +3128,9 @@ const pickAlert = (p) => pickTone(p) === "ng";
 
 /* メモ欄（v0.97.0）。行の中で直接書けて、欄から離れた時点で保存する。
    高さは行の高さに合わせて伸びる（列管理の「行の高さ」で2行にも3行にもなる）。 */
+const detailCell = (key) => `<td class="td-detail">
+  <button class="btn btn-ghost btn-xs btn-detail" data-detail="${esc(key)}"
+          title="ライバルの形状画像と仕入れ先を開く">確認</button></td>`;
 const memoCell = (p, key) => `<td class="td-memo">
   <textarea class="memo-in" rows="2" data-pickmemo="${esc(key)}"
             placeholder="—" title="メモ">${esc(p.memo || "")}</textarea></td>`;
@@ -3109,6 +3193,7 @@ function pickPanel(it) {
         p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先のURL  https://…"),
         a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
         p_memo:  memoEditCell(p),
+        p_detail: detailCell(key),
         ...stCellsFor(p, it.id, "pick"),
         p_act:   `<td class="td-acts">
           <button class="btn btn-add btn-xs" data-picksave="${esc(key)}">保存</button>
@@ -3127,6 +3212,7 @@ function pickPanel(it) {
                  data-picksales="${esc(key)}" placeholder="—" title="30日販売数">
         </td>`,
         p_memo:  memoCell(p, key),
+        p_detail: detailCell(key),
         ...stCellsFor(p, it.id, "pick"),
         p_act:   `<td class="td-acts">
           <button class="btn btn-edit btn-xs" data-pickedit="${esc(key)}">編集</button>
@@ -3678,10 +3764,12 @@ async function saveToGitHub(auto = false) {
     saveErr = ""; saveFails = 0;
     savedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
     dirty = false; dirtySince = 0;
+    logLine("保存", `GitHubに保存（${auto ? "自動" : "手動"}）商品=${allPicks().length}件`);
     if (!auto) toast("GitHubに保存しました");
   } catch (e) {
     saveErr = e.message;
     saveFails++;
+    logLine("保存失敗", `${auto ? "自動" : "手動"} ${e.message}（${saveFails}回目）`);
     if (!auto || saveFails === 1) toast((auto ? "自動保存に失敗: " : "保存失敗: ") + e.message, true);
     if (cfg.autoSave && saveFails <= RETRY_MAX) {          // 一時的な不調なら少し待って再試行
       clearTimeout(autoTimer);
@@ -4148,8 +4236,26 @@ function bind() {
   $("colClose").onclick    = () => openColModal(false);
   /* 仕入れ先URLを複数入れるモーダル（v0.98.0） */
   $("supClose").onclick  = () => closeSupModal();
-  $("supAdd").onclick    = addSupRow;
   $("supOk").onclick     = applySupModal;
+
+  /* ログ（v1.1.0） */
+  $("btnLog").onclick   = openLog;
+  $("logClose").onclick = () => { $("logModal").hidden = true; };
+  $("logModal").onmousedown = (e) => { if (e.target === $("logModal")) $("logModal").hidden = true; };
+  $("logClear").onclick = () => { LOG.length = 0; logLine("操作", "記録を消しました"); $("logBody").textContent = logText(); };
+  $("logCopy").onclick  = async () => {
+    try { await navigator.clipboard.writeText(logText()); toast("ログをコピーしました"); }
+    catch { 
+      const r = document.createRange(); r.selectNodeContents($("logBody"));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      toast("選択しました。Ctrl+C でコピーしてください");
+    }
+  };
+  window.addEventListener("error", (e) =>
+    logLine("例外", `${e.message} @ ${String(e.filename).split("/").pop()}:${e.lineno}`));
+  window.addEventListener("unhandledrejection", (e) =>
+    logLine("例外", "未処理の失敗: " + (e.reason?.message || e.reason)));
+  logLine("起動", `v${VERSION} を開きました`);
   $("supModal").onmousedown = (e) => { if (e.target === $("supModal")) closeSupModal(); };
   $("supModal").onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); closeSupModal(); } };
 
@@ -4165,7 +4271,7 @@ function bind() {
     const f = e.dataTransfer?.files?.[0];
     if (f) return takeSupRefFile(f);
     const u = (e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text") || "").trim();
-    if (u) { supRef = u; supDirty = true; $("supRefUrl").value = u; paintSupRef(); }
+    if (u) { supRef = u; supDirty = true; $("supRefUrl").value = u; paintSupRef(); supCommit(true); }
   });
   $("supModal").addEventListener("paste", (e) => {
     if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) &&
@@ -4179,7 +4285,7 @@ function bind() {
   $("supRefUrl").onchange = () => {
     const u = $("supRefUrl").value.trim();
     if (!u) return;
-    supRef = u; supDirty = true; paintSupRef();
+    supRef = u; supDirty = true; paintSupRef(); supCommit(true);
   };
   $("supRefFile").onchange = () => {
     const f = $("supRefFile").files?.[0];
