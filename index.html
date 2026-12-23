@@ -20,7 +20,7 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=4" alt="商品URL巡回くん" width="846" height="96">
-      <span class="ver-badge" id="verLabel">v1.6.4</span>
+      <span class="ver-badge" id="verLabel">v1.7.0</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
@@ -63,7 +63,7 @@
   </div>
 </main>
 
-<!-- ===== 下に出る保存の帯（v1.6.4） ===== -->
+<!-- ===== 下に出る保存の帯（v1.7.0） ===== -->
 <div class="save-bar" id="saveBar" hidden>
   <span class="sb-msg" id="sbMsg"></span>
   <button class="btn sb-go" id="sbSave" type="button">💾 保存</button>
@@ -194,6 +194,7 @@
     <nav class="cfg-tabs" id="cfgTabs">
       <button class="cfg-tab on" type="button" data-pane="pSave">💾 保存先</button>
       <button class="cfg-tab" type="button" data-pane="pImg">📷 商品画像</button>
+      <button class="cfg-tab" type="button" data-pane="pRaku">🛒 ラクマート</button>
       <button class="cfg-tab" type="button" data-pane="pLabel">🏷 ラベル</button>
       <button class="cfg-tab" type="button" data-pane="pRestore">↩ 復元</button>
     </nav>
@@ -239,6 +240,32 @@
       </section>
 
       <!-- ===== 商品画像 ===== -->
+      <section class="cfg-pane" id="pRaku" hidden>
+        <p class="hint pane-lead">仕入れ先モーダルの「🛒 ラクマート」ボタンが、どこへ飛ぶかを決めます。
+          ふだんは空のままで構いません。<strong>ラクマート側の作りが変わって飛べなくなったとき</strong>に、
+          実際のアドレスを見ながらここを書き替えてください。</p>
+
+        <div class="field">
+          <label for="cRakuItem">1688の商品URLのとき</label>
+          <input id="cRakuItem" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="hint"><code>{id}</code> のところに 1688 の商品ID（offer ID）が入ります。</p>
+
+        <div class="field">
+          <label for="cRakuSearch">商品IDが読めないURLのとき</label>
+          <input id="cRakuSearch" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="hint"><code>{url}</code> のところに仕入れ先URLがそのまま（URLエンコードして）入ります。
+          タオバオなど、1688以外のURLはこちらが使われます。</p>
+
+        <div class="field">
+          <label for="cRakuTry">試してみる（仕入れ先URLを貼ると、飛び先が出ます）</label>
+          <input id="cRakuTry" type="text" placeholder="https://detail.1688.com/offer/1004960833011.html" autocomplete="off">
+        </div>
+        <p class="hint" id="cRakuOut">—</p>
+        <p class="hint"><button class="btn btn-ghost btn-xs" type="button" id="cRakuReset">もとに戻す</button></p>
+      </section>
+
       <section class="cfg-pane" id="pImg" hidden>
         <p class="hint pane-lead">商品URLを入れるだけで画像を拾います。Amazonは設定なしで動きます。</p>
 

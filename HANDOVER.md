@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.6.4**
+最終更新: 2026-12-23 / 現行版 **v1.7.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.6.4-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.7.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.6.4-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.7.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -774,7 +774,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.6.1 タブを【ショップ】【商品】の2つに分けて見出しを付けた
 - v1.6.2 `buylist` タブの名前を「買い付け商品」→「買付予定」に変更
 - v1.6.3 仕入れ先URLが複数のときは、リンクではなく詳細を開くボタンにした
-- **v1.6.4 ステータスを変えたら、下の「保存」を押すまで自動保存を止める（最新）**
+- v1.6.4 ステータスを変えたら、下の「保存」を押すまで自動保存を止める
+- **v1.7.0 仕入れ先モーダルに「🛒 ラクマート」ボタン／設定で飛び先を差し替え可（最新）**
 
 ---
 
@@ -879,3 +880,23 @@ main.container::before{
 
 v1.6.0 の `heldMoves` は**タブを移る行**だけを止めるもので、`holdSave` は**プッシュ自体**を止めるもの。
 役割が違うので、両方そのまま残してある。
+
+
+### v1.7.0 ラクマートへ渡すボタン
+仕入れ先モーダルの各行、「↗ 開く」の右。`rakuUrl(url)` が飛び先を組み立てる。
+
+```js
+const RAKU_ITEM_DEF   = "https://www.rakumart.com/ProductDetails?goods_id={id}&fromPlatform=1688";
+const RAKU_SEARCH_DEF = "https://www.rakumart.com/CommoditySearch?keyword={url}";
+offerId1688(u)  // /1688\.com\/offer\/(\d+)/ で商品IDを抜く（m.1688・クエリ付きも拾う）
+```
+1688のURLなら商品IDを渡して直に商品ページへ。拾えないURL（タオバオ等）は検索へURLごと渡す。
+
+**この形はラクマート側の実装なので、向こうが変えたら飛べなくなる。**
+そのときコードを直さずに済むよう、⚙️設定に「🛒 ラクマート」タブを足してある
+（`cfg.rakuItem` / `cfg.rakuSearch`。既定と同じ値なら保存しないので、既定を直せばそちらが効く）。
+設定画面には「試してみる」欄があり、URLを貼るとその場で飛び先が出る。
+
+**注意**: `.sup-open` は元からモーダルの「開く」が使っていた名前。v1.6.3 で一覧側のボタンに
+同じ名前を付けてしまい、「開く」が黄色くなる不具合が出た（v1.7.0で `.sup-many` に改名して修正）。
+**新しいクラス名を足すときは必ず `grep` すること。**

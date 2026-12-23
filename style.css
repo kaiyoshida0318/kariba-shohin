@@ -1352,7 +1352,7 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 
 /* 仕入れ先が複数あるときの、詳細を開くボタン（v1.6.3）。
    リンクを並べても選べないので、押して一覧を見てもらう。 */
-.sup-open{
+.sup-many{
   display:inline-flex;align-items:center;gap:3px;max-width:100%;min-width:0;
   border:1px solid #c7a24a;border-radius:7px;cursor:pointer;
   padding:4px 8px;font-family:inherit;font-size:12px;font-weight:700;
@@ -1360,6 +1360,19 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
   overflow:hidden;
 }
 /* 列を細くしたときは「を開く」から先に削られる */
-.sup-open-x{overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:600}
-.sup-open:hover{background:#ffeec4;border-color:#b78c2e}
-.sup-open:active{transform:translateY(1px)}
+.sup-many-x{overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:600}
+.sup-many:hover{background:#ffeec4;border-color:#b78c2e}
+.sup-many:active{transform:translateY(1px)}
+
+/* ラクマートへ渡すボタン（v1.7.0）。「↗ 開く」の右に並ぶ */
+.sup-raku{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  padding:0 11px;height:34px;border-radius:8px;text-decoration:none;
+  border:1px solid #d08a3a;background:#fff3e2;color:#9a5a10;
+  font-size:12px;font-weight:700;white-space:nowrap;
+}
+.sup-raku:hover{background:#ffe8cc;border-color:#b8761f}
+.sup-raku.off{
+  background:var(--row-alt);border-color:var(--border);color:#c3cad6;
+  cursor:default;pointer-events:none;
+}

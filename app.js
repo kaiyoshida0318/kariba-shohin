@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.6.4";
+const VERSION   = "1.7.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -734,9 +734,9 @@ function urlCellHtml(o, field, cut, self = "") {
   /* 仕入れ先が2件以上あるときは、リンクを出さずに詳細モーダルを開くボタンにする（v1.6.3）。
      どれが本命かは列の中では決められないので、開いて並べて見てもらう。 */
   if (multi && self) {
-    return `<button type="button" class="sup-open" data-detail="${esc(self)}"
+    return `<button type="button" class="sup-many" data-detail="${esc(self)}"
       title="仕入れ先が${lines.length}件あります。押すと詳細（ライバルの形状画像と仕入れ先）が開きます"
-      >🔗 ${lines.length}件<span class="sup-open-x">を開く</span></button>`;
+      >🔗 ${lines.length}件<span class="sup-many-x">を開く</span></button>`;
   }
   /* 2件以上。1件目を出して、残りは「複数 N」を押すと全部見える */
   return `${link}<div class="url-badges">${dupTag(head, self)}<button type="button" class="url-more"
@@ -962,6 +962,38 @@ function closeSupModal() {
   if (redraw) renderBody();
 }
 
+/* ---------- ラクマート（中国輸入の代行）へ渡す（v1.7.0） ----------
+   向こうは 1688 の商品ID（offer ID）を受け取ると、その商品のページを出す。
+   IDが拾えないURL（タオバオ等）は、向こうの検索にURLごと渡す。
+   先方の作りが変わっても追えるよう、形は⚙️設定で差し替えられる。
+   {id} … 1688の商品ID / {url} … 仕入れ先URLそのもの（どちらもURLエンコード済み） */
+const RAKU_ITEM_DEF   = "https://www.rakumart.com/ProductDetails?goods_id={id}&fromPlatform=1688";
+const RAKU_SEARCH_DEF = "https://www.rakumart.com/CommoditySearch?keyword={url}";
+
+function offerId1688(u) {
+  const m = String(u || "").match(/1688\.com\/offer\/(\d+)/i);
+  return m ? m[1] : "";
+}
+function rakuUrl(u) {
+  const t = String(u || "").trim();
+  if (!t) return "";
+  const id  = offerId1688(t);
+  const tpl = id ? (cfg.rakuItem || RAKU_ITEM_DEF) : (cfg.rakuSearch || RAKU_SEARCH_DEF);
+  return tpl.replace(/\{id\}/g, encodeURIComponent(id))
+            .replace(/\{url\}/g, encodeURIComponent(t));
+}
+
+/* 設定画面の「試してみる」。いま入っている形で、どこへ飛ぶかを出す */
+function rakuTry() {
+  const out = $("cRakuOut"); if (!out) return;
+  const u = $("cRakuTry").value.trim();
+  if (!u) { out.textContent = "—"; return; }
+  const id  = offerId1688(u);
+  const tpl = id ? $("cRakuItem").value.trim() : $("cRakuSearch").value.trim();
+  const to  = tpl.replace(/\{id\}/g, encodeURIComponent(id)).replace(/\{url\}/g, encodeURIComponent(u));
+  out.textContent = (id ? `商品ID ${id} → ` : "商品IDが読めないので検索へ → ") + to;
+}
+
 /* 1行ぶん。左に商品画像の四角、右にURLと画像URL */
 const supThumb = (o) => o.img
   ? `<img src="${esc(o.img)}" alt="" loading="lazy"
@@ -982,6 +1014,9 @@ function renderSupRows(list) {
           <input class="input-sm sup-in" type="url" value="${esc(o.url)}" placeholder="https://…（仕入れ先のページ）">
           <a class="sup-open${o.url ? "" : " off"}" href="${esc(o.url || "#")}" target="_blank"
              rel="noopener noreferrer" title="このページを開く">↗ 開く</a>
+          <a class="sup-raku${rakuUrl(o.url) ? "" : " off"}" href="${esc(rakuUrl(o.url) || "#")}"
+             target="_blank" rel="noopener noreferrer"
+             title="ラクマートでこの商品を開く">🛒 ラクマート</a>
         </div>
         <div class="sup-imgrow">
           <input class="input-sm sup-img-in" type="url" value="${esc(o.img)}" placeholder="画像URL（自動で取れないときはここに貼る）">
@@ -1020,14 +1055,22 @@ function renderSupRows(list) {
       supCommit(true);
     };
     const openA = row.querySelector(".sup-open");
+    const rakuA = row.querySelector(".sup-raku");
     const syncOpen = () => {
       const u = urlIn.value.trim();
       openA.href = u || "#";
       openA.classList.toggle("off", !u);
+      const r = rakuUrl(u);                      // ラクマートの行き先も一緒に追従（v1.7.0）
+      rakuA.href = r || "#";
+      rakuA.classList.toggle("off", !r);
+      rakuA.title = !u ? "先に仕入れ先URLを入れてください"
+        : offerId1688(u) ? `ラクマートで開く（1688の商品ID ${offerId1688(u)}）`
+        : "1688の商品IDが読めないので、ラクマートの検索にURLを渡します";
     };
     urlIn.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addSupRow(); } };
     urlIn.oninput = () => { supDirty = true; supCount(); syncOpen(); supCommit(); };
     openA.onclick = (e) => { if (openA.classList.contains("off")) e.preventDefault(); };
+    rakuA.onclick = (e) => { if (rakuA.classList.contains("off")) e.preventDefault(); };
     row.querySelector(".sup-memo").oninput = () => { supDirty = true; supCommit(); };
     imgIn.oninput = () => { supDirty = true; paintSupThumb(row); supCommit(); };
     /* URLを入れて離れたら、画像が空のときだけ裏で取りにいく */
@@ -4322,6 +4365,9 @@ function openCfg() {
   });
   $("cProxy").value   = cfg.imgProxy || "";
   $("cAmzTag").value  = cfg.amazonTag || "";
+  $("cRakuItem").value   = cfg.rakuItem   || RAKU_ITEM_DEF;
+  $("cRakuSearch").value = cfg.rakuSearch || RAKU_SEARCH_DEF;
+  rakuTry();
   $("cProxy").placeholder = DEFAULT_PROXIES[0];
   $("cAutoSave").checked = cfg.autoSave !== false;
   $("cfgStatus").textContent = "";
@@ -4398,6 +4444,9 @@ function readCfgForm() {
     rakutenAccessKey: $("cRkKey").value.trim(),
     imgProxy:         $("cProxy").value.trim(),
     amazonTag:        $("cAmzTag").value.trim(),
+    /* 既定と同じなら持たない。あとで既定を直したときに、そちらが効くように */
+    rakuItem:         ($("cRakuItem").value.trim()   === RAKU_ITEM_DEF   ? "" : $("cRakuItem").value.trim()),
+    rakuSearch:       ($("cRakuSearch").value.trim() === RAKU_SEARCH_DEF ? "" : $("cRakuSearch").value.trim()),
     autoSave:         $("cAutoSave").checked,
   };
 
@@ -4504,6 +4553,13 @@ function bind() {
     if (widthMode) toast("表の下で幅・揃え・ロックを調整できます");
   };
   $("btnLog").onclick   = openLog;
+  /* ラクマートの飛び先を、設定画面でその場で確かめられるようにする（v1.7.0） */
+  ["cRakuItem", "cRakuSearch", "cRakuTry"].forEach((k) => { $(k).oninput = rakuTry; });
+  $("cRakuReset").onclick = () => {
+    $("cRakuItem").value   = RAKU_ITEM_DEF;
+    $("cRakuSearch").value = RAKU_SEARCH_DEF;
+    rakuTry();
+  };
   $("sbSave").onclick   = async () => {
     if (canSave()) {
       await saveToGitHub(false);
