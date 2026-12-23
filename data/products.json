@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T07:55:51.258Z",
+  "updatedAt": "2026-12-23T07:56:03.590Z",
   "fields": [
     {
       "key": "rival",
@@ -451,7 +451,7 @@
       "items": [
         {
           "id": "itm_48sn2hx7viw",
-          "name": "",
+          "name": "楽天市場トップ  >  ランキングトップ  >  ダイエット・健康  >  健康グッズ  >  安眠グッズ  >  いびき関連グッズ",
           "category": "",
           "image": "https://images-fe.ssl-images-amazon.com/images/I/81IKjZTMhCL._AC_UL600_SR600,400_.jpg",
           "url": "",
@@ -461,7 +461,7 @@
           "checkedAt": "2026-12-23",
           "picks": [],
           "createdAt": "2026-12-23T07:54:59.288Z",
-          "updatedAt": "2026-12-23T07:55:46.717Z",
+          "updatedAt": "2026-12-23T07:55:58.521Z",
           "modes": {},
           "nameAmazon": "睡眠対策・いびき軽減"
         },
