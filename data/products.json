@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T02:11:33.368Z",
+  "updatedAt": "2026-12-23T02:12:09.426Z",
   "fields": [
     {
       "key": "rival",
@@ -423,8 +423,14 @@
               "addedAt": "2026-12-23",
               "urlAmazon": "https://www.amazon.co.jp/CSJKTOY-%E3%82%A4%E3%83%B3%E3%82%BD%E3%83%BC%E3%83%AB%E3%80%81%E4%B8%AD%E8%B6%B3%E9%AA%A8%E3%83%91%E3%83%83%E3%83%89%E3%80%81%E8%B6%B3%E8%A3%8F%E4%BF%9D%E8%AD%B7%E3%83%91%E3%83%83%E3%83%89%E3%80%81%E3%82%B5%E3%83%B3%E3%83%80%E3%83%AB-%E3%80%81%E8%B6%B3%E3%81%AE%E6%BB%91%E3%82%8A%E9%98%B2%E6%AD%A2%EF%BC%8C%E9%9D%B4-%E3%82%AF%E3%83%AA%E3%82%A2%EF%BC%882%E8%B6%B3%E7%B5%84%EF%BC%89/dp/B0H28FZDXQ/ref=sr_1_7?__mk_ja_JP=%E3%82%AB%E3%82%BF%E3%82%AB%E3%83%8A&crid=142FZWE093XCO&dib=eyJ2IjoiMSJ9.QqyK5uT9imdzsmW-FLXsdWgNgmXY-tS7OEc7tUIZXYIo0GxwNMTPF9hx39tt19ws1oTyniWutvg8NXVxSmheFS1RsE-Vh6a1Ua8dHSqR-Z52kTo_9VhMpaOdcXnQAWWNTVzaBLp55mawJxtlD1y-p7MiCsT2SGo4l1dc-B4Xo78GoUtxDu08Ef8u04n3Via1PQyw55HY8PeABf3GaLdPkteIGcvkXgdoNJZP-cnu__XcOGhIR3XfRXEQTDwkZ4ScIzo7l_cs47stBxrIfI406PDyzcJ7Kp021nQKdkv9oes.L-NEfQOdsoxpo66PLyQCngTsmy0qDmVVvy5pRqoiZf4&dib_tag=se&keywords=%E3%82%B5%E3%83%B3%E3%83%80%E3%83%AB%2B%E3%82%A4%E3%83%B3%E3%82%BD%E3%83%BC%E3%83%AB&qid=1797990544&sprefix=%E3%82%B5%E3%83%B3%E3%83%80%E3%83%AB%2B%E3%82%A4%E3%83%B3%E3%82%BD%E3%83%BC%E3%83%AB%2Caps%2C324&sr=8-7&th=1",
               "urlRakuten": "",
-              "suppliers": [],
-              "urlSupplier": "",
+              "suppliers": [
+                {
+                  "url": "https://detail.1688.com/offer/1004960833011.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+                  "img": "",
+                  "memo": ""
+                }
+              ],
+              "urlSupplier": "https://detail.1688.com/offer/1004960833011.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
               "refImage": "",
               "imageAmazon": "https://m.media-amazon.com/images/I/71kacvxFDUL._AC_SL1500_.jpg",
@@ -440,7 +446,7 @@
             }
           ],
           "createdAt": "2026-12-22T07:43:48.611Z",
-          "updatedAt": "2026-12-23T01:51:09.294Z"
+          "updatedAt": "2026-12-23T02:12:05.447Z"
         },
         {
           "id": "itm_5czjtwnqio5",
