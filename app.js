@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.2.0";
+const VERSION   = "1.2.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -322,12 +322,12 @@ const SECTIONS = [
     emptySub: "ランキング／ライバルの各行にある「＋ 商品」から追加すると、ここに追加日ごとに並びます。" },
   { key: "buylist", icon: "🛒", label: "買い付け商品", nameLabel: "商品名",
     accent: "#b26a00", tint: "#fdf1e0", role: "買付リスト",
-    desc: "買付を「買付予定」「仕入れ確定」「買付済」にした商品だけを集めた場所。ここから仕入れ先を開いて発注していく。",
-    kind: "added", buyOnly: ["plan", "fixed", "done"],   // ← この状態の商品だけ出す
+    desc: "買付が動き出した商品だけを集めた場所。ここから仕入れ先を開いて発注していく。",
+    kind: "added", buyOnly: true,       // ← 買付が「買付前」でも「赤系」でもない商品だけ出す
     defSort: "addedAt", urlFields: ["url"],
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
-    emptySub: "「追加した商品」で買付を『買付予定』『仕入れ確定』『買付済』のどれかにすると、ここに並びます。" },
+    emptySub: "「追加した商品」で買付を『買付前』から動かすと、ここに並びます（買付不可・スキップは除く）。" },
 ];
 const SEC = (k) => SECTIONS.find((s) => s.key === k);
 
@@ -3626,12 +3626,25 @@ function allPicks() {
   }
   return rows;
 }
+/* 「買い付け商品」タブに出す買付の状態（v1.2.1）。
+   値を決め打ちにすると、項目管理で足した選択肢（例「買付予定-仕入れ確定」）が漏れる。
+   そこで「先頭＝まだ手を付けていない」と「赤系＝見送り」だけを外し、残りは全部出す。 */
+function buyActiveSet() {
+  const list = stList("buy");
+  const out = new Set();
+  list.forEach((o, i) => {
+    if (i === 0) return;                           // 先頭（買付前）は対象外
+    if (NG_COLORS.has(o.color)) return;            // 赤・ピンク（買付不可・スキップ）は対象外
+    out.add(o.v);
+  });
+  return out;
+}
 /* そのタブに出す商品。「買い付け商品」タブは買付の状態で絞る（v0.95.0） */
 function picksOfView(key = view) {
-  const only = SEC(key)?.buyOnly;
-  if (!only) return allPicks();
+  if (!SEC(key)?.buyOnly) return allPicks();
   if (!hasField("buy")) return [];                 // 買付の項目を消していたら出しようがない
-  return allPicks().filter((r) => only.includes(pickVal(r.p, "buy")));
+  const ok = buyActiveSet();
+  return allPicks().filter((r) => ok.has(pickVal(r.p, "buy")));
 }
 const pickTotal = (key = view) => picksOfView(key).length;
 
