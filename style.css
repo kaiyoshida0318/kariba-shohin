@@ -173,6 +173,13 @@ body[data-kind="added"] .list .tbl-wrap{border-radius:var(--radius)}
 .added-tbl tr.pk-ok > td:first-child,.pick-tbl tr.pk-ok > td:first-child{
   box-shadow:inset 3px 0 0 #2f6fe0;
 }
+/* 買付が緑＝買い終わった。行ごと緑にする（v1.4.0）。
+   「追加した商品」タブの地の色はこれと被らないようスレートに変えてある */
+.added-tbl tr.pk-done > td,.pick-tbl tr.pk-done > td{background:#e4f6ea}
+.added-tbl tr.pk-done:hover > td,.pick-tbl tr.pk-done:hover > td{background:#d2eedd}
+.added-tbl tr.pk-done > td:first-child,.pick-tbl tr.pk-done > td:first-child{
+  box-shadow:inset 3px 0 0 #2e9166;
+}
 /* 買付が済んだ行を薄くする .wk-done は v0.93.0 で廃止 */
 
 /* --- 3段目: ツールバー --- */

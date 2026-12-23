@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.3.1";
+const VERSION   = "1.4.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -317,7 +317,7 @@ const SECTIONS = [
     emptyTtl: "まだ登録がありません",
     emptySub: "見て回るライバル店を登録しておくと、強さごとに並べて巡回できます。" },
   { key: "products", icon: "📦", label: "追加した商品", nameLabel: "商品名",
-    accent: "#2b8a63", tint: "#e8f5ee", role: "作業リスト",
+    accent: "#4a5568", tint: "#eef1f6", role: "作業リスト",   // v1.4.0: 緑は「買付済の行」に譲った
     desc: "拾った商品を追加日ごとに並べて、上から順に確認・買付まで処理していく場所。",
     kind: "added", defSort: "addedAt", urlFields: ["url"],
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
@@ -325,12 +325,20 @@ const SECTIONS = [
     emptySub: "ランキング／ライバルの各行にある「＋ 商品」から追加すると、ここに追加日ごとに並びます。" },
   { key: "buylist", icon: "🛒", label: "買い付け商品", nameLabel: "商品名",
     accent: "#b26a00", tint: "#fdf1e0", role: "買付リスト",
-    desc: "買付が動き出した商品だけを集めた場所。ここから仕入れ先を開いて発注していく。",
-    kind: "added", buyOnly: true,       // ← 買付が「買付前」でも「赤系」でもない商品だけ出す
+    desc: "買付が動き出して、まだ終わっていない商品の場所。終わったら「買付済」タブへ移る。",
+    kind: "added", buyOnly: "active",   // ← 進行中（買付前・赤系・買付済 を除く）だけ出す
     defSort: "addedAt", urlFields: ["url"],
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
     emptySub: "「追加した商品」で買付を『買付前』から動かすと、ここに並びます（買付不可・スキップは除く）。" },
+  { key: "bought", icon: "✅", label: "買付済", nameLabel: "商品名",
+    accent: "#1f7a52", tint: "#eef3f1", role: "完了リスト",
+    desc: "買付を終えた商品の置き場所。買い付け商品タブからはここへ移る（追加した商品には履歴として残る）。",
+    kind: "added", buyOnly: "done",     // ← 買付が緑（買付済）の商品だけ
+    defSort: "addedAt", urlFields: ["url"],
+    search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
+    emptyTtl: "まだ1件もありません",
+    emptySub: "買付を『買付済』にすると、買い付け商品タブからこちらへ移ります。" },
 ];
 const SEC = (k) => SECTIONS.find((s) => s.key === k);
 
@@ -2459,8 +2467,9 @@ function renderBody() {
         const row = btn.closest("tr");
         if (row) {                                   // 選び直した直後は描き直さないので、ここで色を当てる
           const t = pickTone(at.p);
-          row.classList.toggle("pk-ng", t === "ng");
-          row.classList.toggle("pk-ok", t === "ok");
+          row.classList.toggle("pk-ng",   t === "ng");
+          row.classList.toggle("pk-done", t === "done");
+          row.classList.toggle("pk-ok",   t === "ok");
         }
       });
     };
@@ -3212,15 +3221,18 @@ function thumbTag(src, cls, id) {
    灰色（未調査・未判定）が1つでも残っていれば青にはしない＝まだ判断が済んでいないため。 */
 const NG_COLORS = new Set(["red", "pink"]);
 const OK_COLORS = new Set(["blue", "teal"]);
+const DONE_COLORS = new Set(["green"]);          // 買付が緑＝買い終わった（v1.4.0）
 function pickTone(p) {
   const fs = stFields();
   if (!fs.length) return "";
-  let allOk = true;
+  let allOk = true, done = false;
   for (const f of fs) {
     const cur = stList(f.key).find((o) => o.v === pickVal(p, f.key));
     if (cur && NG_COLORS.has(cur.color)) return "ng";          // 赤が最優先
+    if (f.key === "buy" && cur && DONE_COLORS.has(cur.color)) done = true;
     if (!cur || !OK_COLORS.has(cur.color)) allOk = false;
   }
+  if (done) return "done";                                     // 次に「買付済」の緑
   return allOk ? "ok" : "";
 }
 const toneCls = (p) => { const t = pickTone(p); return t ? " pk-" + t : ""; };
@@ -3717,24 +3729,30 @@ function allPicks() {
   }
   return rows;
 }
-/* 「買い付け商品」タブに出す買付の状態（v1.2.1）。
-   値を決め打ちにすると、項目管理で足した選択肢（例「買付予定-仕入れ確定」）が漏れる。
-   そこで「先頭＝まだ手を付けていない」と「赤系＝見送り」だけを外し、残りは全部出す。 */
-function buyActiveSet() {
-  const list = stList("buy");
-  const out = new Set();
-  list.forEach((o, i) => {
-    if (i === 0) return;                           // 先頭（買付前）は対象外
-    if (NG_COLORS.has(o.color)) return;            // 赤・ピンク（買付不可・スキップ）は対象外
-    out.add(o.v);
+/* 買付の選択肢を3つに仕分ける（v1.4.1）。
+   値を決め打ちにすると、項目管理で足した選択肢（例「買付予定-仕入れ確定」）が漏れるので、
+   「先頭＝まだ手を付けていない」「赤系＝見送り」「緑系＝買い終わった」という性質で分ける。
+     active … 買い付け商品タブ（進行中）
+     done   … 買付済タブ（完了）
+   先頭と赤系はどちらにも入らない。 */
+function buySets() {
+  const active = new Set(), done = new Set();
+  stList("buy").forEach((o, i) => {
+    if (i === 0) return;                           // 先頭（買付前）はどちらにも入れない
+    if (NG_COLORS.has(o.color)) return;            // 赤・ピンク（買付不可・スキップ）も外す
+    (DONE_COLORS.has(o.color) ? done : active).add(o.v);
   });
-  return out;
+  return { active, done };
 }
-/* そのタブに出す商品。「買い付け商品」タブは買付の状態で絞る（v0.95.0） */
+const buyActiveSet = () => buySets().active;       // 旧名（まだ使っているところ用）
+
+/* そのタブに出す商品。買い付け商品 / 買付済 は買付の状態で絞る（v0.95.0 / v1.4.1） */
 function picksOfView(key = view) {
-  if (!SEC(key)?.buyOnly) return allPicks();
+  const mode = SEC(key)?.buyOnly;
+  if (!mode) return allPicks();                    // 追加した商品は全部（履歴として残す）
   if (!hasField("buy")) return [];                 // 買付の項目を消していたら出しようがない
-  const ok = buyActiveSet();
+  const sets = buySets();
+  const ok = mode === "done" ? sets.done : sets.active;
   return allPicks().filter((r) => ok.has(pickVal(r.p, "buy")));
 }
 const pickTotal = (key = view) => picksOfView(key).length;
