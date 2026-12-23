@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T02:45:11.776Z",
+  "updatedAt": "2026-12-23T02:46:24.962Z",
   "fields": [
     {
       "key": "rival",
@@ -1092,7 +1092,7 @@
               "modes": {},
               "title": "足の甲 クッション",
               "check": "before",
-              "buy": "plan",
+              "buy": "o_jga4di",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1166,7 +1166,7 @@
             }
           ],
           "createdAt": "2026-08-20T03:15:15.528Z",
-          "updatedAt": "2026-12-23T02:25:25.203Z"
+          "updatedAt": "2026-12-23T02:46:22.274Z"
         }
       ]
     },
