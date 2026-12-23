@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T02:38:47.659Z",
+  "updatedAt": "2026-12-23T02:43:18.574Z",
   "fields": [
     {
       "key": "rival",
@@ -92,14 +92,14 @@
         "color": "blue"
       },
       {
-        "v": "fixed",
-        "label": "仕入れ確定",
-        "color": "teal"
-      },
-      {
         "v": "o_jga4di",
         "label": "買付予定-仕入れ確定",
         "color": "blue"
+      },
+      {
+        "v": "fixed",
+        "label": "仕入れ確定",
+        "color": "teal"
       },
       {
         "v": "done",
