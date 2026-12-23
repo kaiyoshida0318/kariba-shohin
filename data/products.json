@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T07:45:50.115Z",
+  "updatedAt": "2026-12-23T07:55:51.258Z",
   "fields": [
     {
       "key": "rival",
@@ -449,6 +449,22 @@
   "sections": {
     "amazon": {
       "items": [
+        {
+          "id": "itm_48sn2hx7viw",
+          "name": "",
+          "category": "",
+          "image": "https://images-fe.ssl-images-amazon.com/images/I/81IKjZTMhCL._AC_UL600_SR600,400_.jpg",
+          "url": "",
+          "urlAmazon": "https://www.amazon.co.jp/gp/bestsellers/hpc/4159909051/ref=zg_bs_nav_hpc_2_169911011",
+          "urlRakuten": "https://ranking.rakuten.co.jp/daily/208203/",
+          "checkNote": "",
+          "checkedAt": "2026-12-23",
+          "picks": [],
+          "createdAt": "2026-12-23T07:54:59.288Z",
+          "updatedAt": "2026-12-23T07:55:46.717Z",
+          "modes": {},
+          "nameAmazon": "睡眠対策・いびき軽減"
+        },
         {
           "id": "itm_9e836ardncz",
           "name": "靴 > 靴ケア用品・アクセサリー > 靴ずれ防止",
