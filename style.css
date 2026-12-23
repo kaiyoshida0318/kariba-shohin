@@ -111,6 +111,15 @@ a:hover{text-decoration:underline}
 }
 .gnav-item:hover{color:var(--text);background:var(--row-alt)}
 .gnav-item.on{color:var(--sec,var(--accent));border-bottom-color:var(--sec,var(--accent));font-weight:700;background:var(--sec-soft)}
+/* タブのまとまりの見出し【ショップ】【商品】（v1.6.1） */
+.gnav-grp{
+  flex:0 0 auto;display:inline-flex;align-items:center;
+  padding:9px 8px 10px;margin-bottom:-1px;
+  font-size:12.5px;font-weight:800;letter-spacing:.02em;
+  color:var(--muted);white-space:nowrap;user-select:none;
+}
+.gnav-grp.sep{margin-left:14px;border-left:1px solid var(--border);padding-left:16px}
+.gnav-grp.on{color:#c0392b}
 .gnav-ico{font-size:13px}
 .gnav-cnt{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
 .gnav-item.on .gnav-cnt{color:var(--sec,var(--accent))}

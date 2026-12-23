@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.6.0";
+const VERSION   = "1.6.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -1939,11 +1939,24 @@ function renderSaveState() {
    ヘッダー
    ========================================================= */
 function renderNav() {
-  $("gnav").innerHTML = SECTIONS.map((s) => `
+  /* タブは2つのまとまりに分かれている。その頭に【ショップ】【商品】を出す（v1.6.1）。
+     押すところではなく、どこを見ているかの目印。いま居るほうを赤くする。 */
+  const grpOf = (s) => (isAdded(s.key) ? "商品" : "ショップ");
+  const here = SEC(view) ? grpOf(SEC(view)) : "";
+  const done = new Set();
+  $("gnav").innerHTML = SECTIONS.map((s) => {
+    const g = grpOf(s);
+    let head = "";
+    if (!done.has(g)) {
+      done.add(g);
+      head = `<span class="gnav-grp${g === here ? " on" : ""}${done.size > 1 ? " sep" : ""}">【${g}】</span>`;
+    }
+    return head + `
     <button class="gnav-item${view === s.key ? " on" : ""}" data-k="${s.key}">
       <span class="gnav-ico">${s.icon}</span>${esc(secLabel(s))}
       <span class="gnav-cnt">${isAdded(s.key) ? pickTotal(s.key) : itemsOf(s.key).length}</span>
-    </button>`).join("");
+    </button>`;
+  }).join("");
   $("gnav").querySelectorAll(".gnav-item").forEach((b) => {
     b.onclick = () => { view = b.dataset.k; renderAll(); };
   });

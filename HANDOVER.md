@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.6.0**
+最終更新: 2026-12-23 / 現行版 **v1.6.1**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.6.0-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.6.1-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.6.0-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.6.1-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -770,7 +770,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.4.1 「買付済」タブを追加（買い付け商品からは外れる・追加した商品には残る）
 - v1.5.0 列管理を解体（見た目は幅調整の帯へ／中身は項目管理へ）・買付の段階タブを追加
 - v1.5.1 スクロール時に固定見出しの上から下の行が覗くのを修正
-- **v1.6.0 保存の帯／ドロップダウンの行き先を保存まで保留／件数チェックの誤検知を修正（最新）**
+- v1.6.0 保存の帯／ドロップダウンの行き先を保存まで保留／件数チェックの誤検知を修正
+- **v1.6.1 タブを【ショップ】【商品】の2つに分けて見出しを付けた（最新）**
 
 ---
 
@@ -847,3 +848,10 @@ main.container::before{
 重なり順は **ヘッダー(50) > 表の見出し(30) > 板(20) > 行**。
 `margin-bottom` のマイナスだと、**スクロール前に1行目を覆ってしまう**ので `margin-top` にすること。
 あわせて `syncHeadH()` を scroll でも（rAFで間引いて）呼び、`Math.ceil` に変えた。
+
+
+### v1.6.1 タブの見出し
+`renderGnav()` が `grpOf(s)`（`isAdded()` で分ける）で2つに束ね、
+各まとまりの頭に `<span class="gnav-grp">【ショップ】</span>` を出す。
+押すところではないので `span`。いま居るほうに `.on`（赤）が付く。
+2つめには `.sep`（左に区切り線）。タブを足すときは `isAdded()` の判定に従って自動で振り分く。
