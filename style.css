@@ -1376,3 +1376,24 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
   background:var(--row-alt);border-color:var(--border);color:#c3cad6;
   cursor:default;pointer-events:none;
 }
+
+/* 注文URL（v1.8.0）。打てる入力欄＋その場で開ける ↗ */
+.td-ourl{padding:4px 6px}
+.ourl-wrap{display:flex;align-items:center;gap:4px;width:100%;min-width:0}
+.ourl-in{
+  flex:1 1 auto;min-width:0;width:100%;
+  font-family:inherit;font-size:12px;
+  border:1px solid var(--border);border-radius:6px;
+  padding:5px 7px;background:#fff;color:var(--text);
+  text-overflow:ellipsis;
+}
+.ourl-in:focus{outline:2px solid var(--sec,var(--accent));outline-offset:-1px;border-color:transparent}
+.ourl-in::placeholder{color:#b9c1cd}
+.ourl-go{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:6px;text-decoration:none;
+  border:1px solid var(--sec,var(--accent));color:var(--sec,var(--accent));
+  background:#fff;font-size:12px;font-weight:700;
+}
+.ourl-go:hover{background:var(--sec-soft,#eef4fd)}
+.ourl-go.off{border-color:var(--border);color:#ccd3dd;pointer-events:none}

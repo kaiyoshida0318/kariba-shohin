@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.7.0";
+const VERSION   = "1.8.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -30,10 +30,16 @@ const ADDED_STATIC = [
   { key: "p_memo",  label: "メモ",            w: 200, cls: "td-memo"  },   // v0.97.0
   { key: "@st" },                                   // ここに項目のぶんが入る
   { key: "p_detail", label: "詳細",           w: 86,  cls: "td-detail" },   // v1.1.0
+  { key: "p_ourl",  label: "注文URL",         w: 170, cls: "td-ourl"  },   // v1.8.0 買付済だけ
   { key: "a_act",   label: "操作",            w: 116, cls: "td-acts"  },
 ];
-const ADDED_COLS_OF = () =>
-  ADDED_STATIC.flatMap((c) => (c.key === "@st" ? stCols("added") : [c]));
+/* 注文URLは買付済タブだけに出す。列の設定（幅・並び）は4タブ共通なので、
+   出す／出さないはここで決める（v1.8.0）。 */
+const isDoneSec = (key) => SEC(key)?.buyOnly === "done";
+const ADDED_COLS_OF = (secKey) =>
+  ADDED_STATIC
+    .filter((c) => c.key !== "p_ourl" || isDoneSec(secKey))
+    .flatMap((c) => (c.key === "@st" ? stCols("added") : [c]));
 const isAdded = (key) => SEC(key)?.kind === "added";
 
 /* ---------- 一覧表の列（そのタブのURL列を挟み込む） ---------- */
@@ -111,7 +117,7 @@ const colOff = (key, grp) => hideSet(grp).includes(key);
 const shownCols = (list, grp) => { const v = list.filter((c) => !colOff(c.key, grp)); return v.length ? v : list; };
 /* 非表示も含む全部（列管理モーダル用） */
 const allColsOf = (key) => (isAdded(key)
-  ? arrangeCols(ADDED_COLS_OF(), "added")
+  ? arrangeCols(ADDED_COLS_OF(key), "added")
   : arrangeCols(rankDefs(key), colGroupOf(key), key));
 const colsOf    = (key) => shownCols(allColsOf(key), colGroupOf(key));
 /* そのタブで使うURL項目と並び順 */
@@ -1733,6 +1739,7 @@ function normRank(it) {
         suppliers:    normSuppliers(p.suppliers, p.urlSupplier),   // 仕入れ先（URL＋画像。v0.99.0）
         urlSupplier:  supUrls(normSuppliers(p.suppliers, p.urlSupplier)),  // 上の写し（検索・重複用）
         memo:         p.memo || "",                // 自由メモ（任意。v0.97.0）
+        orderUrl:     p.orderUrl || "",            // 注文URL（買付済だけ。v1.8.0）
         refImage:     String(p.refImage || "").slice(0, 3_000_000),   // 形状参考の画像（v1.0.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
@@ -2515,6 +2522,31 @@ function renderBody() {
       persistLocal(); markDirty(true);
     };
   });
+  root.querySelectorAll("[data-pickourl]").forEach((inp) => {
+    const go = inp.parentElement.querySelector(".ourl-go");
+    const sync = () => {
+      const u = inp.value.trim();
+      go.href = u || "#"; go.classList.toggle("off", !u); inp.title = u || "注文URL";
+    };
+    inp.oninput = sync;
+    inp.onchange = () => {
+      const at = locatePick(inp.dataset.pickourl);
+      if (!at) return;
+      at.p.orderUrl = inp.value.trim();
+      at.it.updatedAt = nowIso();
+      sync();
+      persistLocal(); markDirty(true);
+    };
+    /* Enterで下の行の同じ欄へ。上から順に貼っていける（v1.8.0） */
+    inp.onkeydown = (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      inp.blur();
+      const all = [...root.querySelectorAll("[data-pickourl]")];
+      const nx = all[all.indexOf(inp) + (e.shiftKey ? -1 : 1)];
+      if (nx) { nx.focus(); nx.select(); }
+    };
+  });
   root.querySelectorAll("[data-picksales]").forEach((inp) => {
     inp.onchange = () => {
       const at = locatePick(inp.dataset.picksales);
@@ -2670,7 +2702,7 @@ function alignStyle(cols, grp, tableSel, rowSel = "tbody tr") {
 function addedTable(rows) {
   if (!rows.length) return "";
 
-  const COLS = colsOf("products");
+  const COLS = colsOf(isAdded(view) ? view : "products");
   const cols = COLS.map((c) => {
     const w = colWidth(c, "added");
     return `<col data-col="${c.key}"${w ? ` style="width:${w}px"` : ""}>`;
@@ -2739,6 +2771,7 @@ function addedRow(r) {
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     p_memo:  memoEditCell(p),
     p_detail: detailCell(key),
+    p_ourl:  ourlEditCell(p),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
       <button class="btn btn-add btn-xs" data-picksave="${esc(key)}">保存</button>
@@ -2758,13 +2791,14 @@ function addedRow(r) {
     </td>`,
     p_memo:  memoCell(p, key),
     p_detail: detailCell(key),
+    p_ourl:  ourlCell(p, key),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
       <button class="btn btn-edit btn-xs" data-pickedit="${esc(key)}">編集</button>
       <button class="icon-btn" data-pickdel="${esc(key)}" title="削除">✕</button>
     </td>`,
   };
-  const tds = colsOf("products")
+  const tds = colsOf(isAdded(view) ? view : "products")
     .map((c) => cells[c.key] || `<td class="${c.cls}"></td>`).join("");
 
   if (editing) return `<tr class="pick-editing" data-row="${esc(key)}">${tds}</tr>`;
@@ -2776,35 +2810,42 @@ function addedRow(r) {
 }
 
 /* 画面が狭いときは、はみ出さないよう全列を比率のまま縮める（横スクロールを出さない） */
+/* 枠からはみ出した列は overflow:clip で切られ、触れなくなってしまう。
+   はみ出すぶんだけ各列を縮めて必ず収める。
+   v1.8.0 まで一覧表（rank-tbl）にしか効いておらず、追加した商品・買付系の表は
+   右の「操作」などが画面の外に出たまま戻せなかった。両方に効かせる。 */
 function fitColumns() {
-  const wrap = $("list").querySelector(".tbl-wrap");
+  $("list").querySelectorAll(".tbl-wrap:not(.pick-tbl-wrap) > table.grid-tbl")
+    .forEach((table) => fitOneTable(table));
+}
+function fitOneTable(table) {
+  const wrap = table.parentElement;
   if (!wrap) return;
-  const table = wrap.querySelector("table.rank-tbl");
-  if (!table) return;
+  const grp  = table.dataset.grp || colGroupOf(view);
+  const COLS = grp === "added" ? colsOf(isAdded(view) ? view : "products") : colsOf(view);
+  if (!COLS.length) return;
 
   const setW = (key, px) => {
     const col = table.querySelector(`col[data-col="${key}"]`);
     if (col) col.style.width = px ? px + "px" : "";
   };
-  const COLS = colsOf(view);
-  COLS.forEach((c) => setW(c.key, effWidth(c)));       // いったん素の幅に戻す
+  COLS.forEach((c) => setW(c.key, effWidth(c, grp)));   // いったん素の幅に戻す
 
   const AUTO_MIN = 90;
-  const grp = colGroupOf(view);
-  const fixed = COLS.filter((c) => effWidth(c));
+  const fixed = COLS.filter((c) => effWidth(c, grp));
   const autos = COLS.length - fixed.length;
-  const sum   = fixed.reduce((t, c) => t + effWidth(c), 0);
+  const sum   = fixed.reduce((t, c) => t + effWidth(c, grp), 0);
   const avail = wrap.clientWidth - 2;
   if (sum + autos * AUTO_MIN <= avail) return;          // そのまま収まる
 
   /* ロックした列は縮めない。残りだけで帳尻を合わせる（v1.3.0） */
   const locked = fixed.filter((c) => isLocked(c.key, grp));
   const shrink = fixed.filter((c) => !isLocked(c.key, grp));
-  const lockW  = locked.reduce((t, c) => t + effWidth(c), 0);
+  const lockW  = locked.reduce((t, c) => t + effWidth(c, grp), 0);
   const shrinkW = sum - lockW;
   if (!shrinkW) return;
   const factor = Math.max(0.3, (avail - autos * AUTO_MIN - lockW) / shrinkW);
-  shrink.forEach((c) => setW(c.key, Math.max(40, Math.floor(effWidth(c) * factor))));
+  shrink.forEach((c) => setW(c.key, Math.max(40, Math.floor(effWidth(c, grp) * factor))));
 }
 
 /* ---------- 表の下に出る幅調整の帯（v1.3.0） ----------
@@ -2848,7 +2889,7 @@ function widthRow(cols, grp) {
 }
 /* そのグループの全部の列（非表示も含む）。幅調整の帯で「隠している列」を出すのに使う */
 function allColsForGrp(grp) {
-  if (grp === "added") return allColsOf("products");
+  if (grp === "added") return allColsOf(isAdded(view) ? view : "products");
   if (grp.startsWith("pick_")) return allPickColsOf(grp.slice(5));
   return allColsOf(grp);
 }
@@ -3329,6 +3370,19 @@ const pickAlert = (p) => pickTone(p) === "ng";
 const detailCell = (key) => `<td class="td-detail">
   <button class="btn btn-ghost btn-xs btn-detail" data-detail="${esc(key)}"
           title="ライバルの形状画像と仕入れ先を開く">確認</button></td>`;
+/* 注文URL（v1.8.0）。打てる入力欄のまま、入っていれば右の ↗ で開ける。
+   表編集を待たずに、上から順にタブで降りながら貼っていける。 */
+const ourlCell = (p, key) => `<td class="td-ourl">
+  <div class="ourl-wrap">
+    <input class="ourl-in" type="url" value="${esc(p.orderUrl || "")}"
+           data-pickourl="${esc(key)}" placeholder="注文URLを貼る" title="${esc(p.orderUrl || "注文URL")}">
+    <a class="ourl-go${p.orderUrl ? "" : " off"}" href="${esc(p.orderUrl || "#")}"
+       target="_blank" rel="noopener noreferrer" title="注文URLを開く" tabindex="-1">↗</a>
+  </div></td>`;
+const ourlEditCell = (p) => `<td class="td-ourl">
+  <input class="input-sm pe-ourl" type="url" data-pf="orderUrl"
+         value="${esc(p.orderUrl || "")}" placeholder="注文URL"></td>`;
+
 const memoCell = (p, key) => `<td class="td-memo">
   <textarea class="memo-in" rows="2" data-pickmemo="${esc(key)}"
             placeholder="—" title="メモ">${esc(p.memo || "")}</textarea></td>`;

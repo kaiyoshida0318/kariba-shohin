@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.7.0**
+最終更新: 2026-12-23 / 現行版 **v1.8.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.7.0-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.8.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.7.0-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.8.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -775,7 +775,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.6.2 `buylist` タブの名前を「買い付け商品」→「買付予定」に変更
 - v1.6.3 仕入れ先URLが複数のときは、リンクではなく詳細を開くボタンにした
 - v1.6.4 ステータスを変えたら、下の「保存」を押すまで自動保存を止める
-- **v1.7.0 仕入れ先モーダルに「🛒 ラクマート」ボタン／設定で飛び先を差し替え可（最新）**
+- v1.7.0 仕入れ先モーダルに「🛒 ラクマート」ボタン／設定で飛び先を差し替え可
+- **v1.8.0 買付済に「注文URL」列／追加系の表も列が収まるよう fitColumns を修正（最新）**
 
 ---
 
@@ -900,3 +901,24 @@ offerId1688(u)  // /1688\.com\/offer\/(\d+)/ で商品IDを抜く（m.1688・ク
 **注意**: `.sup-open` は元からモーダルの「開く」が使っていた名前。v1.6.3 で一覧側のボタンに
 同じ名前を付けてしまい、「開く」が黄色くなる不具合が出た（v1.7.0で `.sup-many` に改名して修正）。
 **新しいクラス名を足すときは必ず `grep` すること。**
+
+
+### v1.8.0 注文URL（買付済だけ）
+`ADDED_STATIC` の `p_detail` の直後に `p_ourl`。`ADDED_COLS_OF(secKey)` が
+`isDoneSec(secKey)`（`buyOnly === "done"`）のときだけ通す。
+**列の設定（幅・並び・非表示）は4タブ共通の `added` グループのまま。**
+出す／出さないだけをタブで決めているので、グループを増やさずに済んでいる。
+
+これに伴い、今まで `colsOf("products")` 決め打ちだった3か所を
+`colsOf(isAdded(view) ? view : "products")` に直した（`addedTable` / `addedRow` / `allColsForGrp`）。
+
+セルは `ourlCell()`（ふつうの表示。打てる入力欄＋右に ↗）と `ourlEditCell()`（表編集中。`data-pf="orderUrl"`）。
+`data-pickourl` の binder が change で保存し、Enter で下の行の同じ欄へ降りる（Shift+Enterで上）。
+データは `p.orderUrl`（`normalize` の picks に追加済み）。
+
+### v1.8.0 fitColumns の修正（重要）
+`fitColumns()` は **`table.rank-tbl` しか見ていなかった**。
+`.tbl-wrap` は固定見出しのために `overflow:clip` なので、追加系の表は
+枠からはみ出した列（右端の「操作」など）が**切られたまま、横スクロールもできず触れない**状態だった。
+`.tbl-wrap:not(.pick-tbl-wrap) > table.grid-tbl` を全部回して `fitOneTable()` を当てるよう変更。
+`effWidth(c, grp)` にグループを明示して渡している。
