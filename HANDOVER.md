@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.8.0**
+最終更新: 2026-12-23 / 現行版 **v1.9.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.8.0-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.9.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.8.0-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.9.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -776,7 +776,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.6.3 仕入れ先URLが複数のときは、リンクではなく詳細を開くボタンにした
 - v1.6.4 ステータスを変えたら、下の「保存」を押すまで自動保存を止める
 - v1.7.0 仕入れ先モーダルに「🛒 ラクマート」ボタン／設定で飛び先を差し替え可
-- **v1.8.0 買付済に「注文URL」列／追加系の表も列が収まるよう fitColumns を修正（最新）**
+- v1.8.0 買付済に「注文URL」列／追加系の表も列が収まるよう fitColumns を修正
+- **v1.9.0 選択中のステータスをハイフンで2行に／幅調整に「余り」を表示（最新）**
 
 ---
 
@@ -922,3 +923,21 @@ offerId1688(u)  // /1688\.com\/offer\/(\d+)/ で商品IDを抜く（m.1688・ク
 枠からはみ出した列（右端の「操作」など）が**切られたまま、横スクロールもできず触れない**状態だった。
 `.tbl-wrap:not(.pick-tbl-wrap) > table.grid-tbl` を全部回して `fitOneTable()` を当てるよう変更。
 `effWidth(c, grp)` にグループを明示して渡している。
+
+
+### v1.9.0 選択中のステータスを2行に
+`twoLine(label)` が**最初のハイフン（- － ‐ ― ー）のうしろ**に `\n` を入れる。
+`.st-sel .st-lb{white-space:pre-line}` で改行として出る。
+- **列を広げても必ず2行**。幅に頼った折り返しだと、列が広いと1行のままで、狭いと切れていた
+- 先頭・末尾のハイフンでは折らない。もともと `\n` を含むもの（区分の amazon/ランキング）はそのまま
+- **展開した一覧（#stMenu）は1行のまま**。`twoLine()` を通していないので改行が入らない
+- `data.labels` は触らない。見せ方だけ
+- 選び直した直後に差し替える `btn.querySelector(".st-lb").textContent` も `twoLine()` を通すこと
+
+**テストの注意**: `.st-lb` のテキストは改行を含む。文字列比較するときは `replace(/\s+/g, "")` で潰す。
+
+### v1.9.0 幅調整の「余り」
+`widthRow()` が `<tr class="wadj-sum">` を帯の一番下に足す。`paintWidthSum(foot)` が中身を書く。
+- 列の合計（幅が「自動」の列は 90px として数える）と枠の幅を比べ、余りを出す
+- 超えていたら赤。`fitColumns()` が自動で縮めていることも書く
+- 幅を打ち込むたび（`data-wadj` の apply）に数え直す

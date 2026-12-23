@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.8.0";
+const VERSION   = "1.9.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -505,10 +505,22 @@ function normLabels(raw, fields) {
 
 /* ---------- 色つきドロップダウン ----------
    <select> は展開したときの各行の色をブラウザに任せるしかないので、自前で描く。 */
+/* 選択中の表示だけ、最初の「-」のうしろで必ず改行する（v1.9.0）。
+   「買付予定-仕入れ確定」「ライバル0-amaは良い」のような長い名前が、
+   列を広げないと読めなかったため。中身（data.labels）は触らない。
+   展開した一覧は今までどおり1行（#stMenu button は nowrap）。 */
+function twoLine(label) {
+  const t = String(label || "");
+  if (t.includes("\n")) return t;                 // 区分のように、もともと2段のものはそのまま
+  const i = t.search(/[-－‐―ー]/);
+  if (i <= 0 || i >= t.length - 1) return t;      // 先頭・末尾のハイフンでは折らない
+  return t.slice(0, i + 1) + "\n" + t.slice(i + 1);
+}
+
 function stButton(list, v, attrs, extraCls) {
   const cur = list.find((o) => o.v === v) || list[0];
   return `<button type="button" class="st-sel ${cur.cls}${extraCls ? " " + extraCls : ""}" ${attrs}
-    title="${esc(cur.label)}"><span class="st-lb">${esc(cur.label)}</span><span class="st-ar">▾</span></button>`;
+    title="${esc(cur.label)}"><span class="st-lb">${esc(twoLine(cur.label))}</span><span class="st-ar">▾</span></button>`;
 }
 
 let stMenuClose = null;
@@ -2573,7 +2585,7 @@ function renderBody() {
         const cur = list.find((o) => o.v === v) || list[0];
         btn.className = "st-sel " + cur.cls;
         btn.title = cur.label;
-        btn.querySelector(".st-lb").textContent = cur.label;
+        btn.querySelector(".st-lb").textContent = twoLine(cur.label);
         const row = btn.closest("tr");
         if (row) {                                   // 選び直した直後は描き直さないので、ここで色を当てる
           const t = pickTone(at.p);
@@ -2885,7 +2897,32 @@ function widthRow(cols, grp) {
         ${hidden.map((c) => `<button type="button" class="wadj-hid" data-wshow="${esc(c.key)}|${esc(grp)}"
             title="この列を出す">${esc(colLabel(c))} ＋</button>`).join("")}
       </td></tr>` : "";
-  return `<tfoot class="wadj-foot" data-grp="${esc(grp)}"><tr>${cells}</tr>${back}</tfoot>`;
+  /* 一番右に、枠に対してあとどれだけ使えるかを出す（v1.9.0）。
+     合計が枠を超えていると、収めるために自動で縮むので、そのことも知らせる。 */
+  const sum = `<tr class="wadj-sum"><td colspan="${cols.length}">
+      <span class="wadj-sum-in" data-wsum="${esc(grp)}">—</span></td></tr>`;
+  return `<tfoot class="wadj-foot" data-grp="${esc(grp)}"><tr>${cells}</tr>${back}${sum}</tfoot>`;
+}
+
+/* 「余り」を数え直して書く。幅を打ち込むたびに呼ぶ */
+function paintWidthSum(foot) {
+  const el = foot?.querySelector("[data-wsum]"); if (!el) return;
+  const grp   = el.dataset.wsum;
+  const table = foot.closest("table");
+  const wrap  = table?.parentElement; if (!wrap) return;
+  const AUTO_MIN = 90;
+  let want = 0, autos = 0;
+  table.querySelectorAll("colgroup col[data-col]").forEach((col) => {
+    const c = allColsForGrp(grp).find((x) => x.key === col.dataset.col);
+    const w = c ? effWidth(c, grp) : 0;
+    if (w) want += w; else { autos++; want += AUTO_MIN; }
+  });
+  const avail = wrap.clientWidth - 2;
+  const left  = Math.round(avail - want);
+  el.classList.toggle("over", left < 0);
+  el.textContent = left >= 0
+    ? `列の合計 ${Math.round(want)}px ／ 枠 ${Math.round(avail)}px ・ 余り ${left}px${autos ? `（自動の列 ${autos} が残りを使います）` : ""}`
+    : `列の合計 ${Math.round(want)}px ／ 枠 ${Math.round(avail)}px ・ ${-left}px はみ出しています（収めるため自動で縮めています）`;
 }
 /* そのグループの全部の列（非表示も含む）。幅調整の帯で「隠している列」を出すのに使う */
 function allColsForGrp(grp) {
@@ -2914,6 +2951,7 @@ function bindWidthRow(root) {
           setCol(key, px);
         }
         saveCols();
+        paintWidthSum(foot);          // 余りを数え直す（v1.9.0）
       };
       inp.oninput = apply;
       inp.onchange = apply;
@@ -2973,6 +3011,7 @@ function bindWidthRow(root) {
         fitColumns();
       };
     });
+    paintWidthSum(foot);
   });
 }
 

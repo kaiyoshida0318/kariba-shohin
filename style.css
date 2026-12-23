@@ -685,6 +685,9 @@ body.resizing *{cursor:col-resize !important}
 }
 /* 区分は2段（amazon / ランキング）で出す */
 .side-sel .st-lb{white-space:pre-line;overflow-wrap:normal;-webkit-line-clamp:2}
+/* 選択中は「買付予定-」「仕入れ確定」のように、ハイフンのうしろで必ず折り返す（v1.9.0）。
+   列を広げないと読めなかったため。中身は変えずに、見せ方だけ2行にしている。 */
+.st-sel .st-lb{white-space:pre-line}
 /* 展開した一覧は折り返さず1行。区分だけは今までどおり2段で出す */
 #stMenu button{white-space:nowrap}
 #stMenu.for-side button{white-space:pre-line}
@@ -1397,3 +1400,14 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 }
 .ourl-go:hover{background:var(--sec-soft,#eef4fd)}
 .ourl-go.off{border-color:var(--border);color:#ccd3dd;pointer-events:none}
+
+/* 幅調整の帯の一番下。枠に対する余りを出す（v1.9.0） */
+.wadj-sum td{
+  padding:6px 10px;background:var(--row-alt);
+  border-top:1px solid var(--border);text-align:right;
+}
+.wadj-sum-in{
+  display:inline-block;font-size:11.5px;font-weight:700;color:var(--muted);
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+.wadj-sum-in.over{color:#b4232a}
