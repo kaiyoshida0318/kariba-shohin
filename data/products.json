@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T05:40:17.077Z",
+  "updatedAt": "2026-12-23T05:58:02.278Z",
   "fields": [
     {
       "key": "rival",
@@ -1147,7 +1147,7 @@
               "modes": {},
               "title": "サンダル用 インソール",
               "check": "after",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1175,7 +1175,7 @@
             }
           ],
           "createdAt": "2026-08-20T03:15:15.528Z",
-          "updatedAt": "2026-12-23T05:40:13.905Z"
+          "updatedAt": "2026-12-23T05:57:57.693Z"
         }
       ]
     },
