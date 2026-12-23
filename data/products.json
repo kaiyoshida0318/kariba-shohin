@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T02:00:53.716Z",
+  "updatedAt": "2026-12-23T02:01:01.650Z",
   "fields": [
     {
       "key": "rival",
@@ -1103,7 +1103,7 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/706512986198.html?spm=a26352.13672862%2Fglobal2606&offerId=706512986198&hotSaleSkuId=5140444055554",
-                  "img": "",
+                  "img": "https://cbu01.alicdn.com/img/ibank/O1CN01Fa1Up31ng5ssgK9yr_!!3687695118-0-cib.jpg",
                   "memo": ""
                 }
               ],
@@ -1143,7 +1143,7 @@
             }
           ],
           "createdAt": "2026-08-20T03:15:15.528Z",
-          "updatedAt": "2026-12-23T02:00:49.304Z"
+          "updatedAt": "2026-12-23T02:00:57.272Z"
         }
       ]
     },
