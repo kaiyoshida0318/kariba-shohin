@@ -1411,3 +1411,15 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
   font-family:ui-monospace,Menlo,Consolas,monospace;
 }
 .wadj-sum-in.over{color:#b4232a}
+
+/* 保存するものが無いときの「💾 保存」（v1.9.1）。
+   青いままだと、押さないといけないように見えてしまうので静かにする。
+   押せなくはしていない（同じ中身をもう一度上げたいことがあるため）。 */
+#btnSaveGh{transition:background .15s,border-color .15s,color .15s,opacity .15s}
+#btnSaveGh.is-idle{
+  background:transparent;border-color:var(--border);
+  color:#aab3c0;font-weight:600;
+}
+#btnSaveGh.is-idle:hover{
+  background:var(--row-alt);border-color:#c8cfdb;color:var(--muted);
+}

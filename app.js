@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.9.0";
+const VERSION   = "1.9.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -2001,6 +2001,17 @@ function renderSaveState() {
   el.textContent = txt;
   el.hidden = !txt;
   el.title = saveErr || "";
+
+  /* 保存するものが無いときは、押さないといけない感じを消す（v1.9.1）。
+     押せなくはしない（同じ中身をもう一度上げたいことがあるので）。 */
+  const sb = $("btnSaveGh");
+  if (sb && !saving) {
+    const need = dirty || Boolean(saveErr);
+    sb.classList.toggle("is-idle", !need);
+    sb.title = need
+      ? (saveErr ? "保存できていません。押すともう一度ためします" : "GitHubに保存します")
+      : (savedAt ? `保存するものはありません（${savedAt} 保存済み）` : "保存するものはありません");
+  }
   renderSaveBar();
 }
 
@@ -4118,7 +4129,7 @@ async function saveToGitHub(auto = false) {
   clearTimeout(autoTimer); autoTimer = null;
   saving = true; renderSaveState();
   const btn = $("btnSaveGh");
-  btn.disabled = true; btn.textContent = "保存中…";
+  btn.disabled = true; btn.textContent = "保存中…"; btn.classList.remove("is-idle");
 
   const put = async () => {
     data.updatedAt = nowIso();
