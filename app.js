@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.6.1";
+const VERSION   = "1.6.2";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -323,7 +323,7 @@ const SECTIONS = [
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
     emptySub: "ランキング／ライバルの各行にある「＋ 商品」から追加すると、ここに追加日ごとに並びます。" },
-  { key: "buylist", icon: "🛒", label: "買い付け商品", nameLabel: "商品名",
+  { key: "buylist", icon: "🛒", label: "買付予定", nameLabel: "商品名",
     accent: "#b26a00", tint: "#fdf1e0", role: "買付リスト",
     desc: "買付が動き出して、まだ終わっていない商品の場所。終わったら「買付済」タブへ移る。",
     kind: "added", buyOnly: "active",   // ← 進行中（買付前・赤系・買付済 を除く）だけ出す
@@ -341,12 +341,12 @@ const SECTIONS = [
     emptySub: "買付をいちばん最後の段階（既定では「買付予定-仕入れ確定」）にすると、ここに並びます。" },
   { key: "bought", icon: "✅", label: "買付済", nameLabel: "商品名",
     accent: "#1f7a52", tint: "#eef3f1", role: "完了リスト",
-    desc: "買付を終えた商品の置き場所。買い付け商品タブからはここへ移る（追加した商品には履歴として残る）。",
+    desc: "買付を終えた商品の置き場所。買付予定タブからはここへ移る（追加した商品には履歴として残る）。",
     kind: "added", buyOnly: "done",     // ← 買付が緑（買付済）の商品だけ
     defSort: "addedAt", urlFields: ["url"],
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
-    emptySub: "買付を『買付済』にすると、買い付け商品タブからこちらへ移ります。" },
+    emptySub: "買付を『買付済』にすると、買付予定タブからこちらへ移ります。" },
 ];
 const SEC = (k) => SECTIONS.find((s) => s.key === k);
 
@@ -1862,7 +1862,7 @@ function persistLocal(stamp = true) {
 }
 /* 中身の総数。うっかり全消しを検知するための目安 */
 /* 消し飛ばし防止の件数。pickTotal() は「いま開いているタブの件数」なので、
-   ここで使うと買い付け商品などの絞り込みタブを開いただけで
+   ここで使うと買付予定などの絞り込みタブを開いただけで
    「件数が減った」と誤検知して保存が止まる（v1.6.0で修正）。全部を数える。 */
 const totalCount = () =>
   SECTIONS.reduce((t, s) => t + itemsOf(s.key).length, 0) + allPicks().length;
@@ -3767,7 +3767,7 @@ function allPicks() {
 /* 買付の選択肢を3つに仕分ける（v1.4.1）。
    値を決め打ちにすると、項目管理で足した選択肢（例「買付予定-仕入れ確定」）が漏れるので、
    「先頭＝まだ手を付けていない」「赤系＝見送り」「緑系＝買い終わった」という性質で分ける。
-     active … 買い付け商品タブ（進行中）
+     active … 買付予定タブ（進行中）
      done   … 買付済タブ（完了）
    先頭と赤系はどちらにも入らない。 */
 function buySets() {
@@ -3790,7 +3790,7 @@ function buySets() {
 const secLabel = (sec) => (sec.buyOnly === "last" ? (buySets().lastOpt?.label || sec.label) : sec.label);
 const buyActiveSet = () => buySets().active;       // 旧名（まだ使っているところ用）
 
-/* そのタブに出す商品。買い付け商品 / 買付済 は買付の状態で絞る（v0.95.0 / v1.4.1） */
+/* そのタブに出す商品。買付予定 / 買付済 は買付の状態で絞る（v0.95.0 / v1.4.1） */
 /* 買付のドロップダウンを選び直すと、その行は別のタブへ移る。
    でも選んだ瞬間に目の前から消えると何をしたのか分からないので、
    「保存」を押すまでは元のタブに留めておく（v1.6.0）。
