@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T02:29:09.585Z",
+  "updatedAt": "2026-12-23T02:30:58.865Z",
   "fields": [
     {
       "key": "rival",
@@ -90,6 +90,11 @@
         "v": "plan",
         "label": "買付予定",
         "color": "blue"
+      },
+      {
+        "v": "fixed",
+        "label": "仕入れ確定",
+        "color": "teal"
       },
       {
         "v": "o_jga4di",
@@ -238,7 +243,7 @@
           "w": 116
         },
         "a_buy": {
-          "w": 120
+          "w": 150
         }
       },
       "pick_amazon": {
@@ -407,7 +412,8 @@
     },
     "mig": {
       "surl": true,
-      "buyplan": true
+      "buyplan": true,
+      "buyfixed": true
     }
   },
   "sections": {
