@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.4.1";
+const VERSION   = "1.5.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -331,6 +331,14 @@ const SECTIONS = [
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
     emptySub: "「追加した商品」で買付を『買付前』から動かすと、ここに並びます（買付不可・スキップは除く）。" },
+  { key: "laststage", icon: "📝", label: "仕入れ確定", nameLabel: "商品名",
+    accent: "#0e7490", tint: "#e9f4f8", role: "確定リスト",
+    desc: "買付の最後の段階にある商品。ここを通ってから「買付済」へ進む。",
+    kind: "added", buyOnly: "last",
+    defSort: "addedAt", urlFields: ["url"],
+    search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
+    emptyTtl: "まだ1件もありません",
+    emptySub: "買付をいちばん最後の段階（既定では「買付予定-仕入れ確定」）にすると、ここに並びます。" },
   { key: "bought", icon: "✅", label: "買付済", nameLabel: "商品名",
     accent: "#1f7a52", tint: "#eef3f1", role: "完了リスト",
     desc: "買付を終えた商品の置き場所。買い付け商品タブからはここへ移る（追加した商品には履歴として残る）。",
@@ -1928,7 +1936,7 @@ function renderSaveState() {
 function renderNav() {
   $("gnav").innerHTML = SECTIONS.map((s) => `
     <button class="gnav-item${view === s.key ? " on" : ""}" data-k="${s.key}">
-      <span class="gnav-ico">${s.icon}</span>${esc(s.label)}
+      <span class="gnav-ico">${s.icon}</span>${esc(secLabel(s))}
       <span class="gnav-cnt">${isAdded(s.key) ? pickTotal(s.key) : itemsOf(s.key).length}</span>
     </button>`).join("");
   $("gnav").querySelectorAll(".gnav-item").forEach((b) => {
@@ -2738,11 +2746,18 @@ const isLocked = (key, grp) => lockSet(grp).includes(key);
 
 function widthRow(cols, grp) {
   if (!widthMode) return "";
-  const cells = cols.map((c) => {
+  const cells = cols.map((c, i) => {
     const w = colWidth(c, grp);
     const al = colAlign(c, grp) || "";
     const lk = isLocked(c.key, grp);
     return `<td class="wadj">
+      <div class="wadj-top">
+        <button type="button" class="wadj-mv" data-wmv="${esc(c.key)}|left"${i === 0 ? " disabled" : ""}
+                title="1つ左へ">←</button>
+        <label class="wadj-eye" title="この列を隠す"><input type="checkbox" data-weye="${esc(c.key)}" checked><span></span></label>
+        <button type="button" class="wadj-mv" data-wmv="${esc(c.key)}|right"${i === cols.length - 1 ? " disabled" : ""}
+                title="1つ右へ">→</button>
+      </div>
       <input class="wadj-w" type="number" min="44" max="1600" step="2"
              value="${w || ""}" placeholder="自動" data-wadj="${esc(c.key)}" title="${esc(colLabel(c))} の幅（px）">
       <div class="wadj-al">${ALIGNS.map((a) =>
@@ -2752,7 +2767,20 @@ function widthRow(cols, grp) {
               title="${lk ? "画面に合わせた自動縮小をしない" : "この幅で固定する"}">ロック</button>
     </td>`;
   }).join("");
-  return `<tfoot class="wadj-foot" data-grp="${esc(grp)}"><tr>${cells}</tr></tfoot>`;
+  const hidden = allColsForGrp(grp).filter((c) => colOff(c.key, grp));
+  const back = hidden.length
+    ? `<tr class="wadj-hidden"><td colspan="${cols.length}">
+        <span class="wadj-hid-ttl">隠している列</span>
+        ${hidden.map((c) => `<button type="button" class="wadj-hid" data-wshow="${esc(c.key)}|${esc(grp)}"
+            title="この列を出す">${esc(colLabel(c))} ＋</button>`).join("")}
+      </td></tr>` : "";
+  return `<tfoot class="wadj-foot" data-grp="${esc(grp)}"><tr>${cells}</tr>${back}</tfoot>`;
+}
+/* そのグループの全部の列（非表示も含む）。幅調整の帯で「隠している列」を出すのに使う */
+function allColsForGrp(grp) {
+  if (grp === "added") return allColsOf("products");
+  if (grp.startsWith("pick_")) return allPickColsOf(grp.slice(5));
+  return allColsOf(grp);
 }
 
 /* 幅調整の帯を配線する。打ち込んだ瞬間に効かせたいので、描き直さずに col を直接いじる */
@@ -2786,6 +2814,40 @@ function bindWidthRow(root) {
         const [key, al] = b.dataset.wal.split("|");
         const box = layoutOf(grp)[key] ||= {};
         if (box.align === al) delete box.align; else box.align = al;
+        saveCols(); renderBody();
+      };
+    });
+    foot.querySelectorAll("[data-weye]").forEach((cb) => {
+      cb.onchange = () => {
+        const key = cb.dataset.weye;
+        const list = hideSet(grp);
+        if (!cb.checked) { if (!list.includes(key)) list.push(key); }
+        else { const i = list.indexOf(key); if (i >= 0) list.splice(i, 1); }
+        if (!shownCols(allColsForGrp(grp), grp).length) {        // 全部は隠せない
+          const i = list.indexOf(key); if (i >= 0) list.splice(i, 1);
+          cb.checked = true; toast("最後の1列は隠せません", true); return;
+        }
+        saveCols(); renderBody();
+      };
+    });
+    foot.querySelectorAll("[data-wmv]").forEach((b) => {
+      b.onclick = () => {
+        const [key, dir] = b.dataset.wmv.split("|");
+        const list = allColsForGrp(grp).map((c) => c.key);
+        const from = list.indexOf(key);
+        const to = dir === "left" ? from - 1 : from + 1;
+        if (from < 0 || to < 0 || to >= list.length) return;
+        list.splice(to, 0, list.splice(from, 1)[0]);
+        ensureCols().order[grp] = list;
+        saveCols(); renderBody();
+      };
+    });
+    foot.querySelectorAll("[data-wshow]").forEach((b) => {
+      b.onclick = () => {
+        const [key, g] = b.dataset.wshow.split("|");
+        const list = hideSet(g);
+        const i = list.indexOf(key);
+        if (i >= 0) list.splice(i, 1);
         saveCols(); renderBody();
       };
     });
@@ -2882,23 +2944,11 @@ function renderColModal() {
     const st = colBox(grp, c.key);
     const al = colAlign(c, grp);
     const off = colOff(c.key, grp);
+    /* v1.5.0: 表示/並び順/幅/揃え は「↔ 幅調整」（表の下の帯）へ移した。ここは項目名だけ */
     return `<div class="col-row${off ? " off" : ""}" data-col="${esc(c.key)}" data-grp="${esc(grp)}" data-lk="${esc(lkOf(c.key))}">
-      <span class="col-mv">
-        <button type="button" class="ord-btn" data-mv="up"${i === 0 ? " disabled" : ""} title="1つ上へ">↑</button>
-        <button type="button" class="ord-btn" data-mv="down"${i === list.length - 1 ? " disabled" : ""} title="1つ下へ">↓</button>
-      </span>
-      <label class="col-chk" title="${off ? "この列を表示する" : "この列を隠す"}">
-        <input type="checkbox" data-eye${off ? "" : " checked"}>
-        <span></span>
-      </label>
       <input class="col-name" type="text" maxlength="24" value="${esc(colLabel(c))}" placeholder="項目名"
              title="項目名はどの表でも共通です">
-      <span class="col-w-box">
-        <input class="col-w" type="number" min="40" max="1600" step="4" value="${st.w ?? (c.w || "")}" placeholder="${c.w || "自動"}">
-        <span class="col-unit">px</span>
-      </span>
-      <span class="col-al">${ALIGNS.map((a) =>
-        `<button type="button" class="${a.v === al ? "on" : ""}" data-al="${a.v}" title="${a.label}揃え">${a.mark}</button>`).join("")}</span>
+      ${off ? '<span class="col-offmark">いま隠している列</span>' : ""}
     </div>`;
   };
 
@@ -2909,16 +2959,17 @@ function renderColModal() {
       <h3 class="col-grp-ttl">
         ${g.now ? '<span class="col-grp-now">いま開いている表</span>' : ""}
         <span class="col-grp-note">${esc(g.note)}</span>
-        <span class="col-grp-cnt">表示 ${on} / ${g.cols.length}</span>
+        <span class="col-grp-cnt">${g.cols.length} 項目</span>
         <span class="grow"></span>
         <span class="col-rowh">行の高さ
           <input class="col-w" type="number" min="30" max="600" step="4" data-rowh="${g.which}" value="${g.val}" placeholder="${g.def}">
           <span class="col-unit">px</span>
         </span>
         <button type="button" class="btn btn-ghost btn-xs" data-allon="${esc(g.grp)}">全部表示</button>
+        <span class="col-grp-hint">表示・並び順・幅・揃えは「↔ 幅調整」から</span>
       </h3>
       <div class="col-rows-head">
-        <span>移動</span><span>表示</span><span>項目名 <em>共通</em></span><span>幅 <em>表ごと</em></span><span>揃え <em>表ごと</em></span><span></span>
+        <span>項目名 <em>どの表でも共通</em></span>
       </div>
       <div class="col-rows">${g.cols.map((c, i) => row(c, i, g.cols, g.grp)).join("")}</div>
     </section>`;
@@ -2962,26 +3013,6 @@ function renderColModal() {
   $("colModalBody").querySelectorAll(".col-row[data-col]").forEach((cd) => {
     const key = cd.dataset.col;
     const grp = cd.dataset.grp;
-    const box = () => (layoutOf(grp)[key] ||= {});
-    const idx = () => groupCols(grp).findIndex((c) => c.key === key);
-
-    /* 表示 / 非表示 */
-    cd.querySelector("[data-eye]").onchange = (e) => {
-      if (!e.target.checked && groupCols(grp).filter((c) => !colOff(c.key, grp)).length <= 1) {
-        toast("最後の1列は隠せません", true); e.target.checked = true; return;
-      }
-      if (e.target.checked) ensureCols().hide[grp] = hideSet(grp).filter((k) => k !== key);
-      else if (!colOff(key, grp)) hideSet(grp).push(key);
-      redraw();
-    };
-
-    /* ↑↓ でも動かせる */
-    cd.querySelectorAll("[data-mv]").forEach((b) => {
-      b.onclick = () => {
-        const i = idx();
-        if (reorder(grp, i, b.dataset.mv === "up" ? i - 1 : i + 1)) redraw();
-      };
-    });
 
     /* 項目名は lk 単位＝表をまたいで共通。他の表の同じ項目の欄も一緒に書き換える */
     const nameIn = cd.querySelector(".col-name");
@@ -3000,22 +3031,6 @@ function renderColModal() {
       }
       saveCols(); renderBody();
     };
-    /* 幅と揃えは表ごと */
-    cd.querySelector(".col-w").oninput = (e) => {
-      const v = parseInt(e.target.value, 10);
-      if (Number.isFinite(v) && v >= 40) box().w = v; else delete layoutOf(grp)[key]?.w;
-      saveCols(); renderBody();
-    };
-    cd.querySelectorAll("[data-al]").forEach((b) => {
-      b.onclick = () => {
-        const cur = colAlign({ key }, grp);
-        if (cur === b.dataset.al) delete layoutOf(grp)[key]?.align;
-        else box().align = b.dataset.al;
-        cd.querySelectorAll("[data-al]").forEach((x) =>
-          x.classList.toggle("on", x.dataset.al === colAlign({ key }, grp)));
-        saveCols(); renderBody();
-      };
-    });
   });
 }
 
@@ -3736,14 +3751,23 @@ function allPicks() {
      done   … 買付済タブ（完了）
    先頭と赤系はどちらにも入らない。 */
 function buySets() {
-  const active = new Set(), done = new Set();
+  const mid = [], done = new Set();
   stList("buy").forEach((o, i) => {
-    if (i === 0) return;                           // 先頭（買付前）はどちらにも入れない
+    if (i === 0) return;                           // 先頭（買付前）はどれにも入れない
     if (NG_COLORS.has(o.color)) return;            // 赤・ピンク（買付不可・スキップ）も外す
-    (DONE_COLORS.has(o.color) ? done : active).add(o.v);
+    if (DONE_COLORS.has(o.color)) done.add(o.v); else mid.push(o);
   });
-  return { active, done };
+  /* 進行中が2つ以上なら、いちばん最後（買付済の直前の段階）を独立したタブに出す（v1.5.0） */
+  const last = mid.length > 1 ? mid[mid.length - 1] : null;
+  return {
+    active: new Set(mid.filter((o) => o !== last).map((o) => o.v)),
+    last:   new Set(last ? [last.v] : []),
+    lastOpt: last,
+    done,
+  };
 }
+/* 「買付予定-仕入れ確定」タブの見出しは、その選択肢の名前をそのまま使う */
+const secLabel = (sec) => (sec.buyOnly === "last" ? (buySets().lastOpt?.label || sec.label) : sec.label);
 const buyActiveSet = () => buySets().active;       // 旧名（まだ使っているところ用）
 
 /* そのタブに出す商品。買い付け商品 / 買付済 は買付の状態で絞る（v0.95.0 / v1.4.1） */
@@ -3752,7 +3776,7 @@ function picksOfView(key = view) {
   if (!mode) return allPicks();                    // 追加した商品は全部（履歴として残す）
   if (!hasField("buy")) return [];                 // 買付の項目を消していたら出しようがない
   const sets = buySets();
-  const ok = mode === "done" ? sets.done : sets.active;
+  const ok = mode === "done" ? sets.done : mode === "last" ? sets.last : sets.active;
   return allPicks().filter((r) => ok.has(pickVal(r.p, "buy")));
 }
 const pickTotal = (key = view) => picksOfView(key).length;

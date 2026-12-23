@@ -998,6 +998,35 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
 }
 .wadj-lock:hover{border-color:var(--warn);color:var(--warn)}
 .wadj-lock.on{background:var(--ink,#2c3542);border-color:var(--ink,#2c3542);color:#fff}
+.wadj-top{display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:4px}
+.wadj-mv{
+  width:22px;height:19px;border-radius:5px;cursor:pointer;
+  display:grid;place-items:center;font-size:10px;line-height:1;
+  background:#fff;border:1px solid #e6d2ae;color:var(--muted);
+}
+.wadj-mv:hover:not(:disabled){border-color:var(--warn);color:var(--warn)}
+.wadj-mv:disabled{opacity:.3;cursor:default}
+.wadj-eye{display:inline-flex;cursor:pointer}
+.wadj-eye input{display:none}
+.wadj-eye span{
+  width:19px;height:19px;border-radius:5px;display:grid;place-items:center;
+  background:#fff;border:1px solid #e6d2ae;
+}
+.wadj-eye span::after{content:"☑";font-size:11px;color:var(--warn)}
+.wadj-eye input:not(:checked) + span::after{content:"☐";color:#c9b795}
+.wadj-hidden td{
+  padding:6px 10px;background:#fffdf7;border-top:1px dashed #e6d2ae;text-align:left;
+}
+.wadj-hid-ttl{font-size:10px;font-weight:700;color:var(--muted);margin-right:7px}
+.wadj-hid{
+  font-family:inherit;font-size:10.5px;font-weight:700;line-height:1;white-space:nowrap;
+  margin:2px 4px 2px 0;padding:5px 9px;border-radius:999px;cursor:pointer;
+  background:#fff;border:1px dashed #e6d2ae;color:var(--muted);
+}
+.wadj-hid:hover{border-style:solid;border-color:var(--warn);color:var(--warn)}
+.col-offmark{font-size:10px;font-weight:700;color:#c3cad6;margin-left:8px;white-space:nowrap}
+.col-grp-hint{font-size:10px;color:var(--muted);margin-left:8px;white-space:nowrap}
+.col-rows-head,.col-row{grid-template-columns:1fr auto}
 #btnWidth.on{background:var(--warn);border-color:var(--warn);color:#fff}
 
 /* ログ（v1.1.0） */
