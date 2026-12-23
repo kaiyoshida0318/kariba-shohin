@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "0.99.1";
+const VERSION   = "1.0.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -657,7 +657,7 @@ function urlEditCell(o, field, label) {
   return `<td class="td-url"><div class="url-cell">
     <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}"
            data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${esc(label)}"
-           ${multi ? `data-sup="${esc(JSON.stringify(list))}"` : ""}>
+           ${multi ? `data-sup="${esc(JSON.stringify(list))}" data-ref="${esc(o.refImage || "")}"` : ""}>
     ${multi ? `<span class="url-tools"><button type="button" class="url-multi${list.length > 1 ? " has" : ""}"
         data-multiedit="${esc(field)}" title="仕入れ先URLを複数入れる・画像を見る"
         >複数${list.length > 1 ? ` ${list.length}` : ""}</button></span>` : ""}
@@ -752,10 +752,101 @@ const safeSup = (el) => {
 
 let supTarget = null;                       // いま編集している入力欄
 let supDirty  = false;                      // モーダルの中で何か変えたか（やめるときの注意用）
+let supRef    = "";                         // 形状参考の画像（v1.0.0）
+let supKey    = null;                       // 編集中の商品（"itemId|pickId"）。＋商品の行では null
+let supTimer  = null;
+
+/* v1.0.1: 入力したそばから保存する。
+   localStorage へはその場で書くので、ページを閉じても消えない。
+   GitHub へは今までどおり自動保存（4秒アイドル）に乗せる。 */
+function supCommit(now) {
+  if (!supTarget) return;
+  const list = supValues().filter((o) => o.url);
+  /* 行の「保存」が後から走っても同じ結果になるよう、入力欄の控えも合わせる */
+  supTarget.value = list[0]?.url || "";
+  supTarget.dataset.sup = JSON.stringify(list);
+  supTarget.dataset.ref = supRef;
+  const btn = supTarget.closest(".url-cell")?.querySelector("[data-multiedit]");
+  if (btn) {
+    btn.classList.toggle("has", list.length > 1);
+    btn.textContent = list.length > 1 ? `複数 ${list.length}` : "複数";
+  }
+  if (!supKey) return;                       // ＋商品の入力行はまだ商品が無いので控えだけ
+  const write = () => {
+    const at = locatePick(supKey);
+    if (!at) return;
+    at.p.suppliers   = list;
+    at.p.urlSupplier = supUrls(list);
+    at.p.refImage    = supRef;
+    at.it.updatedAt  = nowIso();
+    persistLocal(); markDirty(true);         // ← ここで端末に残る
+    supSaved();
+  };
+  clearTimeout(supTimer);
+  if (now) write(); else supTimer = setTimeout(write, 350);
+}
+function supSaved() {
+  const el = $("supSaved");
+  if (!el) return;
+  el.textContent = "保存しました " + new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  el.classList.add("on");
+  clearTimeout(supSaved._t);
+  supSaved._t = setTimeout(() => el.classList.remove("on"), 2200);
+}
+
+/* ---------- 形状参考（左側） ----------
+   画像をドラッグ＆ドロップ、貼り付け、URL入力のどれでも入れられる。
+   ファイルは大きいままだと products.json が膨らむので、長辺900pxのJPEGに縮めてから持つ。 */
+function paintSupRef() {
+  const box = $("supRefBox");
+  box.classList.toggle("has", Boolean(supRef));
+  box.innerHTML = supRef
+    ? `<img src="${esc(supRef)}" alt="形状参考"
+         onerror="this.onerror=null;this.closest('#supRefBox').classList.add('ng')">
+       <button type="button" class="sup-ref-clear" id="supRefClear" title="この画像を外す">✕</button>`
+    : `<div class="sup-ref-empty">
+         <div class="sup-ref-ico">🖼</div>
+         <div class="sup-ref-tx">ここに画像をドロップ<br><span>貼り付け（Ctrl+V）／下にURLでも可</span></div>
+       </div>`;
+  const cl = $("supRefClear");
+  if (cl) cl.onclick = () => { supRef = ""; supDirty = true; $("supRefUrl").value = ""; paintSupRef(); supCommit(true); };
+}
+
+/* 長辺900pxまで縮めて data URL にする。元が小さければそのまま */
+function shrinkImage(file, max = 900) {
+  return new Promise((resolve) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, max / Math.max(im.width, im.height));
+        if (k >= 1 && String(fr.result).length < 400000) return resolve(String(fr.result));
+        const c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", 0.78));
+      };
+      im.onerror = () => resolve("");
+      im.src = String(fr.result);
+    };
+    fr.onerror = () => resolve("");
+    fr.readAsDataURL(file);
+  });
+}
+async function takeSupRefFile(file) {
+  if (!file || !/^image\//.test(file.type)) { toast("画像ファイルを入れてください", true); return; }
+  const url = await shrinkImage(file);
+  if (!url) { toast("画像を読めませんでした", true); return; }
+  supRef = url; supDirty = true; paintSupRef(); supCommit(true);
+  toast("形状参考の画像を入れました");
+}
 
 function openSupModal(inputEl) {
   supTarget = inputEl;
   supDirty = false;
+  supKey = inputEl.closest("[data-row]")?.dataset.row || null;
+  supRef = inputEl.dataset.ref || "";
+  paintSupRef();
   const list = safeSup(inputEl);
   if (list.length) list[0] = { ...list[0], url: inputEl.value.trim() };
   else if (inputEl.value.trim()) list.push({ url: inputEl.value.trim(), img: "", memo: "" });
@@ -763,9 +854,10 @@ function openSupModal(inputEl) {
   $("supModal").hidden = false;
   setTimeout(() => $("supRows").querySelector(".sup-in")?.focus(), 30);
 }
-function closeSupModal(force) {
-  if (!force && supDirty && !confirm("入力した内容は保存されません。閉じてよろしいですか？")) return;
-  $("supModal").hidden = true; supTarget = null; supDirty = false;
+function closeSupModal() {
+  supCommit(true);                           // 打ちかけのぶんを確実に書いてから閉じる
+  $("supModal").hidden = true;
+  supTarget = null; supDirty = false; supKey = null;
 }
 
 /* 1行ぶん。左に商品画像の四角、右にURLと画像URL */
@@ -777,7 +869,11 @@ const supThumb = (o) => o.img
 function renderSupRows(list) {
   $("supRows").innerHTML = list.map((o, i) => `
     <div class="sup-row" data-i="${i}">
-      <span class="sup-no">${i + 1}</span>
+      <div class="sup-ord">
+        <span class="sup-no">${i + 1}</span>
+        <button type="button" class="sup-mv" data-mv="up"   ${i === 0 ? "disabled" : ""} title="1つ上へ">↑</button>
+        <button type="button" class="sup-mv" data-mv="down" ${i === list.length - 1 ? "disabled" : ""} title="1つ下へ">↓</button>
+      </div>
       <div class="sup-img">${supThumb(o)}</div>
       <div class="sup-fields">
         <div class="sup-urlrow">
@@ -798,12 +894,25 @@ function renderSupRows(list) {
     const urlIn = row.querySelector(".sup-in");
     const imgIn = row.querySelector(".sup-img-in");
 
+    row.querySelectorAll(".sup-mv").forEach((mb) => {
+      mb.onclick = () => {
+        const now = supValues();
+        const j = mb.dataset.mv === "up" ? i - 1 : i + 1;
+        if (j < 0 || j >= now.length) return;
+        [now[i], now[j]] = [now[j], now[i]];
+        supDirty = true;
+        renderSupRows(now);
+        supCommit(true);
+        $("supRows").querySelectorAll(".sup-row")[j]?.querySelector(`[data-mv="${mb.dataset.mv}"]`)?.focus();
+      };
+    });
     row.querySelector(".sup-del").onclick = () => {
       const now = supValues();
       if (now[i]?.url && !confirm(`${i + 1}件目のURLを消します。よろしいですか？\n\n${now[i].url}`)) return;
       now.splice(i, 1);
       supDirty = true;
       renderSupRows(now.length ? now : [{ url: "", img: "", memo: "" }]);
+      supCommit(true);
     };
     const openA = row.querySelector(".sup-open");
     const syncOpen = () => {
@@ -812,12 +921,12 @@ function renderSupRows(list) {
       openA.classList.toggle("off", !u);
     };
     urlIn.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addSupRow(); } };
-    urlIn.oninput = () => { supDirty = true; supCount(); syncOpen(); };
+    urlIn.oninput = () => { supDirty = true; supCount(); syncOpen(); supCommit(); };
     openA.onclick = (e) => { if (openA.classList.contains("off")) e.preventDefault(); };
-    row.querySelector(".sup-memo").oninput = () => { supDirty = true; };
-    imgIn.oninput = () => { supDirty = true; paintSupThumb(row); };
+    row.querySelector(".sup-memo").oninput = () => { supDirty = true; supCommit(); };
+    imgIn.oninput = () => { supDirty = true; paintSupThumb(row); supCommit(); };
     /* URLを入れて離れたら、画像が空のときだけ裏で取りにいく */
-    urlIn.onchange = () => { supDirty = true; if (!imgIn.value.trim()) fetchSupImage(row); };
+    urlIn.onchange = () => { supDirty = true; supCommit(true); if (!imgIn.value.trim()) fetchSupImage(row); };
     row.querySelector(".sup-get").onclick = () => fetchSupImage(row, true);
   });
   supCount();
@@ -845,7 +954,7 @@ async function fetchSupImage(row, force) {
   try { found = await guessImage(url); } catch { found = ""; }
   if (!row.isConnected) return;                 // 閉じた・描き直した
   box.classList.remove("busy");
-  if (found) { imgIn.value = found; supDirty = true; }
+  if (found) { imgIn.value = found; supDirty = true; supCommit(true); }
   paintSupThumb(row);
   if (!found && force) toast("画像が見つかりませんでした。画像URLを貼ってください", true);
 }
@@ -863,24 +972,8 @@ function addSupRow() {
   all[all.length - 1]?.focus();
 }
 
-function applySupModal() {
-  if (!supTarget) return closeSupModal(true);
-  const list = supValues().filter((o) => o.url);
-  const was  = safeSup(supTarget).filter((o) => o.url).length;
-  if (was >= 2 && list.length < was &&
-      !confirm(`仕入れ先URLが ${was}件 → ${list.length}件 に減ります。よろしいですか？`)) return;
-
-  supTarget.value = list[0]?.url || "";
-  supTarget.dataset.sup = JSON.stringify(list);
-  /* ボタンの表示だけ更新（再描画はしない。打ちかけの他の欄が消えるため） */
-  const btn = supTarget.closest(".url-cell")?.querySelector("[data-multiedit]");
-  if (btn) {
-    btn.classList.toggle("has", list.length > 1);
-    btn.textContent = list.length > 1 ? `複数 ${list.length}` : "複数";
-  }
-  closeSupModal(true);
-  toast(`仕入れ先を ${list.length}件 にしました（行の「保存」で確定します）`);
-}
+/* 「閉じる」。入力のたびに保存してあるので、ここでは残りを書いて閉じるだけ */
+function applySupModal() { closeSupModal(); }
 
 /* 一覧の「複数 N」を押したとき。全部をリンクで出すだけ */
 let urlMenuClose = null;
@@ -1492,6 +1585,7 @@ function normRank(it) {
         suppliers:    normSuppliers(p.suppliers, p.urlSupplier),   // 仕入れ先（URL＋画像。v0.99.0）
         urlSupplier:  supUrls(normSuppliers(p.suppliers, p.urlSupplier)),  // 上の写し（検索・重複用）
         memo:         p.memo || "",                // 自由メモ（任意。v0.97.0）
+        refImage:     String(p.refImage || "").slice(0, 3_000_000),   // 形状参考の画像（v1.0.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
         modes:   normModes(p.modes),               // URL欄を文字として扱うか
@@ -2192,7 +2286,7 @@ function renderBody() {
           if (list.length) list[0] = { ...list[0], url: el.value.trim() };
           else if (el.value.trim()) list.push({ url: el.value.trim(), img: "" });
           const kept = list.filter((o) => o.url);
-          return { suppliers: kept, urlSupplier: supUrls(kept) };
+          return { suppliers: kept, urlSupplier: supUrls(kept), refImage: el.dataset.ref || "" };
         })(),
         sales30: val(".pick-sales"),
         memo:    val(".pick-memo"),
@@ -2307,6 +2401,7 @@ function renderBody() {
         if (was >= 2 && kept.length < was) warn = `仕入れ先URLが ${was}件 → ${kept.length}件 に減ります。`;
         next.suppliers   = kept;
         next.urlSupplier = supUrls(kept);
+        next.refImage    = el.dataset.ref || "";
       });
       if (warn && !confirm(`${warn}\nこのまま保存しますか？`)) return;
       if (!next.addedAt) delete next.addedAt;                 // 空の日付は今の値を残す
@@ -3063,7 +3158,7 @@ function pickPanel(it) {
     [od.imgCol]: autoImg("pick-image2", od.label),
     [od.urlCol]: `<td class="td-url"><input class="input-sm pick-url2" type="url" placeholder="${esc(od.label)}の商品URL（任意）"></td>`,
     p_surl:  `<td class="td-url"><div class="url-cell">
-      <input class="input-sm pick-url3 url-main" type="url" placeholder="仕入れ先URL（任意）" data-sup="[]">
+      <input class="input-sm pick-url3 url-main" type="url" placeholder="仕入れ先URL（任意）" data-sup="[]" data-ref="">
       <span class="url-tools"><button type="button" class="url-multi" data-multiedit="urlSupplier"
         title="仕入れ先URLを複数入れる・画像を見る">複数</button></span>
     </div></td>`,
@@ -4053,11 +4148,44 @@ function bind() {
   $("colClose").onclick    = () => openColModal(false);
   /* 仕入れ先URLを複数入れるモーダル（v0.98.0） */
   $("supClose").onclick  = () => closeSupModal();
-  $("supCancel").onclick = () => closeSupModal();
   $("supAdd").onclick    = addSupRow;
   $("supOk").onclick     = applySupModal;
   $("supModal").onmousedown = (e) => { if (e.target === $("supModal")) closeSupModal(); };
   $("supModal").onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); closeSupModal(); } };
+
+  /* 形状参考：ドロップ・貼り付け・URL・ファイル選択（v1.0.0） */
+  const refBox = $("supRefBox");
+  ["dragenter", "dragover"].forEach((ev) => refBox.addEventListener(ev, (e) => {
+    e.preventDefault(); refBox.classList.add("drop");
+  }));
+  ["dragleave", "drop"].forEach((ev) => refBox.addEventListener(ev, (e) => {
+    e.preventDefault(); refBox.classList.remove("drop");
+  }));
+  refBox.addEventListener("drop", (e) => {
+    const f = e.dataTransfer?.files?.[0];
+    if (f) return takeSupRefFile(f);
+    const u = (e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text") || "").trim();
+    if (u) { supRef = u; supDirty = true; $("supRefUrl").value = u; paintSupRef(); }
+  });
+  $("supModal").addEventListener("paste", (e) => {
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) &&
+        document.activeElement !== refBox) {
+      const t = (e.clipboardData?.getData("text") || "").trim();
+      if (document.activeElement.id !== "supRefUrl" || !t) return;    // 画像URL欄は下で拾う
+    }
+    const f = [...(e.clipboardData?.items || [])].find((x) => x.type.startsWith("image/"));
+    if (f) { e.preventDefault(); takeSupRefFile(f.getAsFile()); return; }
+  });
+  $("supRefUrl").onchange = () => {
+    const u = $("supRefUrl").value.trim();
+    if (!u) return;
+    supRef = u; supDirty = true; paintSupRef();
+  };
+  $("supRefFile").onchange = () => {
+    const f = $("supRefFile").files?.[0];
+    if (f) takeSupRefFile(f);
+    $("supRefFile").value = "";
+  };
   $("btnColsDone").onclick = () => openColModal(false);
   $("btnColsReset").onclick = () => {
     if (!confirm("表示する列・並び順・項目名・幅・揃え・行の高さを既定に戻します。よろしいですか？")) return;

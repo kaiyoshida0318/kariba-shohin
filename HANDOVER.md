@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-22 / 現行版 **v0.99.1**
+最終更新: 2026-12-22 / 現行版 **v1.0.1**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v0.99.1-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.0.1-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v0.99.1-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.0.1-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -326,7 +326,22 @@ const ST_DEFAULT_FIELDS = [
   行の `保存`（件数が減るとき）。**`supDirty` を立て忘れると「やめる」で黙って消える。**
 - モーダルは決定しても**再描画しない**（打ちかけの他の欄が消えるため）。入力欄の `value` /
   `data-sup` / ボタンの文言だけ書き換える。
-- **1行の並びは 番号 / 画像(112px) / [URL＋↗開く ・ 画像URL＋⟳画像] / メモ / ✕**（v0.99.1）。
+- **モーダルは2段組**（v1.0.0）。左 `.sup-ref`（形状参考・376px固定）／右 `.sup-right`（仕入れ先）。
+  横幅は `.modal.modal-sup{max-width:1680px;width:calc(100vw - 28px)}`。
+- **形状参考は商品の `p.refImage`**（1枚だけ）。入れ方はドロップ・貼り付け・URL・ファイル選択の4通り。
+  **ファイルは `shrinkImage()` で長辺900px・JPEG 0.78 に縮めてから data URL にする。**
+  生のまま持つと `products.json` が数MB単位で膨らんでGitHubの保存が詰まる。**ここを外さないこと。**
+  編集中の入力欄には `data-ref` で控え、保存の `[data-pf]` ループが `next.refImage` に書く。
+- **並べ替えは番号の下の `.sup-mv`（↑↓）**。`supValues()` で今の配列を取り、入れ替えて `renderSupRows`。
+  端では `disabled`。**画像・メモも一緒に動く**（行まるごと入れ替えているため）。
+- **入力したそばから保存する**（v1.0.1）。`supCommit(now)` が `supValues()` を商品へ直接書いて
+  `persistLocal()` + `markDirty(true)`。打鍵中は350msのデバウンス、確定操作（並べ替え・削除・
+  URL確定・画像取得・形状参考）は `supCommit(true)` で即時。
+  **`supKey`（"itemId|pickId"）が null のとき＝「＋商品」の入力行**は、まだ商品が無いので控えだけ更新する。
+  入力欄の `value` / `data-sup` / `data-ref` も毎回そろえるので、**あとから行の「保存」が走っても同じ結果**になる。
+  これに伴い「やめる＝破棄」は無くなり、フッターは `閉じる` だけ。`closeSupModal()` は
+  打ちかけぶんを `supCommit(true)` してから閉じる。
+- **1行の並びは 番号＋↑↓ / 画像(112px) / [URL＋↗開く ・ 画像URL＋⟳画像] / メモ / ✕**。
   `.sup-open` は `<a target="_blank">`。URLが空のときは `.off` を付けて `pointer-events:none`。
   **URL欄の `oninput` で href を追従させること**（`syncOpen`）。忘れると古いURLへ飛ぶ。
 - **モーダルは `.modal.modal-sup{max-height:94vh}` ＋ `.sup-rows{flex:1;overflow:auto}`。**
@@ -648,7 +663,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v0.97.0 メモ欄を追加／幅のつまみを見つけやすく
 - v0.98.0 仕入れ先URLを複数入れられるように
 - v0.99.0 文字/URL切替を廃止／仕入れ先に画像／消えるときの確認
-- **v0.99.1 仕入れ先モーダル: 画像2倍・開くボタン・メモ・高さいっぱい（最新）**
+- v0.99.1 仕入れ先モーダル: 画像2倍・開くボタン・メモ・高さいっぱい
+- v1.0.0 形状参考（左）＋仕入れ先（右）の2段組／↑↓で並べ替え
+- **v1.0.1 モーダルは入力したそばから保存（最新）**
 
 ---
 

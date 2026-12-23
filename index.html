@@ -20,7 +20,7 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=4" alt="商品URL巡回くん" width="846" height="96">
-      <span class="ver-badge" id="verLabel">v0.99.1</span>
+      <span class="ver-badge" id="verLabel">v1.0.1</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
@@ -313,18 +313,35 @@
 <div class="modal-overlay" id="supModal" hidden>
   <div class="modal modal-sup">
     <div class="modal-head">
-      <h2 class="modal-ttl">仕入れ先URL</h2>
+      <h2 class="modal-ttl">形状参考と仕入れ先</h2>
       <span class="pick-hdr-cnt" id="supCnt">0 件</span>
+      <span class="sup-saved" id="supSaved"></span>
       <div class="grow"></div>
       <button class="icon-btn" id="supClose" title="閉じる">✕</button>
     </div>
-    <p class="sup-note">1行に1つずつ。上から順に並び、<b>1件目が一覧に出ます</b>。Enterで次の行を足せます。<br>URLを入れて欄から離れると、<b>そのページから商品画像を自動で取ってきます</b>（取れないときは画像URLを貼ってください）。</p>
-    <div class="sup-rows" id="supRows"></div>
+    <div class="sup-body">
+      <section class="sup-ref">
+        <h3 class="sup-ref-ttl">形状参考</h3>
+        <div class="sup-ref-box" id="supRefBox" tabindex="0"></div>
+        <div class="sup-ref-tools">
+          <input class="input-sm" id="supRefUrl" type="url" placeholder="画像URLを貼る">
+          <label class="btn btn-ghost btn-xs sup-ref-pick">ファイル
+            <input type="file" id="supRefFile" accept="image/*" hidden>
+          </label>
+        </div>
+        <p class="sup-ref-note">作りたい形のイメージを置いておく場所。<b>ドラッグ＆ドロップ</b>・<b>貼り付け（Ctrl+V）</b>・URL のどれでも入ります。</p>
+      </section>
+
+      <section class="sup-right">
+        <p class="sup-note">1行に1つずつ。<b>↑↓で並べ替え</b>でき、<b>1件目が一覧に出ます</b>。Enterで次の行を足せます。<br>URLを入れて欄から離れると、<b>そのページから商品画像を自動で取ってきます</b>（取れないときは画像URLを貼ってください）。</p>
+        <div class="sup-rows" id="supRows"></div>
+      </section>
+    </div>
     <div class="modal-foot">
       <button class="btn btn-ghost btn-sm" id="supAdd">＋ 行を足す</button>
+      <span class="sup-foot-note">入力したそばから保存されます</span>
       <div class="grow"></div>
-      <button class="btn btn-ghost btn-sm" id="supCancel">やめる</button>
-      <button class="btn btn-primary btn-sm" id="supOk">決定</button>
+      <button class="btn btn-primary btn-sm" id="supOk">閉じる</button>
     </div>
   </div>
 </div>
