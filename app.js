@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.6.2";
+const VERSION   = "1.6.4";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -731,6 +731,13 @@ function urlCellHtml(o, field, cut, self = "") {
   const head  = lines[0] || v;
   const link  = `<a href="${esc(head)}" target="_blank" rel="noopener noreferrer" title="${esc(head)}">${esc(prettyUrl(head, cut))}</a>`;
   if (lines.length < 2) return link + dupTag(head, self);
+  /* 仕入れ先が2件以上あるときは、リンクを出さずに詳細モーダルを開くボタンにする（v1.6.3）。
+     どれが本命かは列の中では決められないので、開いて並べて見てもらう。 */
+  if (multi && self) {
+    return `<button type="button" class="sup-open" data-detail="${esc(self)}"
+      title="仕入れ先が${lines.length}件あります。押すと詳細（ライバルの形状画像と仕入れ先）が開きます"
+      >🔗 ${lines.length}件<span class="sup-open-x">を開く</span></button>`;
+  }
   /* 2件以上。1件目を出して、残りは「複数 N」を押すと全部見える */
   return `${link}<div class="url-badges">${dupTag(head, self)}<button type="button" class="url-more"
     data-urlmore="${esc(JSON.stringify(list))}" title="${esc(lines.length)}件の仕入れ先。押すと全部出ます">複数 ${lines.length}</button></div>`;
@@ -1912,7 +1919,7 @@ function markDirty(v) {
 
 function scheduleAutoSave() {
   if (booting || !cfg.autoSave || !canSave() || saving) return;
-  if (heldMoves.size) return;        // 「保存して移動」を押してもらうまで待つ（v1.6.0）
+  if (heldMoves.size || holdSave) return;   // 下の「保存」を押してもらうまで待つ（v1.6.0 / v1.6.4）
   clearTimeout(autoTimer);
   const capLeft = dirtySince + AUTO_MAX - Date.now();
   autoTimer = setTimeout(() => saveToGitHub(true), Math.max(0, Math.min(AUTO_IDLE, capLeft)));
@@ -2485,6 +2492,7 @@ function renderBody() {
         if (!at) return;
         setPickVal(at.p, field, v);
         at.it.updatedAt = nowIso();
+        holdSave = true;              // 押してもらうまでプッシュしない（v1.6.4）
         persistLocal(); markDirty(true);
         noteMove(`${id}|${pid}`, at.p, btn);
         const cur = list.find((o) => o.v === v) || list[0];
@@ -3797,6 +3805,10 @@ const buyActiveSet = () => buySets().active;       // 旧名（まだ使って�
    key は "商品ID|行ID"、値は { from: 元のタブ, to: 行き先のタブ }。 */
 const heldMoves = new Map();
 
+/* ステータスのドロップダウンを触ったら、下の「保存」を押してもらうまで
+   自動保存（プッシュ）を止める（v1.6.4）。行き先が変わらない変更でも止める。 */
+let holdSave = false;
+
 /* この行が本来いるべき買付タブ */
 function buySecOf(p) {
   const sets = buySets();
@@ -3848,7 +3860,7 @@ function noteMove(key, p, btn) {
 function renderSaveBar() {
   const bar = $("saveBar"); if (!bar) return;
   const n = heldMoves.size;
-  const show = dirty || n > 0 || saving;
+  const show = dirty || n > 0 || holdSave || saving;
   bar.hidden = !show;
   if (!show) return;
   const btn = $("sbSave"), msg = $("sbMsg");
@@ -3858,6 +3870,9 @@ function renderSaveBar() {
     const names = [...new Set([...heldMoves.values()].map((h) => secLabel(SEC(h.to))).filter(Boolean))];
     msg.textContent = `${n}件の行き先が変わりました（保存すると「${names.join("」「")}」へ移ります）`;
     btn.textContent = `💾 保存して移動（${n}件）`;
+  } else if (holdSave) {
+    msg.textContent = saveErr ? saveErr : "ステータスを変えました（押すまで保存しません）";
+    btn.textContent = "💾 保存";
   } else {
     msg.textContent = saveErr ? saveErr : "未保存の変更があります";
     btn.textContent = "💾 保存";
@@ -4007,6 +4022,7 @@ async function saveToGitHub(auto = false) {
     dirty = false; dirtySince = 0;
     logLine("保存", `GitHubに保存（${auto ? "自動" : "手動"}）商品=${allPicks().length}件`);
     if (!auto) toast("GitHubに保存しました");
+    holdSave = false;                                          // 自動保存を再開（v1.6.4）
     if (heldMoves.size) { heldMoves.clear(); renderAll(); }   // ここで行がタブを移る（v1.6.0）
   } catch (e) {
     saveErr = e.message;
@@ -4494,6 +4510,7 @@ function bind() {
       if (saveErr) { renderSaveBar(); return; }               // 失敗したら動かさない
     } else {
       /* 保存先が未設定でも、この端末の中では動かしてあげる */
+      holdSave = false;
       if (heldMoves.size) { heldMoves.clear(); renderAll(); }
       toast("この端末に保存しました（GitHubへは⚙️設定の登録が要ります）");
     }

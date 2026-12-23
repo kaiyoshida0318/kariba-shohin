@@ -1349,3 +1349,17 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 .added-tbl tr.pk-moving > td,.pick-tbl tr.pk-moving > td{
   box-shadow:inset 0 1px 0 #f0c75e,inset 0 -1px 0 #f0c75e;
 }
+
+/* 仕入れ先が複数あるときの、詳細を開くボタン（v1.6.3）。
+   リンクを並べても選べないので、押して一覧を見てもらう。 */
+.sup-open{
+  display:inline-flex;align-items:center;gap:3px;max-width:100%;min-width:0;
+  border:1px solid #c7a24a;border-radius:7px;cursor:pointer;
+  padding:4px 8px;font-family:inherit;font-size:12px;font-weight:700;
+  background:#fff6e0;color:#8a5a00;white-space:nowrap;
+  overflow:hidden;
+}
+/* 列を細くしたときは「を開く」から先に削られる */
+.sup-open-x{overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:600}
+.sup-open:hover{background:#ffeec4;border-color:#b78c2e}
+.sup-open:active{transform:translateY(1px)}

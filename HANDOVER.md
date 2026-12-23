@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.6.2**
+最終更新: 2026-12-23 / 現行版 **v1.6.4**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.6.2-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.6.4-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.6.2-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.6.4-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -772,7 +772,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.5.1 スクロール時に固定見出しの上から下の行が覗くのを修正
 - v1.6.0 保存の帯／ドロップダウンの行き先を保存まで保留／件数チェックの誤検知を修正
 - v1.6.1 タブを【ショップ】【商品】の2つに分けて見出しを付けた
-- **v1.6.2 `buylist` タブの名前を「買い付け商品」→「買付予定」に変更（最新）**
+- v1.6.2 `buylist` タブの名前を「買い付け商品」→「買付予定」に変更
+- v1.6.3 仕入れ先URLが複数のときは、リンクではなく詳細を開くボタンにした
+- **v1.6.4 ステータスを変えたら、下の「保存」を押すまで自動保存を止める（最新）**
 
 ---
 
@@ -856,3 +858,24 @@ main.container::before{
 各まとまりの頭に `<span class="gnav-grp">【ショップ】</span>` を出す。
 押すところではないので `span`。いま居るほうに `.on`（赤）が付く。
 2つめには `.sep`（左に区切り線）。タブを足すときは `isAdded()` の判定に従って自動で振り分く。
+
+
+### v1.6.3 仕入れ先URLが複数のとき
+`urlCellHtml()` の中、`multi && self` かつ2件以上のときだけ分岐する。
+リンクと「複数 N」バッジの代わりに `<button class="sup-open" data-detail="商品ID|行ID">🔗 N件を開く</button>` を出す。
+`data-detail` は「詳細」列の確認ボタンと同じ仕掛けで、`renderBody()` の binder が
+`openSupFor()`（ライバルの形状画像と仕入れ先のモーダル）に繋ぐ。
+**1件のときは今まで通りリンクのまま。** 列の中で本命を決められないのが2件以上だけだから。
+
+
+### v1.6.4 ステータスを変えたら自動保存を止める
+`holdSave`（真偽値）。`data-pickstatus` のドロップダウンを確定した時点で `true` になる。
+- `scheduleAutoSave()` は `heldMoves.size || holdSave` なら何もしない
+- 一度立つと、**そのあとの別の編集（メモなど）でも自動保存は動かない**。
+  同じプッシュに相乗りしてしまうため。押せば全部まとめて上がる
+- `saveToGitHub()` が成功したら `false` に戻り、自動保存も元どおり
+- 帯の文言は「ステータスを変えました（押すまで保存しません）」。
+  行き先も変わるときは `heldMoves` のほうの文言が優先される
+
+v1.6.0 の `heldMoves` は**タブを移る行**だけを止めるもので、`holdSave` は**プッシュ自体**を止めるもの。
+役割が違うので、両方そのまま残してある。
