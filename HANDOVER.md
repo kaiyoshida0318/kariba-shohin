@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.2.1**
+最終更新: 2026-12-23 / 現行版 **v1.3.1**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.2.1-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.3.1-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.2.1-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.3.1-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -263,6 +263,17 @@ v0.56.0ではヘッダー直下のインラインパネルだったが、ユー�
 ネイティブ `<option>` は背景色が効かないので、`stButton()` でボタンを描き `openStMenu()` で
 `#stMenu`（body直下の単一要素）を開く方式。選択肢は `data.labels` に入り、**文言も色も順番も
 設定画面から編集できる**（`renderLabelEditor`）。
+
+**見せ方は閉じているときと開いているときで別**（v1.3.1）。
+- 閉じている（選択中）… `.st-sel .st-lb` は `-webkit-line-clamp:2` の2行クランプ。
+  **1行＋…にしない**。長い選択肢（「買付予定-仕入れ確定」）でも読めて、列を狭いままにできる。
+- 開いている（`#stMenu`）… `white-space:nowrap` で1行。**`#stMenu` はid指定なので
+  `.st-menu button` より強い**。ここを `pre-line` に戻すと全部2行になる。
+- **メニューの幅はボタンに合わせない**。`.st-menu{width:max-content}` ＋
+  `openStMenu` で `box.style.minWidth = ""`。`minWidth = r.width` を復活させると、
+  狭い列のときに文言が入らなくなる。
+- **区分（`.side-sel`）だけは例外**。ラベルに `\n` が入っていて2段で見せる約束なので、
+  `openStMenu` が `#stMenu` に `.for-side` を付け、そこだけ `pre-line` に戻している。
 
 **項目そのものが増減できる（v0.84.0）。** `data.fields = [{key,title}]` が並びの正で、
 既定は `ST_DEFAULT_FIELDS`。選択肢は今まで通り `data.labels[key]`。
@@ -599,7 +610,17 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
   **モーダルを開いている／インライン編集中は割り込まない**（入力が消えないように）。
 - 履歴から復元: 直近Nコミットを取って `mergeVersions()` で合成する。事故ったときの命綱。
 - 画像クリックで拡大（`openLightbox`）。
-- **列の幅は見出しの右端のつまみ（`.col-resizer`）をドラッグで変えられる**（`bindResizers`）。
+- **表の下の幅調整の帯**（v1.3.0）。`widthMode` が真のとき `widthRow(cols, grp)` が `<tfoot>` を返す。
+  **colgroup と同じ列数なので、何もしなくても列の真下に揃う。** 列を足しても勝手に追従する。
+  - 1セルの中身は **幅の数値入力 / 左中右 / ロック**。配線は `bindWidthRow(root)`。
+  - **幅は打った瞬間に `col.style.width` を直接書く**（`renderBody()` しない）。
+    描き直すと入力欄からフォーカスが外れて連続して打てないため。揃えとロックは描き直してよい。
+  - **ロックは `data.cols.lock[グループ]`**（列キーの配列）。`normCols` と `ensureCols` の
+    初期化リストに `lock` が要る。`fitColumns()` は**ロックした列を縮小対象から外し**、
+    残りの列だけで帳尻を合わせる。
+  - `<tfoot>` は `position:sticky; bottom:0`。表の見出し（`thead`）の固定とは別物なので、
+    `.grid-tbl thead th` のセレクタをいじるときに巻き込まないこと。
+- **列の幅は見出しの右端のつまみ（`.col-resizer`）をドラッグでも変えられる**（`bindResizers`）。
   ダブルクリックで既定に戻る。**v0.97.0で見つけやすくした**：つまみを11px幅にして常時うっすら表示、
   hoverでアクセント色、ドラッグ中は `.col-wtip`（`position:fixed` の小さな札）に
   **項目名と今のpx**を出す。札は `up` で必ず `remove()` すること（消し忘れると residue が残る）。
@@ -718,7 +739,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.1.0 ログボタン／「詳細」列からモーダルを開く／モーダル左上に商品情報
 - v1.1.1 編集中に「出所」が日付の入力欄に化けていたのを修正
 - v1.2.0 買付に「仕入れ確定」を追加し、買い付け商品タブにも出す
-- **v1.2.1 買い付け商品タブが、項目管理で足した選択肢を拾えるように（最新）**
+- v1.2.1 買い付け商品タブが、項目管理で足した選択肢を拾えるように
+- v1.3.0 表の下に幅調整の帯（幅・揃え・ロック）
+- **v1.3.1 ステータス: 選択中は2行・展開時は1行で文言どおりの幅（最新）**
 
 ---
 

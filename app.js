@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.2.1";
+const VERSION   = "1.3.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -171,7 +171,7 @@ function ensureCols() {
   const c = data.cols;
   if (!c || typeof c !== "object") data.cols = { rowH: ROW_H_DEF, pickRowH: PROW_H_DEF };
   const d = data.cols;
-  for (const k of ["labels", "layout", "order", "hide", "mig"]) {
+  for (const k of ["labels", "layout", "order", "hide", "lock", "mig"]) {
     if (!d[k] || typeof d[k] !== "object") d[k] = {};
   }
   return d;
@@ -200,7 +200,7 @@ function normCols(raw) {
   const out = {
     rowH: Number(raw?.rowH) >= 40 ? Math.min(600, Number(raw.rowH)) : ROW_H_DEF,
     pickRowH: Number(raw?.pickRowH) >= 30 ? Math.min(600, Number(raw.pickRowH)) : PROW_H_DEF,
-    labels: {}, layout: {}, order: {}, hide: {},
+    labels: {}, layout: {}, order: {}, hide: {}, lock: {},
     mig: { ...(raw?.mig && typeof raw.mig === "object" ? raw.mig : {}) },
   };
   const name = (v) => String(v).slice(0, 24);
@@ -223,6 +223,9 @@ function normCols(raw) {
     const hid = raw?.hide?.[g];
     out.hide[g] = Array.isArray(hid)
       ? [...new Set(hid.filter((k) => typeof k === "string" && k).slice(0, 80))] : [];
+    const lk = raw?.lock?.[g];
+    out.lock[g] = Array.isArray(lk)
+      ? [...new Set(lk.filter((k) => typeof k === "string" && k).slice(0, 80))] : [];
   }
 
   /* v0.78.0以前は巡回タブが1つの "rank" 設定を共有していた。初回だけ各タブへ写して見た目を保つ */
@@ -495,12 +498,14 @@ function openStMenu(btn, list, value, onPick) {
   const box = $("stMenu");
   box.innerHTML = list.map((o) =>
     `<button type="button" class="${o.cls}${o.v === value ? " on" : ""}" data-v="${esc(o.v)}">${esc(o.label)}</button>`).join("");
+  /* 区分（amazon / ランキング）だけは2段のまま。ほかの項目は1行で出す */
+  box.classList.toggle("for-side", btn.classList.contains("side-sel"));
+  box.style.minWidth = "";                 // ボタン幅には合わせない（v1.3.1）
   box.hidden = false;
 
   const r = btn.getBoundingClientRect();
   const h = box.offsetHeight;
-  const w = Math.max(box.offsetWidth, r.width);
-  box.style.minWidth = r.width + "px";
+  const w = box.offsetWidth;               // 文言が収まる幅
   const below = window.innerHeight - r.bottom;
   box.style.top  = (below >= h + 8 || r.top < h + 8 ? r.bottom + 4 : r.top - h - 4) + "px";
   box.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left)) + "px";
@@ -1986,6 +1991,7 @@ function renderToolbar() {
   $("btnNew").textContent = s.add;
   $("btnNew").hidden      = Boolean(s.kind === "added");     // 商品は各行の「＋ 商品」から追加する
   $("btnEditMode").hidden = Boolean(s.kind === "added");
+  $("btnWidth").classList.toggle("on", widthMode);
   /* ジャンル名を自動で入れられるタブ（ランキング2つ）だけに出す */
   $("btnGenreAll").hidden = !autoGenreTab(view);
   if (!genreAllBusy) paintGenreAllBtn();
@@ -2179,6 +2185,7 @@ function renderBody() {
     h.onclick = () => setSort(h.dataset.sort);
   });
   bindResizers(root);
+  bindWidthRow(root);
   fitColumns();
   root.querySelectorAll("[data-dup]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); openDupMenu(b); };
@@ -2542,6 +2549,7 @@ function rankTable(list) {
   return `${alignStyle(COLS, grp, "table.rank-tbl", "tbody tr.r-main")}<div class="tbl-wrap"><table data-grp="${esc(grp)}" class="grid-tbl rank-tbl${tableEdit ? " editing" : ""}" style="--row-h:${rowH()}px;--name-lines:${nameLines}">
     <colgroup>${cols}</colgroup>
     <thead><tr>${heads}</tr></thead>
+    ${widthRow(COLS, grp)}
     <tbody>${list.map(rankRow).join("")}</tbody>
   </table></div>`;
 }
@@ -2604,6 +2612,7 @@ function addedTable(rows) {
   return `${alignStyle(COLS, "added", "table.added-tbl", "tbody tr:not(.day-row)")}<div class="tbl-wrap"><table data-grp="added" class="grid-tbl pick-tbl added-tbl" style="--pick-row-h:${pRowH()}px">
     <colgroup>${cols}</colgroup>
     <thead><tr>${heads}</tr></thead>
+    ${widthRow(COLS, "added")}
     <tbody>${body}</tbody>
   </table></div>`;
 }
@@ -2694,14 +2703,95 @@ function fitColumns() {
   COLS.forEach((c) => setW(c.key, effWidth(c)));       // いったん素の幅に戻す
 
   const AUTO_MIN = 90;
+  const grp = colGroupOf(view);
   const fixed = COLS.filter((c) => effWidth(c));
   const autos = COLS.length - fixed.length;
   const sum   = fixed.reduce((t, c) => t + effWidth(c), 0);
   const avail = wrap.clientWidth - 2;
   if (sum + autos * AUTO_MIN <= avail) return;          // そのまま収まる
 
-  const factor = Math.max(0.3, (avail - autos * AUTO_MIN) / sum);
-  fixed.forEach((c) => setW(c.key, Math.max(40, Math.floor(effWidth(c) * factor))));
+  /* ロックした列は縮めない。残りだけで帳尻を合わせる（v1.3.0） */
+  const locked = fixed.filter((c) => isLocked(c.key, grp));
+  const shrink = fixed.filter((c) => !isLocked(c.key, grp));
+  const lockW  = locked.reduce((t, c) => t + effWidth(c), 0);
+  const shrinkW = sum - lockW;
+  if (!shrinkW) return;
+  const factor = Math.max(0.3, (avail - autos * AUTO_MIN - lockW) / shrinkW);
+  shrink.forEach((c) => setW(c.key, Math.max(40, Math.floor(effWidth(c) * factor))));
+}
+
+/* ---------- 表の下に出る幅調整の帯（v1.3.0） ----------
+   列管理のモーダルで数字を打つより、実物の列の真下で合わせたほうが早い、という要望。
+   表の <tfoot> に1列ずつ「幅 / 左中右 / ロック」を並べる。colgroup と同じ列数なので自然に揃う。 */
+let widthMode = false;
+const lockSet = (grp) => (ensureCols().lock ||= {})[grp] ||= [];
+const isLocked = (key, grp) => lockSet(grp).includes(key);
+
+function widthRow(cols, grp) {
+  if (!widthMode) return "";
+  const cells = cols.map((c) => {
+    const w = colWidth(c, grp);
+    const al = colAlign(c, grp) || "";
+    const lk = isLocked(c.key, grp);
+    return `<td class="wadj">
+      <input class="wadj-w" type="number" min="44" max="1600" step="2"
+             value="${w || ""}" placeholder="自動" data-wadj="${esc(c.key)}" title="${esc(colLabel(c))} の幅（px）">
+      <div class="wadj-al">${ALIGNS.map((a) =>
+        `<button type="button" class="${al === a.v ? "on" : ""}" data-wal="${esc(c.key)}|${a.v}"
+                 title="${a.label}寄せ">${a.label === "中央" ? "中" : a.label}</button>`).join("")}</div>
+      <button type="button" class="wadj-lock${lk ? " on" : ""}" data-wlock="${esc(c.key)}"
+              title="${lk ? "画面に合わせた自動縮小をしない" : "この幅で固定する"}">ロック</button>
+    </td>`;
+  }).join("");
+  return `<tfoot class="wadj-foot" data-grp="${esc(grp)}"><tr>${cells}</tr></tfoot>`;
+}
+
+/* 幅調整の帯を配線する。打ち込んだ瞬間に効かせたいので、描き直さずに col を直接いじる */
+function bindWidthRow(root) {
+  root.querySelectorAll(".wadj-foot").forEach((foot) => {
+    const grp = foot.dataset.grp;
+    const table = foot.closest("table");
+    const setCol = (key, px) => {
+      const col = table.querySelector(`col[data-col="${key}"]`);
+      if (col) col.style.width = px ? px + "px" : "";
+    };
+    foot.querySelectorAll("[data-wadj]").forEach((inp) => {
+      const apply = () => {
+        const key = inp.dataset.wadj;
+        const v = parseInt(inp.value, 10);
+        if (inp.value === "") { delete layoutOf(grp)[key]?.w; setCol(key, 0); }
+        else if (Number.isFinite(v)) {
+          const px = Math.max(44, Math.min(1600, v));
+          (layoutOf(grp)[key] ||= {}).w = px;
+          setCol(key, px);
+        }
+        saveCols();
+      };
+      inp.oninput = apply;
+      inp.onchange = apply;
+      /* ↑↓キーでも動く（数値入力の標準動作）。Enterで確定 */
+      inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } };
+    });
+    foot.querySelectorAll("[data-wal]").forEach((b) => {
+      b.onclick = () => {
+        const [key, al] = b.dataset.wal.split("|");
+        const box = layoutOf(grp)[key] ||= {};
+        if (box.align === al) delete box.align; else box.align = al;
+        saveCols(); renderBody();
+      };
+    });
+    foot.querySelectorAll("[data-wlock]").forEach((b) => {
+      b.onclick = () => {
+        const key = b.dataset.wlock;
+        const list = lockSet(grp);
+        const i = list.indexOf(key);
+        if (i >= 0) list.splice(i, 1); else list.push(key);
+        saveCols();
+        b.classList.toggle("on", i < 0);
+        fitColumns();
+      };
+    });
+  });
 }
 
 let colTab = "";            // 列管理モーダルでいま見ている表（"lab_xxx" なら項目管理）
@@ -3288,6 +3378,7 @@ function pickPanel(it) {
         return `<col data-col="${c.key}"${w ? ` style="width:${w}px"` : ""}>`;
       }).join("")}</colgroup>
       <thead><tr>${cols.map((c) => `<th class="${c.cls}">${esc(colLabel(c))}<span class="col-resizer" data-col="${c.key}" title="横に引っぱると幅が変わります（ダブルクリックで既定に戻る）"></span></th>`).join("")}</tr></thead>
+      ${widthRow(cols, pickGrp)}
       <tbody>
         ${newRow}
         ${picks}
@@ -4263,6 +4354,12 @@ function bind() {
   $("supOk").onclick     = applySupModal;
 
   /* ログ（v1.1.0） */
+  $("btnWidth").onclick = () => {
+    widthMode = !widthMode;
+    $("btnWidth").classList.toggle("on", widthMode);
+    renderBody();
+    if (widthMode) toast("表の下で幅・揃え・ロックを調整できます");
+  };
   $("btnLog").onclick   = openLog;
   $("logClose").onclick = () => { $("logModal").hidden = true; };
   $("logModal").onmousedown = (e) => { if (e.target === $("logModal")) $("logModal").hidden = true; };

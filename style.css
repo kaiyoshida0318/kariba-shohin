@@ -646,10 +646,18 @@ body.resizing *{cursor:col-resize !important}
   display:inline-flex;align-items:center;justify-content:center;gap:3px;
   -webkit-appearance:none;appearance:none;
 }
-.st-sel .st-lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 選択中は、長い文言（買付予定-仕入れ確定 など）を2行まで折り返す。
+   1行＋…だと読めないうえ、列を広げないと収まらないため（v1.3.1） */
+.st-sel .st-lb{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;white-space:normal;overflow-wrap:anywhere;
+  line-height:1.25;text-align:center;min-width:0;
+}
 /* 区分は2段（amazon / ランキング）で出す */
-.side-sel .st-lb{white-space:pre-line;text-overflow:clip;line-height:1.25;text-align:center}
-#stMenu button{white-space:pre-line}
+.side-sel .st-lb{white-space:pre-line;overflow-wrap:normal;-webkit-line-clamp:2}
+/* 展開した一覧は折り返さず1行。区分だけは今までどおり2段で出す */
+#stMenu button{white-space:nowrap}
+#stMenu.for-side button{white-space:pre-line}
 .st-sel .st-ar{font-size:8px;opacity:.55;flex:0 0 auto}
 .st-sel:hover{filter:brightness(.97)}
 .st-sel.st-open{box-shadow:0 0 0 2px var(--accent-soft)}
@@ -659,11 +667,13 @@ body.resizing *{cursor:col-resize !important}
   position:fixed;z-index:300;padding:4px;border-radius:10px;
   background:var(--surface);border:1px solid var(--border);
   box-shadow:0 12px 34px rgba(20,25,35,.18);
+  /* 幅はボタンに合わせず、文言が収まる幅にする（v1.3.1） */
+  width:max-content;min-width:0;max-width:calc(100vw - 12px);overflow:auto;
 }
 .st-menu button{
   display:block;width:100%;font-family:inherit;font-size:11.5px;font-weight:700;
-  padding:7px 12px;border-radius:7px;margin-bottom:3px;cursor:pointer;text-align:center;
-  border:1px solid var(--border);white-space:nowrap;
+  padding:7px 14px;border-radius:7px;margin-bottom:3px;cursor:pointer;text-align:center;
+  border:1px solid var(--border);
 }
 .st-menu button:last-child{margin-bottom:0}
 .st-menu button:hover{filter:brightness(.95)}
@@ -950,6 +960,38 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
   background:var(--row-alt);border:1px dashed var(--border);text-align:left;
 }
 .sup-add-here:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+/* 表の下に出る幅調整の帯（v1.3.0）。列の真下で、幅・揃え・ロックをその場で決める */
+.wadj-foot{position:sticky;bottom:0;z-index:20}
+.wadj-foot td.wadj{
+  padding:7px 5px;vertical-align:top;
+  background:#fff8ee;border-top:2px dashed var(--warn);
+  box-shadow:inset -1px 0 0 #f0dcbd;
+}
+.wadj-foot tr{box-shadow:0 -4px 12px rgba(20,25,35,.07)}
+.wadj-w{
+  display:block;width:100%;box-sizing:border-box;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;text-align:center;
+  padding:4px 2px;border:1px solid #e6d2ae;border-radius:6px;background:#fff;color:var(--text);
+}
+.wadj-w:focus{outline:none;border-color:var(--warn);box-shadow:0 0 0 2px #f6e4c6}
+.wadj-w::placeholder{font-weight:400;color:#c9b795}
+.wadj-al{display:flex;gap:2px;margin-top:4px}
+.wadj-al button{
+  flex:1 1 0;min-width:0;padding:3px 0;cursor:pointer;
+  font-family:inherit;font-size:10px;font-weight:700;line-height:1.3;
+  background:#fff;border:1px solid #e6d2ae;border-radius:5px;color:var(--muted);
+}
+.wadj-al button:hover{border-color:var(--warn);color:var(--warn)}
+.wadj-al button.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.wadj-lock{
+  display:block;width:100%;margin-top:4px;padding:3px 0;cursor:pointer;
+  font-family:inherit;font-size:10px;font-weight:700;line-height:1.3;
+  background:#fff;border:1px solid #e6d2ae;border-radius:5px;color:var(--muted);
+}
+.wadj-lock:hover{border-color:var(--warn);color:var(--warn)}
+.wadj-lock.on{background:var(--ink,#2c3542);border-color:var(--ink,#2c3542);color:#fff}
+#btnWidth.on{background:var(--warn);border-color:var(--warn);color:#fff}
 
 /* ログ（v1.1.0） */
 .log-cnt{
