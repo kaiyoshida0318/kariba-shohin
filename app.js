@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.1.0";
+const VERSION   = "1.1.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -2610,11 +2610,11 @@ function addedRow(r) {
   const editing = editPicks.has(key);
 
   /* 出所は2行（1行目＝区分、2行目＝ジャンル名） */
-  const srcCell = `<td class="td-src">
+  const srcInner = `
       ${side ? `<div><span class="src-side ${SIDE(side).cls}">${esc(SIDE(side).label.replace(/\n/g, " "))}</span></div>` : ""}
       <a class="src-name" href="${esc(mainUrl(it, sec))}" target="_blank" rel="noopener noreferrer"
-         title="${esc(it.name)}">${esc(it.name)}</a>
-    </td>`;
+         title="${esc(it.name)}">${esc(it.name)}</a>`;
+  const srcCell = `<td class="td-src">${srcInner}</td>`;
 
   const imgCell = (sd) =>
     `<td class="td-img" data-pickimg="${esc(key)}|${sd.k}">${pickThumb(it.id, p, sd.k)}</td>`;
@@ -2622,7 +2622,12 @@ function addedRow(r) {
 
   /* 列キー → セル。列の並べ替え・非表示にそのまま追従する */
   const cells = editing ? {
-    a_src:   `<td class="td-src"><input class="input-sm pe-date" type="date" data-pf="addedAt" value="${esc(p.addedAt)}" title="追加日"></td>`,
+    /* 編集中も「出所」はそのまま見せる。追加日はその下に小さく置く
+       （v1.1.1まで出所の場所を日付の入力欄で潰していて、見出しと中身が食い違っていた） */
+    a_src:   `<td class="td-src">${srcInner}
+      <label class="src-date"><span>追加日</span>
+        <input class="input-sm pe-date" type="date" data-pf="addedAt" value="${esc(p.addedAt)}" title="追加日">
+      </label></td>`,
     p_aimg:  `<td class="td-img"><input class="input-sm pe-image" type="url" data-pf="imageAmazon" value="${esc(p.imageAmazon)}" placeholder="amazon画像"></td>`,
     p_rimg:  `<td class="td-img"><input class="input-sm pe-image" type="url" data-pf="imageRakuten" value="${esc(p.imageRakuten)}" placeholder="楽天画像"></td>`,
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
