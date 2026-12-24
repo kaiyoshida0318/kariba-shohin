@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T01:49:11.699Z",
+  "updatedAt": "2026-12-24T01:54:20.907Z",
   "fields": [
     {
       "key": "rival",
@@ -1279,6 +1279,22 @@
     },
     "rivals": {
       "items": [
+        {
+          "id": "itm_yy4tx58rgho",
+          "name": "SEIYA INTERNATIONAL",
+          "category": "",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/seiyainternational/logo/logo1.jpg?_ex=128x128",
+          "url": "",
+          "urlAmazon": "",
+          "urlRakuten": "https://www.rakuten.co.jp/seiyainternational/",
+          "checkNote": "",
+          "checkedAt": "2026-12-24",
+          "picks": [],
+          "createdAt": "2026-12-24T01:53:58.332Z",
+          "updatedAt": "2026-12-24T01:54:16.477Z",
+          "modes": {},
+          "nameAmazon": ""
+        },
         {
           "id": "itm_jdss6dia9y8",
           "name": "NORAH",
