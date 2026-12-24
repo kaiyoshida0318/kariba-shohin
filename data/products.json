@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T06:16:24.557Z",
+  "updatedAt": "2026-12-24T06:17:03.407Z",
   "fields": [
     {
       "key": "rival",
@@ -997,7 +997,7 @@
               "modes": {},
               "title": "ホイッスル",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1005,7 +1005,7 @@
             }
           ],
           "createdAt": "2026-08-27T06:32:15.712Z",
-          "updatedAt": "2026-12-24T05:50:49.410Z"
+          "updatedAt": "2026-12-24T06:16:59.625Z"
         },
         {
           "id": "itm_khs0mzi6m10",
@@ -1100,7 +1100,7 @@
               "modes": {},
               "title": "かかと　補修",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1132,7 +1132,7 @@
               "modes": {},
               "title": "シルバークロス",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1140,7 +1140,7 @@
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-24T05:49:23.831Z"
+          "updatedAt": "2026-12-24T06:17:01.811Z"
         },
         {
           "id": "itm_z3q7p368bm7",
