@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.13.1";
+const VERSION   = "1.13.2";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -31,9 +31,11 @@ const ADDED_STATIC = [
   { key: "a_sales", label: "30日販売数",      w: 106, cls: "td-sales" },
   { key: "p_memo",  label: "メモ",            w: 200, cls: "td-memo"  },   // v0.97.0
   { key: "@st" },                                   // ここに項目のぶんが入る
-  { key: "p_detail", label: "詳細",           w: 86,  cls: "td-detail" },   // v1.1.0
   { key: "p_ourl",  label: "注文URL",         w: 170, cls: "td-ourl"  },   // v1.8.0 買付済だけ
-  { key: "a_act",   label: "操作",            w: 116, cls: "td-acts"  },
+  /* v1.13.2: 詳細列は廃止して、操作列に［モーダル］［保存］［✕］をまとめた */
+  /* min を付けた列は、画面に合わせた自動縮小の対象にしない（v1.13.2）。
+     狭いときはボタンが2段に折り返すので、これくらいあれば足りる */
+  { key: "a_act",   label: "操作",            w: 150, min: 76, cls: "td-acts"  },
 ];
 /* 注文URLは、発注に入ったあとの2タブ（買付予定-仕入れ確定／買付済）だけに出す。
    列の設定（幅・並び）は4タブ共通なので、出す／出さないはここで決める（v1.8.0 / v1.12.3）。 */
@@ -745,11 +747,30 @@ const supUrls = (list) => joinUrls(list.map((o) => o.url));
 /* v0.99.0: 「文字 / URL」の切り替えボタンは廃止した（modeToggle を削除）。
    保存済みの modes は読むときだけ効くので、昔そうしていた欄は文字のまま出る。 */
 /* 編集中のURL欄（入力＋文字/URLの切り替え）。切り替えは入力値を消さずにその場で効く */
-function urlEditCell(o, field, label) {
+function urlEditCell(o, field, label, key = "") {
   const t = isTextMode(o, field);                       // 旧データが文字扱いのときだけ効く（切替UIは廃止）
   const multi = MULTI_FIELDS.has(field);
   const list  = multi ? supList(o) : [];
   const shown = multi ? (list[0]?.url || "") : (o[field] || "");
+  /* 入力欄の下に、開くリンクと札（唯一／他あり／ラクマート）を残す（v1.13.2）。
+     行をいつでも打てるようにしたぶん、ここが消えてしまわないように。 */
+  let sub = "";
+  if (shown) {
+    const open = `<a class="url-go" href="${esc(shown)}" target="_blank" rel="noopener noreferrer"
+      title="${esc(shown)}" tabindex="-1">↗</a>`;
+    let tag = "";
+    if (multi) {
+      const r = rakuUrl(shown);
+      tag = list.length > 1 ? ""                        // 複数のときは右の「複数 N」から開く
+        : (r ? `<a class="raku-mini" href="${esc(r)}" target="_blank" rel="noopener noreferrer"
+               tabindex="-1" title="ラクマートで開く">ラクマート ↗</a>` : "");
+    } else if (!isAdded(view)) {
+      /* 「唯一／他あり」は【ショップ】側（amazonランキング・楽天ランキング・楽天ライバル）だけに出す。
+         【商品】側は同じ商品が並ぶ場所なので、出しても判断の役に立たない（v1.13.2） */
+      tag = dupTag(shown, key);
+    }
+    sub = `<div class="url-sub">${open}${tag}</div>`;
+  }
   return `<td class="td-url"><div class="url-cell">
     <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}"
            data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${esc(label)}"
@@ -757,7 +778,7 @@ function urlEditCell(o, field, label) {
     ${multi ? `<span class="url-tools"><button type="button" class="url-multi${list.length > 1 ? " has" : ""}"
         data-multiedit="${esc(field)}" title="仕入れ先URLを複数入れる・画像を見る"
         >複数${list.length > 1 ? ` ${list.length}` : ""}</button></span>` : ""}
-  </div></td>`;
+  </div>${sub}</td>`;
 }
 
 /* 一覧のセルの中身。切り替えボタンは出さない（編集画面だけに置く） */
@@ -1098,9 +1119,27 @@ function toWeeklyRanking(u) {
   x.pathname = "/" + seg.join("/") + (x.pathname.endsWith("/") ? "/" : "");
   return x.toString();
 }
+/* 楽天のURLに付く「どこから来たか」の記録用パラメータを落とす（v1.13.2）。
+   l-id / s-id などは、コピーした場所によって中身が変わる。付いたままだと
+   同じ商品なのに別のURLに見え、リンクも長くて確かめにくい。商品ページには要らない。 */
+const RAKU_JUNK = ["l-id", "s-id", "scid", "rafcid", "trflg", "iasid", "bc_uid", "sc_i", "sc_e", "sc_out"];
+function cleanRakutenUrl(u) {
+  const t = String(u || "").trim();
+  if (!/^https?:\/\/[^/]*\.?rakuten\.co\.jp/i.test(t)) return t;   // 楽天以外は触らない
+  let x;
+  try { x = new URL(t); } catch { return t; }                       // 読めないものも触らない
+  RAKU_JUNK.forEach((k) => x.searchParams.delete(k));
+  return x.toString().replace(/\?$/, "");
+}
+
 /* そのタブの、その項目に効かせるか */
-const weeklyFix = (secKey, field, v) =>
-  (field === "urlRakuten" && SEC(secKey)?.rakuWeekly) ? toWeeklyRanking(v) : v;
+function weeklyFix(secKey, field, v) {
+  if (field !== "urlRakuten") return v;
+  const cleaned = cleanRakutenUrl(v);                              // どのタブでも記録用は落とす
+  return SEC(secKey)?.rakuWeekly ? toWeeklyRanking(cleaned) : cleaned;
+}
+/* 商品（pick）側の楽天URLにも同じ掃除をかける */
+const cleanPickUrl = (field, v) => (field === "urlRakuten" ? cleanRakutenUrl(v) : v);
 
 /* ---------- ラクマート（中国輸入の代行）へ渡す（v1.7.0） ----------
    向こうは 1688 の商品ID（offer ID）を受け取ると、その商品のページを出す。
@@ -1114,12 +1153,49 @@ const RAKU_SEARCH_DEF = "https://www.rakumart.com/CommoditySearch?keyword={url}"
 const RAKU_ORDER_DEF  = "https://www.rakumart.com/OrderDetails?order_sn={sn}";
 /* 注文番号らしい形（数字と、あれば -数字）。URLや日本語は通さない */
 const isOrderNo = (v) => /^[0-9]{6,}(-[0-9]+)?$/.test(String(v || "").trim());
+
+/* 注文番号は「ハイフン以降」を落として揃える（v1.13.2）。
+   2026122413273982-2147 → 2026122413273982
+   枝番が付くと同じ注文でも別物に見えてしまうため。URLで貼られたときは order_sn から拾う。 */
+function orderNoOf(v) {
+  const t = String(v || "").trim();
+  if (!t) return "";
+  if (/^https?:\/\//i.test(t)) {
+    try { const sn = new URL(t).searchParams.get("order_sn"); if (sn) return sn.split("-")[0]; } catch { /* noop */ }
+    return "";
+  }
+  return isOrderNo(t) ? t.split("-")[0] : "";
+}
+/* 先頭8桁が注文日（20261224）。同じ日の注文に同じ色を当てるのに使う */
+const orderDay = (v) => (orderNoOf(v).match(/^(\d{8})/) || [])[1] || "";
+
 function orderLink(v) {
   const t = String(v || "").trim();
   if (!t) return "";
-  if (/^https?:\/\//i.test(t)) return t;                 // URLを貼られたらそのまま
-  if (!isOrderNo(t)) return "";                          // それ以外は飛び先にしない
-  return (cfg.rakuOrder || RAKU_ORDER_DEF).replace(/\{sn\}/g, encodeURIComponent(t));
+  const no = orderNoOf(t);
+  if (no) return (cfg.rakuOrder || RAKU_ORDER_DEF).replace(/\{sn\}/g, encodeURIComponent(no));
+  if (/^https?:\/\//i.test(t)) return t;                 // ラクマート以外のURLはそのまま
+  return "";
+}
+
+/* 同じ注文番号がいくつ在るか。描くたびに数え直す */
+let orderCount = new Map();
+function buildOrderIndex() {
+  const m = new Map();
+  for (const r of allPicks()) {
+    const no = orderNoOf(r.p.orderUrl);
+    if (no) m.set(no, (m.get(no) || 0) + 1);
+  }
+  orderCount = m;
+}
+/* 同じ日の注文は同じ色。日付から決めるので、並び替えても色は動かない */
+const ORDER_COLORS = ["#2a7fd4", "#1f9d6b", "#c2762a", "#8a5ad6", "#c0392b", "#0e8a97", "#b0417a", "#6b7b1f"];
+function orderColor(v) {
+  const d = orderDay(v);
+  if (!d) return "";
+  let h = 0;
+  for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) % 100000;
+  return ORDER_COLORS[h % ORDER_COLORS.length];
 }
 
 function offerId1688(u) {
@@ -2058,7 +2134,8 @@ function saveSort() {
   localStorage.setItem(LS_SORT, JSON.stringify(
     Object.fromEntries(Object.entries(filters).map(([k, v]) => [k, { sort: v.sort, dir: v.dir }]))));
 }
-const colWidth = (c, grp) => (colBox(grp, c.key).w ?? c.w);
+/* min を持つ列は、それより細くできない。中身（ボタンなど）が収まらなくなるため（v1.13.2） */
+const colWidth = (c, grp) => Math.max(c.min || 0, colBox(grp, c.key).w ?? c.w ?? 0);
 /* 表編集中は画像URL欄が入るので画像列を広げる（一覧表だけ） */
 const effWidth = (c, grp = colGroupOf(view)) =>
   (tableEdit && c.key === "img" ? Math.max(colWidth(c, grp), 170) : colWidth(c, grp));
@@ -2432,6 +2509,7 @@ function th(key, label, cls) {
 function renderBody() {
   closeStMenu(); closeDupMenu(); closeUrlMenu();
   buildUrlIndex();
+  buildOrderIndex();
   const s = SEC(view);
   const added = s.kind === "added";
   const list  = added ? visiblePicks() : visibleItems();
@@ -2636,9 +2714,9 @@ function renderBody() {
         addedAt: val(".pick-added") || today(),
         title:   val(".pick-title"),
         urlAmazon: "", urlRakuten: "", imageAmazon: "", imageRakuten: "",
-        [sd.url]: url,
+        [sd.url]: cleanPickUrl(sd.url, url),
         [sd.img]: image,
-        [od.url]: url2,
+        [od.url]: cleanPickUrl(od.url, url2),
         [od.img]: val(".pick-image2"),
         ...(() => {                                // 仕入れ先（任意・複数可）
           const el = inp(".pick-url3");
@@ -2715,6 +2793,33 @@ function renderBody() {
       persistLocal(); markDirty(true);
     };
   });
+  /* いつでも打てる行（商品側）。何か触ったときだけ操作列の「保存」を出す（v1.13.2） */
+  root.querySelectorAll("tr.row-live").forEach((row) => {
+    const mark = () => row.classList.add("row-dirty");
+    row.querySelectorAll("[data-pf]").forEach((el) => {
+      el.addEventListener("input", mark);
+      el.addEventListener("change", mark);
+    });
+  });
+  /* 同じ注文番号の行に、色つきの線を引き直す（v1.13.2）。
+     描き直さずに当てたいので、クラスと色だけを付け替える */
+  function paintSameOrders() {
+    document.querySelectorAll("[data-pickourl]").forEach((el) => {
+      const at = locatePick(el.dataset.pickourl);
+      const no = at ? orderNoOf(at.p.orderUrl) : "";
+      const n  = no ? (orderCount.get(no) || 0) : 0;
+      const box = el.parentElement;
+      const col = n >= 2 ? orderColor(at.p.orderUrl) : "";
+      box.classList.toggle("same-order", Boolean(col));
+      if (col) {
+        box.style.setProperty("--order-c", col);
+        box.title = `同じ注文がほかに${n - 1}件あります（${orderDay(at.p.orderUrl)}の注文）`;
+      } else {
+        box.style.removeProperty("--order-c");
+        box.removeAttribute("title");
+      }
+    });
+  }
   root.querySelectorAll("[data-pickourl]").forEach((inp) => {
     const go = inp.parentElement.querySelector(".ourl-go");
     const sync = () => {
@@ -2729,10 +2834,16 @@ function renderBody() {
     inp.onchange = () => {
       const at = locatePick(inp.dataset.pickourl);
       if (!at) return;
+      /* 注文番号はハイフン以降を落として揃える（v1.13.2）。
+         枝番が付くと、同じ注文なのに別物として数えられてしまう */
+      const no = orderNoOf(inp.value);
+      if (no && no !== inp.value.trim()) inp.value = no;
       at.p.orderUrl = inp.value.trim();
       at.it.updatedAt = nowIso();
       sync();
       persistLocal(); markDirty(true);
+      buildOrderIndex();
+      paintSameOrders();            // 線の引き直し
     };
     /* Enterで下の行の同じ欄へ。上から順に貼っていける（v1.8.0） */
     inp.onkeydown = (e) => {
@@ -2801,8 +2912,10 @@ function renderBody() {
   });
   root.querySelectorAll("[data-picksave]").forEach((b) => {
     const key = b.dataset.picksave;
-    const row = root.querySelector(`.pick-editing[data-row="${key}"]`);
-    const save = async () => {
+    const row = root.querySelector(`[data-row="${key}"]`);
+    /* quiet=true のときは、欄から離れただけの書き込み。
+       打った内容を失わないためのもので、知らせも描き直しもしない（v1.13.2）。 */
+    const save = async (quiet) => {
       const at = locatePick(key);
       if (!at) return;
       const { it, p, sec } = at;
@@ -2811,7 +2924,12 @@ function renderBody() {
       const next = {};
       let warn = "";
       row.querySelectorAll("[data-pf]").forEach((el) => {
-        if (el.dataset.sup == null) { next[el.dataset.pf] = el.value.trim(); return; }
+        if (el.dataset.sup == null) {
+          const v = cleanPickUrl(el.dataset.pf, el.value.trim());
+          if (v !== el.value.trim()) el.value = v;                 // 画面の欄も揃える
+          next[el.dataset.pf] = v;
+          return;
+        }
         /* 仕入れ先は [{url,img}] を控えてある。1件目のURLだけ入力欄の値で上書きする */
         const list = safeSup(el);
         if (list.length) list[0] = { ...list[0], url: el.value.trim() };
@@ -2823,11 +2941,14 @@ function renderBody() {
         next.urlSupplier = supUrls(kept);
         next.refImage    = el.dataset.ref || "";
       });
-      if (warn && !confirm(`${warn}\nこのまま保存しますか？`)) return;
+      if (warn) { if (quiet) return; if (!confirm(`${warn}\nこのまま保存しますか？`)) return; }
       if (!next.addedAt) delete next.addedAt;                 // 空の日付は今の値を残す
 
       const after = { ...p, ...next };
-      if (!after.urlAmazon && !after.urlRakuten) { toast("URLを空にはできません", true); return; }
+      if (!after.urlAmazon && !after.urlRakuten) {
+        if (!quiet) toast("URLを空にはできません", true);
+        return;
+      }
 
       Object.assign(p, next);
       it.updatedAt = nowIso();
@@ -2835,15 +2956,28 @@ function renderBody() {
 
       /* URLがあって画像が空のモールは、裏で取りにいく */
       const need = PICK_SIDES.filter((x) => p[x.url] && !p[x.img]);
+      if (quiet) { persistLocal(); markDirty(true); return; }   // 描き直さない（打ちかけを消さない）
       upsert(sec, it);
       toast(need.length ? "商品を更新しました（画像は裏で取得します）" : "商品を更新しました");
       need.forEach((x) => fetchPickImage(sec, it.id, p.id, x.k));
     };
-    b.onclick = save;
-    row.querySelectorAll("input").forEach((inp) => {
+    b.onclick = () => save(false);
+    /* いつでも打てる行は、欄から離れた時点でも書いておく。
+       保存を押す前にタブを移っても、打った内容が消えないように（v1.13.2） */
+    if (row?.classList.contains("row-live")) {
+      row.querySelectorAll("[data-pf]").forEach((el) => {
+        el.addEventListener("change", () => save(true));
+      });
+    }
+    /* Enter で保存、Esc でやめる。
+       注文URLの欄だけは、Enterで下の行へ降りる作りを持っているので上書きしない（v1.13.2）。 */
+    row.querySelectorAll("input:not([data-pickourl])").forEach((inp) => {
       inp.onkeydown = (e) => {
-        if (e.key === "Enter")  { e.preventDefault(); save(); }
-        if (e.key === "Escape") { e.preventDefault(); editPicks.delete(key); renderBody(); }
+        if (e.key === "Enter")  { e.preventDefault(); save(false); }
+        /* いつでも打てる行には「やめる」が無い（押すまで保存しない作りではないため） */
+        if (e.key === "Escape" && !row.classList.contains("row-live")) {
+          e.preventDefault(); editPicks.delete(key); renderBody();
+        }
       };
     });
   });
@@ -2950,7 +3084,9 @@ function addedRow(r) {
   const key = `${it.id}|${p.id}`;
   const side = SEC(sec).side;
   const [AMZ, RAK] = PICK_SIDES;
-  const editing = editPicks.has(key);
+  /* v1.13.2: 商品側の行はいつも入力できる状態にする。
+     「編集」を押させず、何か打ったときだけ操作列に「保存」が出る。 */
+  const editing = true;
 
   /* 出所は2行（1行目＝区分、2行目＝ジャンル名） */
   const srcInner = `
@@ -2971,23 +3107,29 @@ function addedRow(r) {
       <label class="src-date"><span>追加日</span>
         <input class="input-sm pe-date" type="date" data-pf="addedAt" value="${esc(p.addedAt)}" title="追加日">
       </label></td>`,
-    p_aimg:  `<td class="td-img"><input class="input-sm pe-image" type="url" data-pf="imageAmazon" value="${esc(p.imageAmazon)}" placeholder="amazon画像"></td>`,
-    p_rimg:  `<td class="td-img"><input class="input-sm pe-image" type="url" data-pf="imageRakuten" value="${esc(p.imageRakuten)}" placeholder="楽天画像"></td>`,
+    /* 画像は見た目が命なので、入力欄ではなく絵のまま出す（v1.13.2）。
+       URLは商品URLから自動で取りにいくので、手で打つ場面はほとんどない。 */
+    p_aimg:  imgCell(AMZ),
+    p_rimg:  imgCell(RAK),
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
-    p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL"),
+    p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL", key),
     a_arank: rankSrcCell(it, "amazon"),
-    p_rurl:  urlEditCell(p, "urlRakuten", "楽天ライバルURL"),
+    p_rurl:  urlEditCell(p, "urlRakuten", "楽天ライバルURL", key),
     a_rrank: rankSrcCell(it, "rakuten"),
-    p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL"),
+    p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     p_memo:  memoEditCell(p),
-    p_detail: detailCell(key),
-    p_ourl:  ourlEditCell(p),
+    /* 注文URLは、いつでも打てる欄＋↗＋同じ注文の線を持つ ourlCell をそのまま使う。
+       data-pf 版だと ↗ と線が出ないので、こちらに寄せる（v1.13.2） */
+    p_ourl:  ourlCell(p, key),
     ...stCellsFor(p, it.id, "added"),
-    a_act:   `<td class="td-acts">
-      <button class="btn btn-add btn-xs" data-picksave="${esc(key)}">保存</button>
-      <button class="icon-btn" data-pickcancel="${esc(key)}" title="やめる">↩</button>
-    </td>`,
+    a_act:   `<td class="td-acts"><div class="acts-box">
+      <button class="btn btn-ghost btn-xs btn-modal" data-detail="${esc(key)}"
+              title="ライバルの形状画像と仕入れ先を開く">モーダル</button>
+      <button class="btn btn-add btn-xs row-save" data-picksave="${esc(key)}"
+              title="この行の変更を保存します">保存</button>
+      <button class="icon-btn" data-pickdel="${esc(key)}" title="削除">✕</button>
+    </div></td>`,
   } : {
     a_src:   srcCell,
     p_aimg:  imgCell(AMZ),
@@ -3014,12 +3156,13 @@ function addedRow(r) {
   const tds = colsOf(isAdded(view) ? view : "products")
     .map((c) => cells[c.key] || `<td class="${c.cls}"></td>`).join("");
 
-  if (editing) return `<tr class="pick-editing" data-row="${esc(key)}">${tds}</tr>`;
-
   const chkColor = hasField("check")
     ? ((stList("check").find((o) => o.v === pickVal(p, "check")) || {}).color || "gray") : "gray";
-  /* v0.93.0: 買付が済んだ行を薄くする処理は廃止（読みにくいのでユーザーの指示で削除） */
-  return `<tr class="wk-row bar-${esc(chkColor)}${toneCls(p)}" data-pick="${esc(key)}">${tds}</tr>`;
+  /* v0.93.0: 買付が済んだ行を薄くする処理は廃止（読みにくいのでユーザーの指示で削除）
+     v1.13.2: いつでも打てるので data-row も持たせる（保存ボタンの受け口）。
+     色の付け方と data-pick はそのまま。 */
+  return `<tr class="wk-row row-live bar-${esc(chkColor)}${toneCls(p)}"
+    data-pick="${esc(key)}" data-row="${esc(key)}">${tds}</tr>`;
 }
 
 /* 画面が狭いときは、はみ出さないよう全列を比率のまま縮める（横スクロールを出さない） */
@@ -3051,14 +3194,35 @@ function fitOneTable(table) {
   const avail = wrap.clientWidth - 2;
   if (sum + autos * AUTO_MIN <= avail) return;          // そのまま収まる
 
-  /* ロックした列は縮めない。残りだけで帳尻を合わせる（v1.3.0） */
-  const locked = fixed.filter((c) => isLocked(c.key, grp));
-  const shrink = fixed.filter((c) => !isLocked(c.key, grp));
-  const lockW  = locked.reduce((t, c) => t + effWidth(c, grp), 0);
-  const shrinkW = sum - lockW;
-  if (!shrinkW) return;
-  const factor = Math.max(0.3, (avail - autos * AUTO_MIN - lockW) / shrinkW);
-  shrink.forEach((c) => setW(c.key, Math.max(40, Math.floor(effWidth(c, grp) * factor))));
+  /* ロックした列と、min を持つ列は縮めない。残りだけで帳尻を合わせる（v1.3.0 / v1.13.2）。
+
+     table-layout:fixed なので、指定した幅の合計が枠を超えると
+     ブラウザが「全部まとめて」比例縮小する。つまり合計を枠ぴったりに収めないと、
+     縮めないはずのロック列まで一緒に細くなってしまう（v1.13.2で判明）。
+     下限（COL_MIN）に当たった列はそこで固定して、残りで割り直す、を何度か繰り返す。 */
+  const COL_MIN = 40;
+  const keep = new Set(fixed.filter((c) => isLocked(c.key, grp) || c.min).map((c) => c.key));
+  let budget  = avail - autos * AUTO_MIN;
+  fixed.forEach((c) => { if (keep.has(c.key)) budget -= effWidth(c, grp); });
+  let pool = fixed.filter((c) => !keep.has(c.key));
+  for (let pass = 0; pass < 6 && pool.length; pass++) {
+    const poolW = pool.reduce((t, c) => t + effWidth(c, grp), 0);
+    if (poolW <= budget) break;                        // もう収まっている
+    const f = budget / poolW;
+    const hit = pool.filter((c) => Math.floor(effWidth(c, grp) * f) < COL_MIN);
+    if (!hit.length) {                                 // 誰も下限に当たらない → 比率どおりで確定
+      pool.forEach((c) => setW(c.key, Math.floor(effWidth(c, grp) * f)));
+      return;
+    }
+    hit.forEach((c) => { setW(c.key, COL_MIN); budget -= COL_MIN; });
+    pool = pool.filter((c) => !hit.includes(c));
+  }
+  /* ここに来たら、下限に当たった列を除いてもまだ収まらない。全部下限にして諦める */
+  if (pool.length) {
+    const poolW = pool.reduce((t, c) => t + effWidth(c, grp), 0);
+    const f = Math.max(0, budget) / (poolW || 1);
+    pool.forEach((c) => setW(c.key, Math.max(COL_MIN, Math.floor(effWidth(c, grp) * f))));
+  }
 }
 
 /* ---------- 表の下に出る幅調整の帯（v1.3.0） ----------
@@ -3615,8 +3779,13 @@ const detailCell = (key) => `<td class="td-detail">
    表編集を待たずに、上から順にタブで降りながら貼っていける。 */
 const ourlCell = (p, key) => {
   const go = orderLink(p.orderUrl);
+  const no = orderNoOf(p.orderUrl);
+  /* 同じ注文番号が他にもあれば、下に線を引く。色は注文日ごと（v1.13.2） */
+  const same = no ? (orderCount.get(no) || 0) : 0;
+  const col  = same >= 2 ? orderColor(p.orderUrl) : "";
   return `<td class="td-ourl">
-  <div class="ourl-wrap">
+  <div class="ourl-wrap${col ? " same-order" : ""}"${col ? ` style="--order-c:${esc(col)}"` : ""}
+       ${same >= 2 ? `title="同じ注文がほかに${same - 1}件あります（${esc(orderDay(p.orderUrl))}の注文）"` : ""}>
     <input class="ourl-in" type="text" value="${esc(p.orderUrl || "")}"
            data-pickourl="${esc(key)}" placeholder="注文URL / 注文番号"
            title="${esc(p.orderUrl || "注文URL（注文番号だけでも可）")}">
