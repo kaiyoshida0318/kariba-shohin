@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T02:06:50.060Z",
+  "updatedAt": "2026-12-24T02:07:57.701Z",
   "fields": [
     {
       "key": "rival",
@@ -1293,6 +1293,25 @@
           "checkedAt": "2026-12-24",
           "picks": [
             {
+              "id": "itm_vniuxl69cjd",
+              "addedAt": "2026-12-24",
+              "title": "ネックレス チェーン",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/seiyainternational/sen-001/?s-id=rk_shop_pc_rnkInShop",
+              "imageAmazon": "",
+              "imageRakuten": "https://shop.r10s.jp/seiyainternational/cabinet/biiino/item/main-image/20221209223958_1.jpg",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_r7j8c4i7wk6",
               "addedAt": "2026-12-24",
               "title": "フェイクピアス",
@@ -1332,7 +1351,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-24T02:06:45.654Z"
+          "updatedAt": "2026-12-24T02:07:53.017Z"
         },
         {
           "id": "itm_jdss6dia9y8",
