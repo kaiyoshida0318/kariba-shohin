@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.12.0";
+const VERSION   = "1.12.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -635,6 +635,7 @@ function logText() {
     `保存先: ${cfg.owner || "(未設定)"}/${cfg.repo || "(未設定)"} @ ${cfg.branch || "-"}  トークン:${cfg.pat ? "あり" : "なし"}`,
     `タブ: ${view}  未保存:${dirty ? "あり" : "なし"}`,
     `件数: ${SECTIONS.filter((x) => !isAdded(x.key)).map((x) => `${x.label}=${itemsOf(x.key).length}`).join(" / ")} / 商品=${allPicks().length}`,
+    `データ: ${dataKB()}KB（うち埋め込み画像 ${imgKB()}KB / ${imgCount()}枚）`,
     `画面: ${window.innerWidth}x${window.innerHeight}  ${navigator.userAgent}`,
     "────────────────────────────",
   ].join("\n");
@@ -4151,7 +4152,35 @@ function removeById(key, id) {
 /* =========================================================
    GitHub（Contents API）
    ========================================================= */
-const b64encode = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
+/* バイト列を文字に直してから btoa に渡す。
+   String.fromCharCode(...bytes) と一度に展開すると、引数が多すぎて
+   「Maximum call stack size exceeded」で落ちる。データが100KBほどで起きていた（v1.12.1で修正）。
+   32KBずつ小分けにして渡せば、いくら大きくなっても落ちない。 */
+const B64_CHUNK = 0x8000;
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += B64_CHUNK) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + B64_CHUNK));
+  }
+  return btoa(bin);
+}
+/* いまのデータの大きさ（KB）。ログと保存の記録に出す */
+const dataKB = () => Math.round(new TextEncoder().encode(JSON.stringify(data)).length / 1024);
+/* data: で始まる画像（ファイルから入れたもの）だけ数える。URLで持っているものは軽い */
+function embeddedImgs() {
+  const out = [];
+  for (const r of allPicks()) {
+    for (const k of ["refImage", "imageAmazon", "imageRakuten"]) {
+      const v = r.p[k] || "";
+      if (v.startsWith("data:")) out.push(v.length);
+    }
+    for (const o of (r.p.suppliers || [])) if ((o.img || "").startsWith("data:")) out.push(o.img.length);
+  }
+  return out;
+}
+const imgCount = () => embeddedImgs().length;
+const imgKB    = () => Math.round(embeddedImgs().reduce((t, n) => t + n, 0) / 1024);
 const b64decode = (b64) =>
   new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 
@@ -4253,7 +4282,7 @@ async function saveToGitHub(auto = false) {
     saveErr = ""; saveFails = 0;
     savedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
     dirty = false; dirtySince = 0;
-    logLine("保存", `GitHubに保存（${auto ? "自動" : "手動"}）商品=${allPicks().length}件`);
+    logLine("保存", `GitHubに保存（${auto ? "自動" : "手動"}）商品=${allPicks().length}件 ${dataKB()}KB`);
     if (!auto) toast("GitHubに保存しました");
     holdSave = false;                                          // 自動保存を再開（v1.6.4）
     if (heldMoves.size) { heldMoves.clear(); renderAll(); }   // ここで行がタブを移る（v1.6.0）
