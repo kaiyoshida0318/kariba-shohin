@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T02:20:36.949Z",
+  "updatedAt": "2026-12-24T02:21:41.509Z",
   "fields": [
     {
       "key": "rival",
@@ -1293,6 +1293,25 @@
           "checkedAt": "2026-12-24",
           "picks": [
             {
+              "id": "itm_g8qvuw3r0cn",
+              "addedAt": "2026-12-24",
+              "title": "ネックレス メンズ シンプル",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/seiyainternational/sen-003/?s-id=rk_shop_pc_rnkInShop",
+              "imageAmazon": "",
+              "imageRakuten": "https://image.rakuten.co.jp/seiyainternational/cabinet/biiino/item/s-image/20211108175528_1_1.jpg",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_18ld15spal1",
               "addedAt": "2026-12-24",
               "title": "指輪 メンズ リング",
@@ -1437,7 +1456,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-24T02:20:32.551Z"
+          "updatedAt": "2026-12-24T02:21:37.032Z"
         },
         {
           "id": "itm_jdss6dia9y8",
