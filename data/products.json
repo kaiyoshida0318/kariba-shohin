@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-23T07:57:15.355Z",
+  "updatedAt": "2026-12-24T01:49:11.699Z",
   "fields": [
     {
       "key": "rival",
@@ -450,40 +450,58 @@
     "amazon": {
       "items": [
         {
+          "id": "itm_h8d7y2xjjzz",
+          "name": "ジュエリー・アクセサリー > メンズジュエリー・アクセサリー",
+          "category": "",
+          "image": "https://m.media-amazon.com/images/I/61bR9zZGkmL._AC_SX679_.jpg",
+          "url": "",
+          "urlAmazon": "https://www.amazon.co.jp/gp/bestsellers/fashion/86246051/ref=zg_bs_nav_fashion_2_2230005051",
+          "urlRakuten": "https://ranking.rakuten.co.jp/daily/407326/",
+          "checkNote": "",
+          "checkedAt": "2026-12-24",
+          "picks": [],
+          "createdAt": "2026-12-24T01:47:49.631Z",
+          "updatedAt": "2026-12-24T01:49:07.251Z",
+          "modes": {},
+          "nameAmazon": "メンズアクセサリー"
+        },
+        {
           "id": "itm_48sn2hx7viw",
           "name": "ダイエット・健康  >  健康グッズ  >  安眠グッズ  >  いびき関連グッズ",
-          "category": "",
+          "category": "未分類",
           "image": "https://images-fe.ssl-images-amazon.com/images/I/81IKjZTMhCL._AC_UL600_SR600,400_.jpg",
           "url": "",
           "urlAmazon": "https://www.amazon.co.jp/gp/bestsellers/hpc/4159909051/ref=zg_bs_nav_hpc_2_169911011",
           "urlRakuten": "https://ranking.rakuten.co.jp/daily/208203/",
+          "nameAmazon": "睡眠対策・いびき軽減",
+          "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-23",
           "picks": [
             {
               "id": "itm_wjq2i3lai4g",
               "addedAt": "2026-12-23",
-              "title": "いびき防止サポーター",
               "urlAmazon": "https://www.amazon.co.jp/%E3%80%90%E7%9D%A1%E7%9C%A0%E5%B0%82%E9%96%80%E5%AE%B6%E7%9B%A3%E4%BF%AE%E3%80%91%E3%81%84%E3%81%B3%E3%81%8D%E9%98%B2%E6%AD%A2%E3%82%B0%E3%83%83%E3%82%BA-%E3%81%84%E3%81%B3%E3%81%8D%E9%98%B2%E6%AD%A2%E3%82%B5%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%BC-%E9%A1%8E%E5%9B%BA%E5%AE%9A%E3%83%99%E3%83%AB%E3%83%88-%E3%81%84%E3%81%B3%E3%81%8D%E5%AF%BE%E7%AD%96-%E5%BF%AB%E7%9C%A0%E3%82%B5%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%BC/dp/B0HPFRXMJP/ref=zg_bs_g_4159909051_d_sccl_25/358-4793265-5585447?psc=1",
               "urlRakuten": "",
-              "imageAmazon": "https://m.media-amazon.com/images/I/716lToyfOUL._AC_SL1500_.jpg",
-              "imageRakuten": "",
               "suppliers": [],
               "urlSupplier": "",
-              "refImage": "",
-              "sales30": "",
               "memo": "",
+              "orderUrl": "",
+              "refImage": "",
+              "imageAmazon": "https://m.media-amazon.com/images/I/716lToyfOUL._AC_SL1500_.jpg",
+              "imageRakuten": "",
+              "modes": {},
+              "title": "いびき防止サポーター",
               "check": "before",
               "buy": "before",
+              "sales30": "",
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
             }
           ],
           "createdAt": "2026-12-23T07:54:59.288Z",
-          "updatedAt": "2026-12-23T07:57:10.950Z",
-          "modes": {},
-          "nameAmazon": "睡眠対策・いびき軽減"
+          "updatedAt": "2026-12-23T07:57:10.950Z"
         },
         {
           "id": "itm_9e836ardncz",
