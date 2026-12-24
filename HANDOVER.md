@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.13.3**
+最終更新: 2026-12-23 / 現行版 **v1.13.4**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.13.3.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-full-v1.13.4.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.13.3.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.13.4.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -790,7 +790,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.13.0 「⚖ 買付の振り分け」ボタン（一度使ったので v1.13.1 で廃止）
 - v1.13.1 赤にしたら自動で買付不可／注文番号だけでも飛べる／30日販売数を商品側から外した
 - v1.13.2 商品側の行をいつでも打てるように／操作列に3つまとめる／注文のまとまりに線／楽天URLの掃除
-- **v1.13.3 本当に変えたときだけ「未保存」に／URLセルの並びを整理（最新）**
+- v1.13.3 本当に変えたときだけ「未保存」に／URLセルの並びを整理
+- **v1.13.4 削除をモーダルの中へ（確認つき）（最新）**
 
 ---
 
@@ -1004,8 +1005,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.13.3.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.13.3.zip` … 検証用の Playwright スクリプト
+- `shohin-junkai-full-v1.13.4.zip` … 全ファイル。これが唯一の正
+- `shohin-junkai-tests-v1.13.4.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1274,3 +1275,16 @@ v1.13.0 の一括ボタン（`btnRebuild` / `planRebuild` / `runRebuild`）は�
 `.url-cell` は 772行目で `flex-wrap:wrap` が指定されているので、
 **打ち消さないと「↗」が下の段へ回ってしまう**（`flex-wrap:nowrap` を後から当てている）。
 `p_surl` には `min: 142` を付けた。下の段に2つ並ぶので、これより細いと札が切れる。
+
+
+### v1.13.4 削除をモーダルの中へ
+操作列から ✕ を外し、仕入れ先モーダルの右上・閉じる ✕ の左に
+「🗑 この商品を削除」を置いた（`#supDel`）。めったに使わないものを、
+行の中の押しやすい場所から外すのが狙い。
+
+**元は一発で消えていた**（確認なし）。`delPick(key)` に切り出して、
+必ず `confirm()` で商品名を見せてからにした。「いいえ」ならモーダルは開いたまま。
+`supKey` が無いとき（どの商品か分からないとき）はボタン自体を出さない。
+
+一覧タブの中の「チェックした商品」の ✕ は残してある（あちらは拾った直後に消す場面があるため）。
+そちらも `delPick()` を通るので、確認が出るようになった。

@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.13.3";
+const VERSION   = "1.13.4";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -965,6 +965,21 @@ function paintSupRef() {
   if (cl) cl.onclick = () => { supRef = ""; supDirty = true; $("supRefUrl").value = ""; paintSupRef(); supCommit(true); };
 }
 
+/* 商品を1件消す。元は一発で消えていたので、必ず一度きく（v1.13.4） */
+function delPick(key) {
+  const at = locatePick(key);
+  if (!at) return false;
+  const name = at.p.title || at.p.urlAmazon || at.p.urlRakuten || "（名前なし）";
+  if (!confirm(`この商品を削除します。元に戻せません。\n\n${name}`)) return false;
+  at.it.picks = at.it.picks.filter((x) => x.id !== at.p.id);
+  at.it.updatedAt = nowIso();
+  editPicks.delete(key);
+  upsert(at.sec, at.it);
+  logLine("削除", `商品を削除: ${name}`);
+  toast("商品を削除しました");
+  return true;
+}
+
 /* ---------- ライバル状況に合わせて買付を決める（v1.13.1） ----------
    楽天ライバル状況を赤系（激戦・売れそうにない など）にしたら、
    その場で買付を「買付不可」にする。赤から戻したら「買付前」に戻す。
@@ -1080,6 +1095,9 @@ function openSupFor(key) {
   showSupModal(supList(at.p));
 }
 function showSupModal(list) {
+  /* どの商品か分かっているときだけ、削除を出す（v1.13.4） */
+  const del = $("supDel");
+  if (del) del.hidden = !supKey;
   supDirty = false;
   paintSupRef();
   paintSupHead();
@@ -2792,14 +2810,7 @@ function renderBody() {
   });
 
   root.querySelectorAll("[data-pickdel]").forEach((b) => {
-    b.onclick = () => {
-      const at = locatePick(b.dataset.pickdel);
-      if (!at) return;
-      at.it.picks = at.it.picks.filter((x) => x.id !== at.p.id);
-      at.it.updatedAt = nowIso();
-      editPicks.delete(b.dataset.pickdel);
-      upsert(at.sec, at.it);
-    };
+    b.onclick = () => delPick(b.dataset.pickdel);
   });
 
   root.querySelectorAll("[data-pickmemo]").forEach((t) => {
@@ -3173,7 +3184,6 @@ function addedRow(r) {
               title="ライバルの形状画像と仕入れ先を開く">モーダル</button>
       <button class="btn btn-add btn-xs row-save" data-picksave="${esc(key)}"
               title="この行の変更を保存します">保存</button>
-      <button class="icon-btn" data-pickdel="${esc(key)}" title="削除">✕</button>
     </div></td>`,
   } : {
     a_src:   srcCell,
@@ -5105,6 +5115,13 @@ function bind() {
   /* 仕入れ先URLを複数入れるモーダル（v0.98.0） */
   $("supClose").onclick  = () => closeSupModal();
   $("supOk").onclick     = applySupModal;
+  $("supDel").onclick    = () => {
+    const key = supKey;
+    if (!key) return;
+    if (!delPick(key)) return;          // 「いいえ」なら開いたまま
+    supTarget = null; supDirty = false; supKey = null;
+    $("supModal").hidden = true;
+  };
   /* 閉じたあと、そのままGitHubへ上げる（v1.12.2）。
      ステータスを触ったあとで自動保存を止めているときでも、ここから上げられる。 */
   $("supSaveOk").onclick = async () => {
