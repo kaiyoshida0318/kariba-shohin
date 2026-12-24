@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T05:16:40.925Z",
+  "updatedAt": "2026-12-24T05:16:43.044Z",
   "fields": [
     {
       "key": "rival",
@@ -1107,9 +1107,14 @@
                   "url": "https://detail.1688.com/offer/680941362577.html?spm=a26352.13672862.offerlist.8.44987c04hZGS37&cosite=-&tracelog=p4p&_p_isad=1&clickid=d22042cc44c94f9989344cfa49f3ef4c&sessionid=72cfe8d21dba48be96ec6c60c86a303b&sourceId=V1-208034e2a3af9d3d7791003f78b66481-S02",
                   "img": "",
                   "memo": ""
+                },
+                {
+                  "url": "https://detail.1688.com/offer/1072445055014.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+                  "img": "",
+                  "memo": ""
                 }
               ],
-              "urlSupplier": "https://detail.1688.com/offer/680941362577.html?spm=a26352.13672862.offerlist.8.44987c04hZGS37&cosite=-&tracelog=p4p&_p_isad=1&clickid=d22042cc44c94f9989344cfa49f3ef4c&sessionid=72cfe8d21dba48be96ec6c60c86a303b&sourceId=V1-208034e2a3af9d3d7791003f78b66481-S02",
+              "urlSupplier": "https://detail.1688.com/offer/680941362577.html?spm=a26352.13672862.offerlist.8.44987c04hZGS37&cosite=-&tracelog=p4p&_p_isad=1&clickid=d22042cc44c94f9989344cfa49f3ef4c&sessionid=72cfe8d21dba48be96ec6c60c86a303b&sourceId=V1-208034e2a3af9d3d7791003f78b66481-S02\nhttps://detail.1688.com/offer/1072445055014.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
               "orderUrl": "",
               "refImage": "",
@@ -1126,7 +1131,7 @@
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-24T05:16:36.464Z"
+          "updatedAt": "2026-12-24T05:16:42.634Z"
         },
         {
           "id": "itm_z3q7p368bm7",
