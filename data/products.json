@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T02:09:14.928Z",
+  "updatedAt": "2026-12-24T02:10:06.917Z",
   "fields": [
     {
       "key": "rival",
@@ -1293,6 +1293,25 @@
           "checkedAt": "2026-12-24",
           "picks": [
             {
+              "id": "itm_jzmhf4rc4u0",
+              "addedAt": "2026-12-24",
+              "title": "シルバー925 ピアス メンズ",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/seiyainternational/sep-0006/?s-id=rk_shop_pc_rnkInShop",
+              "imageAmazon": "",
+              "imageRakuten": "https://shop.r10s.jp/seiyainternational/cabinet/biiino/item/main-image/20211108185329_1.jpg",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_qqar6zjb0a9",
               "addedAt": "2026-12-24",
               "title": "フェイクピアス",
@@ -1370,7 +1389,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-24T02:09:10.449Z"
+          "updatedAt": "2026-12-24T02:10:03.000Z"
         },
         {
           "id": "itm_jdss6dia9y8",
