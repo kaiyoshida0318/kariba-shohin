@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.13.0";
+const VERSION   = "1.13.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -295,6 +295,13 @@ function normCols(raw) {
   if (!out.mig.surl) {
     for (const g of COL_GROUPS) out.hide[g] = out.hide[g].filter((k) => k !== "p_rurl");
     out.mig.surl = true;
+  }
+  /* v1.13.1: 商品側（追加した商品・買付予定・仕入れ確定・買付済）から「30日販売数」を一度だけ隠す。
+     列そのものは残してあるので、「↔ 幅調整」の下に出る「隠している列」から戻せる。
+     一覧タブの中の「チェックした商品」は、拾うときに書く欄なのでそのまま。 */
+  if (!out.mig.hideSales) {
+    if (!out.hide.added.includes("a_sales")) out.hide.added.push("a_sales");
+    out.mig.hideSales = true;
   }
   return out;
 }
@@ -921,61 +928,29 @@ function paintSupRef() {
   if (cl) cl.onclick = () => { supRef = ""; supDirty = true; $("supRefUrl").value = ""; paintSupRef(); supCommit(true); };
 }
 
-/* ---------- 買付の振り分け直し（v1.13.0） ----------
-   楽天ライバル状況の色を見て、買付前 ⇄ 買付不可 を付け直す。
+/* ---------- ライバル状況に合わせて買付を決める（v1.13.1） ----------
+   楽天ライバル状況を赤系（激戦・売れそうにない など）にしたら、
+   その場で買付を「買付不可」にする。赤から戻したら「買付前」に戻す。
 
    触るのは「買付前」と「買付不可」の2つだけ。
    買付予定・仕入れ確定・買付済は進んでいるので触らない。
    スキップ（ピンク）も、わざわざ選んだものなので触らない。
    値を決め打ちにすると項目管理で足した選択肢が漏れるので、
    先頭かどうか・色が何かで決める（v1.5.0からの決まりごと）。 */
-function planRebuild() {
-  if (!hasField("rival") || !hasField("buy")) return null;
+function autoBuyFromRival(p) {
+  if (!hasField("buy") || !hasField("rival")) return null;
   const buys  = stList("buy");
   const first = buys[0];                                  // 先頭＝買付前
   const ng    = buys.find((o) => o.color === "red");      // 赤＝買付不可（ピンクのスキップとは別）
   if (!first || !ng || first.v === ng.v) return null;
-  const toNg = [], toFirst = [];
-  for (const r of allPicks()) {
-    const cur = pickVal(r.p, "buy");
-    if (cur !== first.v && cur !== ng.v) continue;        // 進んでいるもの・スキップは触らない
-    const rv  = stList("rival").find((o) => o.v === pickVal(r.p, "rival"));
-    const red = Boolean(rv && NG_COLORS.has(rv.color));
-    if (red  && cur !== ng.v)    toNg.push({ r, was: rv });
-    if (!red && cur === ng.v) toFirst.push({ r, was: rv });
-  }
-  return { first, ng, toNg, toFirst };
-}
-
-function runRebuild() {
-  const plan = planRebuild();
-  if (!plan) { toast("「楽天ライバル状況」と「買付」の項目が要ります", true); return; }
-  const { first, ng, toNg, toFirst } = plan;
-  if (!toNg.length && !toFirst.length) { toast("付け直すものはありませんでした"); return; }
-
-  const naming = (list) => {
-    const c = {};
-    list.forEach((x) => { const k = x.was?.label || "（未選択）"; c[k] = (c[k] || 0) + 1; });
-    return Object.entries(c).map(([k, n]) => `${k} ${n}`).join("・");
-  };
-  const lines = [
-    "楽天ライバル状況の色をもとに、買付を付け直します。",
-    "",
-    toNg.length    ? `「${ng.label}」にする: ${toNg.length}件（${naming(toNg)}）` : "",
-    toFirst.length ? `「${first.label}」に戻す: ${toFirst.length}件（${naming(toFirst)}）` : "",
-    "",
-    "買付予定・仕入れ確定・買付済・スキップには触りません。",
-    "よろしいですか？",
-  ].filter((x) => x !== null).join("\n");
-  if (!confirm(lines)) return;
-
-  const now = nowIso();
-  toNg.forEach((x)    => { setPickVal(x.r.p, "buy", ng.v);    x.r.item.updatedAt = now; });
-  toFirst.forEach((x) => { setPickVal(x.r.p, "buy", first.v); x.r.item.updatedAt = now; });
-  persistLocal(); markDirty(true); renderAll();
-  const msg = `買付を付け直しました（${ng.label} ${toNg.length}件 / ${first.label} ${toFirst.length}件）`;
-  logLine("振り分け", msg);
-  toast(msg);
+  const cur = pickVal(p, "buy");
+  if (cur !== first.v && cur !== ng.v) return null;       // 進んでいるもの・スキップは触らない
+  const rv  = stList("rival").find((o) => o.v === pickVal(p, "rival"));
+  const red = Boolean(rv && NG_COLORS.has(rv.color));
+  const want = red ? ng : first;
+  if (cur === want.v) return null;
+  setPickVal(p, "buy", want.v);
+  return want;
 }
 
 /* ---------- 画像を決めた大きさ以内に収める（v1.12.1） ----------
@@ -1134,6 +1109,18 @@ const weeklyFix = (secKey, field, v) =>
    {id} … 1688の商品ID / {url} … 仕入れ先URLそのもの（どちらもURLエンコード済み） */
 const RAKU_ITEM_DEF   = "https://www.rakumart.com/ProductDetails?goods_id={id}&fromPlatform=1688";
 const RAKU_SEARCH_DEF = "https://www.rakumart.com/CommoditySearch?keyword={url}";
+/* 注文URL欄に注文番号だけを入れても飛べるようにする（v1.13.1）。
+   例: 2026122413273982-2147 → https://www.rakumart.com/OrderDetails?order_sn=2026122413273982-2147 */
+const RAKU_ORDER_DEF  = "https://www.rakumart.com/OrderDetails?order_sn={sn}";
+/* 注文番号らしい形（数字と、あれば -数字）。URLや日本語は通さない */
+const isOrderNo = (v) => /^[0-9]{6,}(-[0-9]+)?$/.test(String(v || "").trim());
+function orderLink(v) {
+  const t = String(v || "").trim();
+  if (!t) return "";
+  if (/^https?:\/\//i.test(t)) return t;                 // URLを貼られたらそのまま
+  if (!isOrderNo(t)) return "";                          // それ以外は飛び先にしない
+  return (cfg.rakuOrder || RAKU_ORDER_DEF).replace(/\{sn\}/g, encodeURIComponent(t));
+}
 
 function offerId1688(u) {
   const m = String(u || "").match(/1688\.com\/offer\/(\d+)/i);
@@ -1153,6 +1140,11 @@ function rakuTry() {
   const out = $("cRakuOut"); if (!out) return;
   const u = $("cRakuTry").value.trim();
   if (!u) { out.textContent = "—"; return; }
+  if (isOrderNo(u)) {                       // 注文番号を入れられたとき
+    out.textContent = `注文番号 ${u} → ` +
+      $("cRakuOrder").value.trim().replace(/\{sn\}/g, encodeURIComponent(u));
+    return;
+  }
   const id  = offerId1688(u);
   const tpl = id ? $("cRakuItem").value.trim() : $("cRakuSearch").value.trim();
   const to  = tpl.replace(/\{id\}/g, encodeURIComponent(id)).replace(/\{url\}/g, encodeURIComponent(u));
@@ -2269,7 +2261,6 @@ function renderToolbar() {
   $("btnWidth").classList.toggle("on", widthMode);
   /* ジャンル名を自動で入れられるタブ（ランキング2つ）だけに出す */
   $("btnGenreAll").hidden = !autoGenreTab(view);
-  $("btnRebuild").hidden  = !(s.kind === "added" && hasField("rival") && hasField("buy"));
   if (!genreAllBusy) paintGenreAllBtn();
 
   const seg = (k, label, cnt, on) =>
@@ -2728,7 +2719,11 @@ function renderBody() {
     const go = inp.parentElement.querySelector(".ourl-go");
     const sync = () => {
       const u = inp.value.trim();
-      go.href = u || "#"; go.classList.toggle("off", !u); inp.title = u || "注文URL";
+      const to = orderLink(u);                 // 注文番号だけならラクマートの注文ページを組み立てる
+      go.href = to || "#";
+      go.classList.toggle("off", !to);
+      go.title = to ? "開く: " + to : (u ? "注文URLか注文番号を入れてください" : "注文URL");
+      inp.title = u || "注文URL（注文番号だけでも可）";
     };
     inp.oninput = sync;
     inp.onchange = () => {
@@ -2770,6 +2765,8 @@ function renderBody() {
         setPickVal(at.p, field, v);
         at.it.updatedAt = nowIso();
         holdSave = true;              // 押してもらうまでプッシュしない（v1.6.4）
+        /* ライバル状況を赤系にしたら、買付も「買付不可」に合わせる（v1.13.1） */
+        const auto = field === "rival" ? autoBuyFromRival(at.p) : null;
         persistLocal(); markDirty(true);
         noteMove(`${id}|${pid}`, at.p, btn);
         const cur = list.find((o) => o.v === v) || list[0];
@@ -2777,6 +2774,16 @@ function renderBody() {
         btn.title = cur.label;
         btn.querySelector(".st-lb").textContent = twoLine(cur.label);
         const row = btn.closest("tr");
+        if (auto) {                                  // 同じ行の買付のボタンも描き直す
+          const bb = row?.querySelector(`[data-pickstatus$="|buy"]`);
+          if (bb) {
+            bb.className = "st-sel " + auto.cls;
+            bb.title = auto.label;
+            bb.querySelector(".st-lb").textContent = twoLine(auto.label);
+            noteMove(`${id}|${pid}`, at.p, bb);       // 行き先が変わるなら、その札も付け替える
+          }
+          toast(`買付を「${auto.label}」にしました`);
+        }
         if (row) {                                   // 選び直した直後は描き直さないので、ここで色を当てる
           const t = pickTone(at.p);
           row.classList.toggle("pk-ng",   t === "ng");
@@ -3606,13 +3613,18 @@ const detailCell = (key) => `<td class="td-detail">
           title="ライバルの形状画像と仕入れ先を開く">確認</button></td>`;
 /* 注文URL（v1.8.0）。打てる入力欄のまま、入っていれば右の ↗ で開ける。
    表編集を待たずに、上から順にタブで降りながら貼っていける。 */
-const ourlCell = (p, key) => `<td class="td-ourl">
+const ourlCell = (p, key) => {
+  const go = orderLink(p.orderUrl);
+  return `<td class="td-ourl">
   <div class="ourl-wrap">
-    <input class="ourl-in" type="url" value="${esc(p.orderUrl || "")}"
-           data-pickourl="${esc(key)}" placeholder="注文URLを貼る" title="${esc(p.orderUrl || "注文URL")}">
-    <a class="ourl-go${p.orderUrl ? "" : " off"}" href="${esc(p.orderUrl || "#")}"
-       target="_blank" rel="noopener noreferrer" title="注文URLを開く" tabindex="-1">↗</a>
+    <input class="ourl-in" type="text" value="${esc(p.orderUrl || "")}"
+           data-pickourl="${esc(key)}" placeholder="注文URL / 注文番号"
+           title="${esc(p.orderUrl || "注文URL（注文番号だけでも可）")}">
+    <a class="ourl-go${go ? "" : " off"}" href="${esc(go || "#")}"
+       target="_blank" rel="noopener noreferrer"
+       title="${esc(go ? "開く: " + go : "注文URLか注文番号を入れてください")}" tabindex="-1">↗</a>
   </div></td>`;
+};
 const ourlEditCell = (p) => `<td class="td-ourl">
   <input class="input-sm pe-ourl" type="url" data-pf="orderUrl"
          value="${esc(p.orderUrl || "")}" placeholder="注文URL"></td>`;
@@ -4700,6 +4712,7 @@ function openCfg() {
   $("cAmzTag").value  = cfg.amazonTag || "";
   $("cRakuItem").value   = cfg.rakuItem   || RAKU_ITEM_DEF;
   $("cRakuSearch").value = cfg.rakuSearch || RAKU_SEARCH_DEF;
+  $("cRakuOrder").value  = cfg.rakuOrder  || RAKU_ORDER_DEF;
   rakuTry();
   $("cProxy").placeholder = DEFAULT_PROXIES[0];
   $("cAutoSave").checked = cfg.autoSave !== false;
@@ -4780,6 +4793,7 @@ function readCfgForm() {
     /* 既定と同じなら持たない。あとで既定を直したときに、そちらが効くように */
     rakuItem:         ($("cRakuItem").value.trim()   === RAKU_ITEM_DEF   ? "" : $("cRakuItem").value.trim()),
     rakuSearch:       ($("cRakuSearch").value.trim() === RAKU_SEARCH_DEF ? "" : $("cRakuSearch").value.trim()),
+    rakuOrder:        ($("cRakuOrder").value.trim()  === RAKU_ORDER_DEF  ? "" : $("cRakuOrder").value.trim()),
     autoSave:         $("cAutoSave").checked,
   };
 
@@ -4899,12 +4913,12 @@ function bind() {
     if (widthMode) toast("表の下で幅・揃え・ロックを調整できます");
   };
   $("btnLog").onclick   = openLog;
-  $("btnRebuild").onclick = runRebuild;
   /* ラクマートの飛び先を、設定画面でその場で確かめられるようにする（v1.7.0） */
-  ["cRakuItem", "cRakuSearch", "cRakuTry"].forEach((k) => { $(k).oninput = rakuTry; });
+  ["cRakuItem", "cRakuSearch", "cRakuOrder", "cRakuTry"].forEach((k) => { $(k).oninput = rakuTry; });
   $("cRakuReset").onclick = () => {
     $("cRakuItem").value   = RAKU_ITEM_DEF;
     $("cRakuSearch").value = RAKU_SEARCH_DEF;
+    $("cRakuOrder").value  = RAKU_ORDER_DEF;
     rakuTry();
   };
   $("sbSave").onclick   = async () => {
