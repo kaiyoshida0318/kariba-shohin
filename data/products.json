@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T07:33:15.262Z",
+  "updatedAt": "2026-12-24T07:36:44.441Z",
   "fields": [
     {
       "key": "rival",
@@ -669,7 +669,7 @@
               "modes": {},
               "title": "Garminケーブルナイロン",
               "check": "after",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "1230",
               "rival": "o_9rscsw",
               "quality": "high",
@@ -698,7 +698,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-24T06:15:30.942Z"
+          "updatedAt": "2026-12-24T07:36:42.686Z"
         },
         {
           "id": "itm_l7plowx4grx",
@@ -1875,6 +1875,9 @@
       "items": []
     },
     "bought": {
+      "items": []
+    },
+    "allpicks": {
       "items": []
     }
   }
