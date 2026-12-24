@@ -1,6 +1,6 @@
 # セットアップ手順
 
-リポジトリ `shohin-junkai`（Public）+ GitHub Pages で公開する構成。
+リポジトリ `kariba-shohin`（Public）+ GitHub Pages で公開する構成。
 Publicなので中身は誰でも見られる。非公開にしたい情報は書かないこと。
 
 ---
@@ -33,7 +33,7 @@ data/products.json
 3. **Save**（初回は1〜2分かかる）
 
 ```
-https://kaiyoshida0318.github.io/shohin-junkai/
+https://kaiyoshida0318.github.io/kariba-shohin/
 ```
 
 ---
@@ -44,9 +44,9 @@ https://kaiyoshida0318.github.io/shohin-junkai/
 
 1. https://github.com/settings/personal-access-tokens/new
 2. 入力する
-   - **Token name**: `shohin-junkai`
+   - **Token name**: `kariba-shohin`
    - **Expiration**: 1年など
-   - **Repository access**: **Only select repositories** → `shohin-junkai`
+   - **Repository access**: **Only select repositories** → `kariba-shohin`
    - **Repository permissions** → **Contents** を **Read and write**
      （`Metadata: Read-only` が自動で付くのはそのまま。他はNo access）
 3. **Generate token** → 表示された `github_pat_…` をその場でコピー
@@ -62,7 +62,7 @@ https://kaiyoshida0318.github.io/shohin-junkai/
 1. Pages のURLを開く
 2. 右上 **⚙️ 設定**
    - オーナー: `kaiyoshida0318`
-   - リポジトリ: `shohin-junkai`
+   - リポジトリ: `kariba-shohin`
    - ブランチ: `main`
    - Personal Access Token: コピーしたもの
 3. **⤓ GitHubから読み込む** →「読み込み完了」が出れば疎通OK
@@ -108,39 +108,78 @@ AmazonアソシエイトのトラッキングID（`yourname-22` の形）を持�
 
 ---
 
-## 付録: リポジトリ名を変えたとき（`kataban-kakunin` → `shohin-junkai`）
+## ⚠️ アプリを更新するとき（いちばん大事）
 
-**実施済み（2026-12）。** GitHubのリネームは中身を作り直さなくてよく、コミット履歴もIssueもそのまま引き継がれる。
+zipを展開してGitHubへアップロードするときは、**`data/` フォルダを絶対に上げないこと。**
+`data/products.json` が集めた商品そのもので、上書きすると**その日のぶんが消える。**
+
+> 2026-12-24 に実際に起きた。渡していたzipに古い `data/products.json` が入っていて、
+> アップロードのたびに 41件 → 15件 に戻っていた。
+> そのあとアプリが自動保存で書き戻すので一見直るが、
+> **別の端末が古い内容を持っていると、そちらで上書きされて消える。**
+
+### 安全なアップロードの手順
+
+1. アップロードするのは **`index.html` / `app.js` / `style.css` / `logo.png` / `favicon.png` と `*.md` だけ**
+2. `data/` は触らない（zipにもう入っていない。v1.15.3以降）
+3. 上げたあと、アプリを開いて **⤓ GitHubから読み込む** → 件数が合っているか見る
+
+万一上書きしてしまったら、GitHubの **Commits** から1つ前の
+`Update data/products.json (N items)` を開いて復元できる（履歴は残っている）。
+
+---
+
+## 付録: リポジトリ名を変えたとき（`shohin-junkai` → `kariba-shohin`）
+
+名前を変えるのは **GitHubのリポジトリの Settings** です。アプリ側では変えられません。
+中身を作り直す必要はなく、コミット履歴もそのまま引き継がれます。
 
 > ⚠️ **旧名でもアクセスできてしまうので注意。** GitHubはリネーム後も旧名からの転送を残すため、
-> `kataban-kakunin` で clone も API も通ってしまう（同じコミットが返る）。
+> `shohin-junkai` で clone も API も通ってしまう（同じコミットが返る）。
 > 「旧名で動いた＝まだリネームしていない」ではない。**今の名前は Settings → General で確かめること。**
 
-1. リポジトリの **Settings → General** → いちばん上の **Repository name** を `shohin-junkai` に → **Rename**
-2. **Pages のURLが変わる。** ブックマークを取り直すこと
+### 1. GitHubで名前を変える
 
-   ```
-   旧: https://kaiyoshida0318.github.io/kataban-kakunin/
-   新: https://kaiyoshida0318.github.io/shohin-junkai/
-   ```
+`https://github.com/kaiyoshida0318/shohin-junkai` を開く
+→ 上のタブの **Settings** → **General**（最初に開く画面）
+→ いちばん上の **Repository name** の欄を `kariba-shohin` に書き替える
+→ 右の **Rename** ボタン
 
-   GitHubは旧リポジトリの**ページ**（github.com/…）へのアクセスは新しい方へ転送してくれるが、
-   **Pagesの公開URLの転送はあてにしない**。新しいURLを開き直す。
-   Pages自体の設定（Deploy from a branch / main / root）は引き継がれるので触らなくてよい。
-3. **アプリの ⚙️設定 → リポジトリ を `shohin-junkai` に直して保存**。
-   そのあと **⤓ GitHubから読み込む** で「読み込み完了」が出れば疎通OK。
-   設定はブラウザごと（localStorage）に入っているので、**使っている端末・ブラウザすべてで直す**。
-4. **PATは基本そのままで動く。** fine-grained tokenの対象リポジトリはリポジトリ名ではなく内部IDで
-   紐づいているため、リネームしても選択が外れない。
-   もし 404 が出るようなら https://github.com/settings/personal-access-tokens で
-   該当トークンの **Repository access** を開き、新しい名前で選び直す。
-5. PCにgit cloneしてある場合だけ、転送先を差し替える（Web上でアップロードしているだけなら不要）
+### 2. 公開URLが変わる。ブックマークを取り直す
 
-   ```bash
-   git remote set-url origin https://github.com/kaiyoshida0318/shohin-junkai.git
-   ```
+```
+旧: https://kaiyoshida0318.github.io/shohin-junkai/
+新: https://kaiyoshida0318.github.io/kariba-shohin/
+```
 
-> 旧名 `kataban-kakunin` は**空いた状態になる**。同じ名前で新しいリポジトリを作ると
+GitHubは旧リポジトリの**ページ**（github.com/…）へのアクセスは新しい方へ転送してくれるが、
+**Pagesの公開URLの転送はあてにしない**。新しいURLを開き直す。
+Pages自体の設定（Deploy from a branch / main / root）は引き継がれるので触らなくてよい。
+
+### 3. アプリの保存先を直す
+
+アプリの **⚙️設定 → 💾保存先 → リポジトリ** を `kariba-shohin` に直して保存。
+そのあと **⤓ GitHubから読み込む** で「読み込み完了」が出れば疎通OK。
+
+> 設定はブラウザごと（localStorage）に入っているので、**使っている端末・ブラウザすべてで直すこと。**
+> 直し忘れた端末は、旧名への転送で**読み書きできてしまう**ぶん、気付きにくい。
+
+### 4. PATは基本そのままで動く
+
+fine-grained tokenの対象リポジトリはリポジトリ名ではなく内部IDで紐づいているため、
+リネームしても選択が外れない。
+もし 404 が出るようなら https://github.com/settings/personal-access-tokens で
+該当トークンの **Repository access** を開き、新しい名前で選び直す。
+
+### 5. PCにgit cloneしてある場合だけ
+
+```bash
+git remote set-url origin https://github.com/kaiyoshida0318/kariba-shohin.git
+```
+
+Web上でアップロードしているだけなら不要。
+
+> 旧名 `shohin-junkai` は**空いた状態になる**。同じ名前で新しいリポジトリを作ると
 > GitHubの転送が効かなくなるので、しばらく作らないでおくのが無難。
 
 ---

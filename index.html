@@ -20,7 +20,7 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=5" alt="狩り場商品くん" width="679" height="96">
-      <span class="ver-badge" id="verLabel">v1.15.1</span>
+      <span class="ver-badge" id="verLabel">v1.16.0</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
@@ -49,6 +49,7 @@
     <button class="btn btn-ghost btn-sm" id="btnCols" title="選択肢の文言・色・増減、項目名、行の高さを変える">🏷 項目管理</button>
     <button class="btn btn-ghost btn-sm" id="btnEditMode" title="表の中で直接編集する">✎ 表編集</button>
     <button class="btn btn-ghost btn-sm" id="btnWidth" title="表の下で列の幅・揃えをその場で調整する">↔ 幅調整</button>
+    <button class="btn btn-hot btn-sm" id="btnPickNew" title="狩り場を通さずに、商品を1件その場で足します">＋ 商品追加</button>
     <button class="btn btn-ghost btn-sm" id="btnGenreAll" title="ジャンル名が空（—）の行だけ、URLのページから一括で取り込む">⟳ ジャンル一括取得</button>
     <button class="btn btn-add btn-sm" id="btnNew">＋ 追加</button>
   </div>
@@ -63,8 +64,8 @@
   </div>
 </main>
 
-<!-- ===== メモの小窓（v1.15.1） ===== -->
-<!-- ===== URLを全部見せる吹き出し（v1.15.1） ===== -->
+<!-- ===== メモの小窓（v1.15.3） ===== -->
+<!-- ===== URLを全部見せる吹き出し（v1.15.3） ===== -->
 <div class="url-tip" id="urlTip" hidden></div>
 
 <div class="memo-pop" id="memoPop" hidden>
@@ -387,7 +388,7 @@
 <div class="modal-overlay" id="supModal" hidden>
   <div class="modal modal-sup">
     <div class="modal-head">
-      <h2 class="modal-ttl">ライバルの形状画像と仕入れ先</h2>
+      <h2 class="modal-ttl" id="supTtl">ライバルの形状画像と仕入れ先</h2>
       <span class="pick-hdr-cnt" id="supCnt">0 件</span>
       <span class="sup-saved" id="supSaved"></span>
       <div class="grow"></div>
@@ -395,7 +396,14 @@
               title="この商品を一覧から消します">🗑 この商品を削除</button>
       <button class="icon-btn" id="supClose" title="閉じる">✕</button>
     </div>
-    <div class="sup-body">
+    <!-- 2つの面を行き来する（v1.16.0） -->
+    <div class="sup-tabs" id="supTabs">
+      <button type="button" class="sup-tab on" data-suptab="ref"
+              title="ライバルの形状画像と、仕入れ先URLを並べる面">🥊 形状画像・仕入れ先</button>
+      <button type="button" class="sup-tab" data-suptab="all"
+              title="この商品に登録されている全部の項目を、まとめて打ち替える面">📋 すべての情報</button>
+    </div>
+    <div class="sup-body" data-suppane="ref">
       <section class="sup-ref">
         <div class="sup-head" id="supHead" hidden></div>
         <h3 class="sup-ref-ttl">ライバルの形状画像を入力</h3>
@@ -414,6 +422,7 @@
         <div class="sup-rows" id="supRows"></div>
       </section>
     </div>
+    <div class="sup-all" id="supAll" data-suppane="all" hidden></div>
     <div class="modal-foot">
       <span class="sup-foot-note">入力したそばから保存されます</span>
       <div class="grow"></div>

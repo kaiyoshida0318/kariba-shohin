@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.15.1**
+最終更新: 2026-12-24 / 現行版 **v1.16.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.15.1.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.16.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.15.1.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.0.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -112,6 +112,11 @@ const SECTIONS = [
 ];
 ```
 
+- **`hidden:true` のセクション（v1.16.0）**。`direct`＝「＋ 商品追加」の置き場。
+  タブには出さず（`NAV_SECTIONS()` が `renderNav` で弾く）、`allPicks()` / `locatePick()` /
+  保存・統合など SECTIONS を回る処理にはそのまま乗る。出所の絞り込みには中身があるときだけ出る。
+  **`urlFields: []` なので、`normalize` の「URLが無い行を落とす」条件に `sec.hidden` を足してある。
+  ここを戻すと置き場ごと消える。**
 - **タブを増やすときは SECTIONS に足して、`side` を持つなら SIDES にも1行足す**
   （`{v,label,cls,sec}`。`cls` は `style.css` の `.sd-*` と `.src-side.sd-*` に色を書く）。
   区分ドロップダウン・出所バッジ・出所の絞り込み・`data.sections` は SECTIONS / SIDES から作るので、
@@ -688,6 +693,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 | 巡回タブごとにグループを分けたのに `effWidth` が `"rank"` 固定のままで、幅がどのタブでも同じだった | グループを受け取る引数は既定値まで含めて全部直す。`grep -n '"rank"'` で残りを潰す |
 | 移行処理の中から `normCols()` を呼び直して無限再帰（`Maximum call stack size exceeded`） | 正規化関数の中から自分を呼ばない。必要な処理はインラインで書く |
 | 項目をデータ駆動にした後、`ST_FIELDS` の参照が1つ残って `ReferenceError` | 定数を関数に変えたら `grep -n` で全部潰す。`pageerror` をログに出していれば必ず気づける |
+| **`normalize()` が「URLの無い行」を読むたびに黙って落としていた**。URLを持たない置き場（`direct`）を足したら、読み込みのたびに中の商品ごと消えた | **`normalize` の `.filter()` は毎回の読み込みで効く＝そこに合わないデータは静かに消える。** セクションやデータの形を足したら、必ず `normalize` を2〜3回通す往復テストを書く（`t156.js`） |
+| 同じく `migratePicks()` が **amazon/楽天のURLが無い商品を落としていた**。商品名だけで足した商品が次の読み込みで消える | 落とす条件は「中身が何も無い」まで緩める。**ユーザーが入れられる形は、全部残せること** |
 
 ---
 
@@ -797,7 +804,10 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.14.2 「追加した商品」を「対応前」（色なしだけ）に／いちばん右に「全体」
 - v1.14.3 列名の整理／ラクマートURLは持つのはフル・見せるのは短く／URLに当てると全体が出る
 - v1.15.0 「到着分」の段階とタブを追加／【ショップ】を【狩り場】に
-- **v1.15.1 ロゴを「狩り場商品くん」に差し替え（最新）**
+- v1.15.1 ロゴを「狩り場商品くん」に差し替え
+- v1.15.2 名前を `kariba-shohin` に揃えた
+- v1.15.3 zipに入っていた `data/` を外した（データ消失の原因）／件数チェックを締めた
+- **v1.16.0 「＋ 商品追加」（狩り場を通さず直に足す）／モーダルを2面にして全情報を編集できるように（最新）**
 
 ---
 
@@ -1011,8 +1021,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.15.1.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.15.1.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.16.0.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.16.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1389,3 +1399,103 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 **フォルダ名・リポジトリ名・zipの名前（shohin-junkai）は変えていない。**
 変えるとGitHubの保存先の設定もやり直しになるため。必要なら別途。
 `index.html` の `logo.png?v=5` の数字は、差し替えるたびに増やすこと（ブラウザの控えを外すため）。
+
+
+### v1.15.2 名前の付け替え
+ツールの名前が「狩り場商品くん」になったので、ファイル名も `kariba-shohin` に揃えた。
+
+```
+これまで  shohin-junkai-full-v1.15.1.zip
+これから  kariba-shohin-full-v1.16.0.zip
+```
+
+**GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
+「付録: リポジトリ名を変えたとき（`shohin-junkai` → `kariba-shohin`）」に全部書いてある。
+変えたら **アプリの ⚙️設定 → 保存先 → リポジトリ** も直すこと（端末・ブラウザごと）。
+
+
+### v1.15.3 データが消えた件（必読）
+
+**渡していたzipに `data/products.json` が入っていた。** GitHubへアップロードするたびに、
+集めた商品が zip の中の古い15件で上書きされていた。
+
+コミット履歴に、はっきり出ていた:
+```
+Add files via upload       → 15件   ← zipのアップロード。ここで上書き
+Update data/products.json  → 41件   ← アプリが自動保存で書き戻す（一見直る）
+...
+Add files via upload       → 15件
+Update data/products.json  → 31件   ← 別の端末が持っていた古い内容で確定してしまった
+```
+アプリの自動保存が毎回書き戻すので当日は気付きにくく、
+**古い内容を持った端末が保存した瞬間に、その差が確定して消える。**
+
+**対策1: zipから `data/` を外した。** 今後このフォルダは同梱しない。
+アプリは `data/products.json` を GitHub の API 経由でしか触らないので、無くても困らない
+（初回保存のときに向こうで作られる）。`SETUP.md` の先頭にも注意書きを足した。
+
+**対策2: 件数チェックを締めた。**
+```js
+// v1.15.2まで: 半分より下でしか止めなかった（41→31 は素通り）
+// v1.15.3:     1割か3件、どちらか大きいほうを超えて減ったら止める
+const limit = Math.max(3, Math.round(remoteCount * 0.1));
+if (remoteCount >= 5 && remoteCount - now > limit) { ... }
+```
+自動保存は止めて記録を残し、手で押したときは件数を見せて confirm する。
+
+**この版以降、zipを作るときは `data/` を入れないこと。**
+
+---
+
+## v1.16.0 の要点（引き継ぐ人へ）
+
+### 1. 「＋ 商品追加」（狩り場を通さずに足す）
+
+ツールバーの `#btnPickNew`（`.btn-hot`＝オレンジ〜ピンクのグラデーション）。**「対応前」タブだけ**に出す
+（`DIRECT_TAB = "products"`）。
+
+```js
+let newPickOpen = false;                 // 入力行を出しているか
+const DIRECT_SEC = "direct", DIRECT_ID = "itm_direct";
+function directItem() { /* 無ければその場で作る */ }
+```
+
+- 入力行は `directNewRow(COLS)` が作る。クラスは `tr.direct-new`、各欄は `.dp-*`
+  （`dp-added / dp-title / dp-aurl / dp-rurl / dp-surl / dp-sales / dp-memo / dp-ourl`）。
+  **列を隠していればその欄は出ない**ので、読み取りは必ず `val(sel)`（無ければ空）を通す
+- `addedTable()` は `wantNew` のとき **0件でも表を描く**。`renderBody()` の `#emptyState` も同じ条件で引っ込める
+- 足したあとも入力行は開いたまま（連続で入れられる）。`renderAll()` して商品名へフォーカスを戻す
+- **商品名か、どちらかの商品URLが1つあれば足せる**
+
+### 2. モーダルの2面（`supPane`）
+
+```js
+let supPane = "ref";                     // "ref"（形状画像・仕入れ先）/ "all"（すべての情報）
+function setSupPane(p) { /* タブの on と [data-suppane] の hidden を付け替える */ }
+function renderSupAll() { /* 全情報の面を組み立てる */ }
+function bindSupAll(box) { /* [data-af] と [data-asts] を配線 */ }
+```
+
+- 面の切り替え・閉じるときは **必ず `commitSupAll()` → `supCommit(true)`** の順で打ちかけを拾う
+- `supKey` が無い（＋商品の入力行から開いた）ときは **"all" を押せない**
+- 全情報の面でステータスを触ったときも `holdSave = true`。`autoBuyFromRival()` の連動もそのまま効かせる
+- `#stMenu` は `z-index:300`、`.modal-overlay` は `100`。モーダルの上に出る（変えないこと）
+- 閉じるときは `supPane === "all"` なら必ず `renderAll()`（画像・URL・ステータスまで変わるため）
+
+### 3. この版で潰した「黙って消える」2箇所（重要）
+
+どちらも **読み込み（`normalize`）のたびに効く**ので、データが静かに減る類のもの。
+
+```js
+// normalize() のセクション側
+.filter((x) => fields.some((f) => x[f])
+            || (sec.key === "products" && x.name)
+            || sec.hidden              // ← v1.16.0。direct はURLを持たない
+            || x.picks.length > 0);    // ← v1.16.0。落とすと中の商品も道連れ
+
+// migratePicks()
+.filter((p) => p.urlAmazon || p.urlRakuten || p.urlSupplier || p.title);
+//                                            ^^^^^^^^^^^^^^^^^^^^^^^^ v1.16.0 で追加
+```
+
+**セクションやデータの形を足したら、`normalize` を2〜3回通す往復テストを必ず書く**（`t156.js`）。

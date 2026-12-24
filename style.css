@@ -230,6 +230,18 @@ body.scrolled .app-header{box-shadow:0 2px 10px rgba(16,24,40,.08)}
 .btn-primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
 .btn-add{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .btn-add:hover{background:#257953;border-color:#257953}
+/* 「＋ 商品追加」。ツールバーの中で一番に目が行くよう、ここだけ派手にする（v1.16.0） */
+.btn-hot{
+  background:linear-gradient(135deg,#ff6a3d 0%,#ff2d78 100%);
+  border-color:#e8306f;color:#fff;font-weight:800;letter-spacing:.02em;
+  box-shadow:0 2px 8px rgba(232,48,111,.35);
+}
+.btn-hot:hover{filter:brightness(1.06);box-shadow:0 3px 12px rgba(232,48,111,.45)}
+.btn-hot:active{filter:brightness(.95);box-shadow:0 1px 4px rgba(232,48,111,.4)}
+.btn-hot.on{
+  background:linear-gradient(135deg,#c2410c 0%,#9d174d 100%);border-color:#9d174d;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.25);
+}
 .btn-ghost{background:transparent}
 .btn-edit{background:var(--warn);border-color:var(--warn);color:#fff;font-weight:700}
 .btn-edit:hover{background:#b06a14;border-color:#b06a14}
@@ -864,8 +876,77 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
   max-width:1680px;width:calc(100vw - 28px);
   max-height:94vh;display:flex;flex-direction:column;
 }
-.modal-sup .modal-head,.modal-sup .modal-foot{flex:0 0 auto}
+.modal-sup .modal-head,.modal-sup .modal-foot,.modal-sup .sup-tabs{flex:0 0 auto}
 .sup-body{flex:1 1 auto;min-height:0;display:flex;gap:16px;padding:14px 18px;overflow:hidden}
+
+/* ---- 2つの面の切り替え（v1.16.0） ---- */
+.sup-tabs{display:flex;gap:6px;padding:8px 18px 0;border-bottom:1px solid var(--border)}
+.sup-tab{
+  appearance:none;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;
+  color:var(--muted);background:transparent;border:1px solid transparent;border-bottom:none;
+  border-radius:10px 10px 0 0;padding:8px 14px;margin-bottom:-1px;
+}
+.sup-tab:hover:not(:disabled){color:var(--text);background:var(--row-alt)}
+.sup-tab.on{
+  color:var(--text);background:var(--surface);
+  border-color:var(--border);border-bottom:1px solid var(--surface);
+}
+.sup-tab:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---- すべての情報の面（v1.16.0） ---- */
+.sup-all{flex:1 1 auto;min-height:0;overflow:auto;padding:14px 18px}
+.sa-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;align-items:start;
+  max-width:1420px;margin:0 auto;            /* 広い画面で間延びしないように */
+}
+.sa-sec{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.sa-sec-wide{grid-column:1 / -1}
+.sa-sec-ttl{
+  margin:0 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);
+  text-transform:none;
+}
+.sa-row{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.sa-lb{flex:0 0 108px;font-size:11.5px;font-weight:700;color:var(--muted);padding-top:7px}
+.sa-in{flex:1 1 auto;min-width:0}
+.sa-in input,.sa-in textarea{width:100%}
+.sa-hint{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
+.sa-ro{display:inline-block;font-size:12.5px;color:var(--text);padding-top:7px;overflow-wrap:anywhere}
+.sa-ro.none{color:var(--muted)}
+.sa-urlbox{display:flex;gap:6px;align-items:center}
+.sa-urlbox input{flex:1 1 auto;min-width:0}
+.sa-go{
+  flex:0 0 auto;text-decoration:none;font-size:13px;line-height:28px;width:28px;text-align:center;
+  border:1px solid var(--border);border-radius:8px;color:var(--accent);background:var(--surface);
+}
+.sa-go:hover{background:var(--row-alt)}
+.sa-go.off{color:var(--muted);opacity:.45;pointer-events:none}
+.sa-sups{display:flex;flex-direction:column;gap:5px;padding-top:3px}
+.sa-sup{display:flex;gap:6px;align-items:baseline;font-size:11.5px;min-width:0}
+.sa-sup-n{
+  flex:0 0 auto;font-size:9.5px;font-weight:800;color:var(--muted);
+  border:1px solid var(--border);border-radius:5px;padding:0 5px;
+}
+.sa-sup a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sa-toref{align-self:flex-start;margin-top:3px}
+.sa-img{display:flex;gap:10px;align-items:flex-start}
+.sa-img img{
+  flex:0 0 auto;width:84px;height:84px;object-fit:contain;
+  border:1px solid var(--border);border-radius:9px;background:#fff;
+}
+.sa-img-none{
+  flex:0 0 auto;width:84px;height:84px;display:flex;align-items:center;justify-content:center;
+  border:1px dashed var(--border);border-radius:9px;color:var(--muted);font-size:11px;
+}
+.sa-img-side{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sa-img-side .sa-refetch{align-self:flex-start}
+.sa-sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sa-st{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sa-st-lb{font-size:10.5px;font-weight:700;color:var(--muted)}
+.sa-st .st-sel{width:100%}
+.sa-memo{
+  width:100%;font:inherit;font-size:12.5px;line-height:1.5;padding:8px 10px;resize:vertical;
+  border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);
+}
 
 /* ---- 左：形状参考 ---- */
 .sup-ref{flex:0 0 376px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -1114,11 +1195,14 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
 .src-side.sd-off{background-color:#e8f0fb;border:1px solid #c3d7f2;color:#1a55a6}
 .src-side.sd-def{background-color:var(--green-soft);border:1px solid #cbe6da;color:#22795a}
 .src-side.sd-riv{background-color:#f3ecfb;border:1px solid #ddc9f0;color:#6b3fa0}
+/* 直接追加の置き場（v1.16.0） */
+.src-side.sw-purple{background-color:#f4eefc;border:1px solid #ddcaf3;color:#6b46c1}
 .src-name{
   color:var(--muted);max-width:100%;overflow:hidden;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
 }
-.src-name:hover{color:var(--accent)}
+a.src-name:hover{color:var(--accent)}
+.src-name.plain{cursor:default}
 
 .pick-thumb{
   width:46px;height:46px;object-fit:contain;display:block;margin:0 auto;
@@ -1156,6 +1240,21 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 .pick-tbl tr.pick-new .pick-added{font-family:ui-monospace,Menlo,Consolas,monospace}
 .pick-tbl tr.pick-new .pick-image{font-size:10.5px}
 .pick-empty{font-size:12px;color:var(--muted);text-align:center;padding:14px 10px}
+
+/* 「＋ 商品追加」の入力行（v1.16.0）。ボタンと同じ色味で、どこに出たかすぐ分かるように */
+.added-tbl tr.direct-new td{
+  background:#fff3f6;padding:5px 6px;vertical-align:top;
+  border-top:2px solid #e8306f;border-bottom:2px solid #e8306f;
+}
+.added-tbl tr.direct-new input:not([type=date]),
+.added-tbl tr.direct-new textarea{width:100%;font-size:12px;padding:5px 8px}
+.added-tbl tr.direct-new .dp-added{font-family:ui-monospace,Menlo,Consolas,monospace}
+.added-tbl tr.direct-new .memo-in{border-color:var(--border);background:var(--surface);width:100%}
+.added-tbl tr.direct-new .dp-auto{
+  display:inline-block;font-size:9.5px;line-height:1.25;color:#9a6b7c;text-align:center;
+  border:1px dashed #e9b6c6;border-radius:6px;padding:4px 5px;background:#fff;
+}
+.added-tbl tr.direct-new .dp-cancel:hover{background:#fdecea;border-color:#e4b4b0;color:#b4232a}
 
 
 .date-row{display:flex;gap:6px;align-items:center}

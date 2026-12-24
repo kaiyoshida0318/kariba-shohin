@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.15.1";
+const VERSION   = "1.16.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -346,6 +346,16 @@ const SECTIONS = [
     search: "ショップ名・URLで検索…", add: "＋ 追加",
     emptyTtl: "まだ登録がありません",
     emptySub: "見て回るライバル店を登録しておくと、強さごとに並べて巡回できます。" },
+  /* 「＋ 商品追加」で直に足した商品の置き場（v1.16.0）。
+     商品は必ずどこかの行にぶら下がる作りなので、狩り場を通さずに足したぶんの受け皿がいる。
+     hidden:true でタブには出さない。出所の絞り込みには「直接追加」として出る。 */
+  { key: "direct",   icon: "✍", label: "直接追加", nameLabel: "置き場",
+    accent: "#6b46c1", tint: "#f2eefb", role: "置き場", hidden: true,
+    desc: "狩り場を通さずに直接足した商品の置き場。",
+    defSort: "checkedAt", urlFields: [], side: "",
+    omit: ["cat", "note"],
+    search: "商品名・URLで検索…", add: "＋ 追加",
+    emptyTtl: "まだありません", emptySub: "" },
   { key: "products", icon: "📦", label: "対応前", nameLabel: "商品名",
     accent: "#4a5568", tint: "#eef1f6", role: "作業リスト",   // v1.4.0: 緑は「買付済の行」に譲った
     desc: "まだ色のついていない商品だけ。上から順に見て、色が付いたらこのタブから外れる。",
@@ -396,6 +406,18 @@ const SECTIONS = [
     emptySub: "ランキング／ライバルの各行にある「＋ 商品」から追加すると、ここに並びます。" },
 ];
 const SEC = (k) => SECTIONS.find((s) => s.key === k);
+/* タブとして出すセクション（v1.16.0）。直接追加の置き場だけは裏に置く */
+const NAV_SECTIONS = () => SECTIONS.filter((s) => !s.hidden);
+
+/* 「＋ 商品追加」の受け皿。無ければその場で1つ作る（v1.16.0） */
+const DIRECT_SEC = "direct";
+const DIRECT_ID  = "itm_direct";
+function directItem() {
+  const arr = itemsOf(DIRECT_SEC);
+  let it = arr.find((x) => x.id === DIRECT_ID) || arr[0];
+  if (!it) { it = normRank({ id: DIRECT_ID, name: "直接追加", picks: [] }); arr.push(it); }
+  return it;
+}
 
 /* 区分（オフェンス / ディフェンス / ライバル）。どれを選ぶかでタブそのものが決まる */
 const SIDES = [
@@ -623,6 +645,8 @@ let tableEdit = false;   // 表からの直接編集モード
 const editPicks = new Set();   // インライン編集中の商品行 "itemId|pickId"
 const openRows  = new Set();   // 商品欄を開いている行
 const addRows   = new Set();   // 入力行（新規追加）を出している行
+const DIRECT_TAB = "products"; // 「＋ 商品追加」を出すタブ（v1.16.0）
+let newPickOpen = false;       // 「＋ 商品追加」の入力行を出しているか（v1.16.0）
 const imgBusy   = new Set();   // 画像を裏で取得中の商品行 "itemId|pickId"
 const pinned    = new Map();   // このセッションで新しく登録した行 id → 連番（大きいほど新しい）
 let   pinSeq    = 0;
@@ -1185,7 +1209,7 @@ function openSupFor(key) {
   supRef = at.p.refImage || "";
   showSupModal(supList(at.p));
 }
-function showSupModal(list) {
+function showSupModal(list, pane = "ref") {
   /* どの商品か分かっているときだけ、削除を出す（v1.13.4） */
   const del = $("supDel");
   if (del) del.hidden = !supKey;
@@ -1194,8 +1218,192 @@ function showSupModal(list) {
   paintSupHead();
   $("supRefUrl").value = /^https?:/i.test(supRef) ? supRef : "";
   renderSupRows(list.filter((o) => o.url).length ? list : [{ url: "", img: "", memo: "" }]);
+  setSupPane(supKey ? pane : "ref");            // 商品が分からないときは全情報を出せない
   $("supModal").hidden = false;
-  setTimeout(() => $("supRows").querySelector(".sup-in")?.focus(), 30);
+  if (supPane === "ref") setTimeout(() => $("supRows").querySelector(".sup-in")?.focus(), 30);
+}
+
+/* =========================================================
+   モーダルの2つの面（v1.16.0）
+     ref … ライバルの形状画像と仕入れ先（今までのもの）
+     all … この商品に登録されている全部の項目を、その場で打ち替える
+   ========================================================= */
+let supPane = "ref";
+const SUP_TTL = { ref: "ライバルの形状画像と仕入れ先", all: "この商品の全情報" };
+function setSupPane(p) {
+  supPane = supKey ? p : "ref";
+  $("supTabs").querySelectorAll("[data-suptab]").forEach((b) => {
+    b.classList.toggle("on", b.dataset.suptab === supPane);
+    /* どの商品か分からないとき（＋商品の入力行から開いたとき）は全情報を押せない */
+    const off = b.dataset.suptab === "all" && !supKey;
+    b.disabled = off;
+    b.title = off ? "先に商品を追加すると開けます" : b.title;
+  });
+  document.querySelectorAll("#supModal [data-suppane]").forEach((el) => {
+    el.hidden = el.dataset.suppane !== supPane;
+  });
+  $("supTtl").textContent = SUP_TTL[supPane] || SUP_TTL.ref;
+  $("supCnt").hidden = supPane !== "ref";
+  if (supPane === "all") renderSupAll();
+}
+
+/* 全情報の面を描く。値はその場で書き込み、保存（プッシュ）は下のボタンか自動保存にまかせる */
+function renderSupAll() {
+  const box = $("supAll");
+  const at = supKey ? locatePick(supKey) : null;
+  if (!at) { box.innerHTML = `<p class="sup-note">商品が見つかりませんでした。</p>`; return; }
+  const { sec, it, p } = at;
+  const S = SEC(sec);
+
+  const row = (label, html, hint) => `<div class="sa-row">
+    <div class="sa-lb">${esc(label)}</div>
+    <div class="sa-in">${html}${hint ? `<span class="sa-hint">${hint}</span>` : ""}</div>
+  </div>`;
+  const txt = (f, ph, extra = "") =>
+    `<input class="input-sm sa-f" data-af="${esc(f)}" type="text" value="${esc(p[f] ?? "")}" placeholder="${esc(ph)}" ${extra}>`;
+  const url = (f, ph) =>
+    `<input class="input-sm sa-f" data-af="${esc(f)}" type="url" value="${esc(p[f] ?? "")}" placeholder="${esc(ph)}">`;
+  const go = (u) => u
+    ? `<a class="sa-go" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">↗</a>`
+    : `<span class="sa-go off" title="URLがありません">↗</span>`;
+
+  /* 画像は絵と入力欄を並べる。空なら商品URLから取り直せる */
+  const imgRow = (side) => {
+    const sd = PSIDE(side);
+    const src = p[sd.img];
+    return row(`${sd.label}画像`, `
+      <div class="sa-img">
+        ${src
+          ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" title="${esc(src)}"
+                 onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'sa-img-none',textContent:'出ません'}))">`
+          : `<span class="sa-img-none">なし</span>`}
+        <div class="sa-img-side">
+          <input class="input-sm sa-f" data-af="${esc(sd.img)}" type="url"
+                 value="${esc(src)}" placeholder="${esc(sd.label)}の画像URL">
+          <button type="button" class="btn btn-ghost btn-xs sa-refetch" data-side="${esc(sd.k)}"
+                  ${p[sd.url] ? "" : "disabled"}
+                  title="${p[sd.url] ? "商品URLのページから取り直します" : "先に商品URLを入れてください"}">🔄 取り直す</button>
+        </div>
+      </div>`);
+  };
+
+  const sups = supList(p).filter((o) => o.url);
+  const stat = stFields().map((f) => `<div class="sa-st">
+    <div class="sa-st-lb">${esc(stTitle(f.key))}</div>
+    ${stButton(stList(f.key), pickVal(p, f.key), `data-asts="${esc(f.key)}"`)}
+  </div>`).join("");
+
+  box.innerHTML = `
+    <div class="sa-grid">
+      <section class="sa-sec">
+        <h3 class="sa-sec-ttl">基本</h3>
+        ${row("出所", `<span class="sa-ro">${esc(S.label)}${sec === DIRECT_SEC ? "" : " / " + esc(it.name || "（名称なし）")}</span>`)}
+        ${row("追加日", `<input class="input-sm sa-f" data-af="addedAt" type="date" value="${esc(p.addedAt || "")}">`)}
+        ${row("商品名", txt("title", "商品名"))}
+        ${row("30日販売数", txt("sales30", "—", 'inputmode="numeric"'))}
+      </section>
+
+      <section class="sa-sec">
+        <h3 class="sa-sec-ttl">URL</h3>
+        ${row("amazon商品URL", `<div class="sa-urlbox">${url("urlAmazon", "https://www.amazon.co.jp/…")}${go(p.urlAmazon)}</div>`)}
+        ${row("楽天商品URL", `<div class="sa-urlbox">${url("urlRakuten", "https://item.rakuten.co.jp/…")}${go(p.urlRakuten)}</div>`,
+          "楽天は、貼った時点で記録用パラメータを落とします")}
+        ${row("ラクマートURL", `<div class="sa-urlbox">${txt("orderUrl", "ラクマートURL / 注文番号")}${go(orderLink(p.orderUrl))}</div>`,
+          "注文番号だけでも飛べます")}
+        ${row("仕入れ先URL", `<div class="sa-sups">
+          ${sups.length
+            ? sups.map((o, i) => `<div class="sa-sup"><span class="sa-sup-n">${i + 1}</span>
+                <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" title="${esc(o.url)}">${esc(o.url)}</a></div>`).join("")
+            : `<span class="sa-ro none">まだありません</span>`}
+          <button type="button" class="btn btn-ghost btn-xs sa-toref">🥊 形状画像・仕入れ先の面で編集</button>
+        </div>`)}
+      </section>
+
+      <section class="sa-sec">
+        <h3 class="sa-sec-ttl">画像</h3>
+        ${imgRow("amazon")}
+        ${imgRow("rakuten")}
+      </section>
+
+      <section class="sa-sec">
+        <h3 class="sa-sec-ttl">ステータス</h3>
+        <div class="sa-sts">${stat}</div>
+      </section>
+
+      <section class="sa-sec sa-sec-wide">
+        <h3 class="sa-sec-ttl">メモ</h3>
+        <textarea class="sa-memo sa-f" data-af="memo" rows="5" placeholder="メモ">${esc(p.memo || "")}</textarea>
+      </section>
+    </div>`;
+
+  bindSupAll(box);
+}
+
+/* 全情報の面の入力を、そのまま商品に書き込む */
+function bindSupAll(box) {
+  const write = (f, v) => {
+    const at = locatePick(supKey);
+    if (!at) return null;
+    if ((at.p[f] ?? "") === v) return null;              // 変わっていないなら触らない（v1.13.3と同じ考え）
+    at.p[f] = v;
+    at.it.updatedAt = nowIso();
+    persistLocal(); markDirty(true);
+    supSaved();
+    return at;
+  };
+
+  box.querySelectorAll("[data-af]").forEach((el) => {
+    el.onchange = () => {
+      const f = el.dataset.af;
+      let v = el.value.trim();
+      if (f === "urlRakuten") { v = cleanRakutenUrl(v); el.value = v; }
+      const at = write(f, v);
+      if (!at) return;
+      /* URLを入れ替えたら、画像も取り直す・リンクも貼り直す */
+      if (f === "urlAmazon" || f === "urlRakuten") {
+        const side = f === "urlAmazon" ? "amazon" : "rakuten";
+        const sd = PSIDE(side);
+        if (v && !at.p[sd.img]) fetchPickImage(at.sec, at.it.id, at.p.id, side);
+        renderSupAll();
+      }
+      if (f === "orderUrl" || f === "imageAmazon" || f === "imageRakuten") renderSupAll();
+      if (f === "title" || f === "addedAt") paintSupHead();
+    };
+  });
+
+  box.querySelectorAll(".sa-refetch").forEach((b) => {
+    b.onclick = () => {
+      const at = locatePick(supKey);
+      if (!at) return;
+      fetchPickImage(at.sec, at.it.id, at.p.id, b.dataset.side);
+      toast("画像を取りにいきます");
+      setTimeout(() => { if (supPane === "all") renderSupAll(); }, 1800);
+    };
+  });
+
+  box.querySelector(".sa-toref")?.addEventListener("click", () => setSupPane("ref"));
+
+  /* ステータスは表と同じ選び方。赤→買付不可の連動もそのまま効かせる */
+  box.querySelectorAll("[data-asts]").forEach((btn) => {
+    const field = btn.dataset.asts;
+    btn.onclick = () => {
+      const at0 = locatePick(supKey);
+      if (!at0) return;
+      openStMenu(btn, stList(field), pickVal(at0.p, field), (v) => {
+        const at = locatePick(supKey);
+        if (!at) return;
+        if (pickVal(at.p, field) === v) return;
+        setPickVal(at.p, field, v);
+        at.it.updatedAt = nowIso();
+        holdSave = true;                               // 押してもらうまでプッシュしない（v1.6.4）
+        const auto = field === "rival" ? autoBuyFromRival(at.p) : null;
+        persistLocal(); markDirty(true);
+        supSaved();
+        if (auto) toast(`買付を「${auto.label}」にしました`);
+        renderSupAll();
+      });
+    };
+  });
 }
 
 /* 左上に、その商品の検索キーワードと両モールのURLを出す（v1.1.0） */
@@ -1218,11 +1426,20 @@ function paintSupHead() {
     </div>`;
 }
 function closeSupModal() {
+  closeStMenu();
+  commitSupAll();                            // 全情報の面で打ちかけたぶんも拾う（v1.16.0）
   supCommit(true);                           // 打ちかけのぶんを確実に書いてから閉じる
-  const redraw = !supTarget;                 // 「詳細」から開いたときは表を描き直す
+  /* 全情報の面では画像・URL・ステータスまで触れるので、必ず表を描き直す（v1.16.0） */
+  const redraw = !supTarget || supPane === "all";
   $("supModal").hidden = true;
-  supTarget = null; supDirty = false; supKey = null;
-  if (redraw) renderBody();
+  supTarget = null; supDirty = false; supKey = null; supPane = "ref";
+  if (redraw) renderAll();
+}
+/* 全情報の面で、欄から離れないまま閉じられたときの取りこぼしを拾う（v1.16.0） */
+function commitSupAll() {
+  if (supPane !== "all" || !supKey) return;
+  const el = document.activeElement;
+  if (el && $("supAll").contains(el) && el.dataset?.af) el.dispatchEvent(new Event("change"));
 }
 
 /* ---------- 楽天ランキングURLを「週間」に揃える（v1.10.0） ----------
@@ -2145,11 +2362,16 @@ function migratePicks(item, sectionKey) {
     }
     delete p.url; delete p.image;
     return p;
-  }).filter((p) => p.urlAmazon || p.urlRakuten);
+  })
+  /* v1.16.0: 以前は「amazonか楽天のURLが無い商品」を読むたびに落としていた。
+     「＋ 商品追加」では商品名や仕入れ先URLだけで足せるので、それだと黙って消えてしまう。
+     中身が何も無いものだけ落とす。 */
+  .filter((p) => p.urlAmazon || p.urlRakuten || p.urlSupplier || p.title);
   return item;
 }
 
 function migrateUrl(x, fields) {
+  if (!fields.length) return x;                       // URLを持たないセクション（直接追加）はそのまま
   if (x.url && !fields.includes("url") && !fields.some((f) => x[f])) {
     x[fields[0]] = x.url;
     x.url = "";
@@ -2178,7 +2400,13 @@ function normalize(d) {
       .map((it) => (isLegacyProduct(it) ? fromLegacyProduct(it) : normRank(it)))
       .map((x) => migrateUrl(x, fields))
       .map((x) => migratePicks(x, sec.key))
-      .filter((x) => fields.some((f) => x[f]) || (sec.key === "products" && x.name));
+      /* URLの無い行は落とす。ただし落としすぎると中の商品ごと消えるので、v1.16.0 で2つ足した：
+         ・直接追加の置き場（hidden）は、そもそもURLを持たない作りなので必ず残す
+         ・商品がぶら下がっている行は、落とすとその商品も道連れになるので残す */
+      .filter((x) => fields.some((f) => x[f])
+                  || (sec.key === "products" && x.name)
+                  || sec.hidden
+                  || x.picks.length > 0);
   }
   reconcileLabels(out);
   return out;
@@ -2387,7 +2615,7 @@ function renderNav() {
   const grpOf = (s) => (isAdded(s.key) ? "商品" : "狩り場");
   const here = SEC(view) ? grpOf(SEC(view)) : "";
   const done = new Set();
-  $("gnav").innerHTML = SECTIONS.map((s) => {
+  $("gnav").innerHTML = NAV_SECTIONS().map((s) => {
     const g = grpOf(s);
     let head = "";
     if (!done.has(g)) {
@@ -2470,6 +2698,10 @@ function renderToolbar() {
   $("btnNew").hidden      = Boolean(s.kind === "added");     // 商品は各行の「＋ 商品」から追加する
   $("btnEditMode").hidden = Boolean(s.kind === "added");
   $("btnWidth").classList.toggle("on", widthMode);
+  /* 「＋ 商品追加」は「対応前」だけに出す（v1.16.0）。足した商品は色なし＝対応前に入る */
+  $("btnPickNew").hidden = view !== DIRECT_TAB;
+  $("btnPickNew").classList.toggle("on", newPickOpen);
+  $("btnPickNew").textContent = newPickOpen ? "✕ 入力をやめる" : "＋ 商品追加";
   /* ジャンル名を自動で入れられるタブ（ランキング2つ）だけに出す */
   $("btnGenreAll").hidden = !autoGenreTab(view);
   if (!genreAllBusy) paintGenreAllBtn();
@@ -2479,7 +2711,9 @@ function renderToolbar() {
 
   if (s.kind === "added") {                                  // 出所（どのタブから追加したか）で絞る
     const rows = picksOfView();
-    const srcs = SECTIONS.filter((x) => !isAdded(x.key));
+    /* 裏の置き場（直接追加）は、中身があるときだけ絞り込みに出す（v1.16.0） */
+    const srcs = SECTIONS.filter((x) =>
+      !isAdded(x.key) && (!x.hidden || rows.some((r) => r.sec === x.key)));
     $("catSeg").innerHTML =
       seg("*", "すべて", rows.length, F().cat === "*") +
       srcs.map((x) => seg(x.key, x.label, rows.filter((r) => r.sec === x.key).length, F().cat === x.key)).join("");
@@ -2650,7 +2884,8 @@ function renderBody() {
   const total = added ? pickTotal() : itemsOf(view).length;
 
   $("countLabel").textContent = total ? `${list.length} / ${total} 件` : "";
-  $("emptyState").hidden = list.length > 0;
+  /* 入力行を出しているあいだは「まだありません」を引っ込める（v1.16.0） */
+  $("emptyState").hidden = list.length > 0 || (newPickOpen && view === DIRECT_TAB);
   $("emptyTtl").textContent = total ? "条件に合うものがありません" : s.emptyTtl;
   $("emptySub").textContent = total
     ? (added ? "検索語や出所の絞り込みを外してみてください。" : "検索語やカテゴリの絞り込みを外してみてください。")
@@ -2906,6 +3141,62 @@ function renderBody() {
         if (e.key === "Escape") { e.preventDefault(); cancel(); return; }
         /* メモは改行を打てるようにしておく */
         if (e.key === "Enter" && inp.tagName !== "TEXTAREA") { e.preventDefault(); add(); }
+      };
+    });
+  });
+
+  /* 「＋ 商品追加」の入力行（v1.16.0）。出所は「直接追加」の置き場で固定 */
+  root.querySelectorAll("tr.direct-new").forEach((row) => {
+    const el  = (sel) => row.querySelector(sel);
+    const val = (sel) => { const x = el(sel); return x ? x.value.trim() : ""; };
+    const add = () => {
+      const aUrl = cleanPickUrl("urlAmazon",  val(".dp-aurl"));
+      const rUrl = cleanPickUrl("urlRakuten", val(".dp-rurl"));
+      const title = val(".dp-title");
+      if (!aUrl && !rUrl && !title) {
+        toast("商品名か、amazon／楽天のURLをどれか1つは入れてください", true);
+        (el(".dp-title") || el(".dp-aurl"))?.focus();
+        return;
+      }
+      const it = directItem();
+      const sup = val(".dp-surl");
+      const kept = sup ? [{ url: sup, img: "", memo: "" }] : [];
+      const pickId = uid();
+      it.picks.unshift({
+        id: pickId,
+        addedAt: val(".dp-added") || today(),
+        title,
+        urlAmazon: aUrl, urlRakuten: rUrl,
+        imageAmazon: "", imageRakuten: "",
+        suppliers: kept, urlSupplier: supUrls(kept), refImage: "",
+        sales30: val(".dp-sales"),
+        memo: val(".dp-memo"),
+        orderUrl: val(".dp-ourl"),
+        ...Object.fromEntries(Object.values(BUILTIN_VAL).map((k) => [k, stFirst(k)])),
+        st: Object.fromEntries(stFields().filter((f) => !BUILTIN_VAL[f.key]).map((f) => [f.key, stFirst(f.key)])),
+      });
+      it.updatedAt = nowIso();
+      persistLocal(); markDirty(true);
+      toast(aUrl || rUrl ? "商品を追加しました（画像は裏で取得します）" : "商品を追加しました");
+      /* 画像はURLから裏で取りにいく */
+      if (aUrl) fetchPickImage(DIRECT_SEC, it.id, pickId, "amazon");
+      if (rUrl) fetchPickImage(DIRECT_SEC, it.id, pickId, "rakuten");
+      renderAll();                              // 件数・絞り込みの札も変わる
+      setTimeout(() => $("list").querySelector("tr.direct-new .dp-title")?.focus(), 30);
+    };
+    const cancel = () => {
+      const typed = [...row.querySelectorAll("input, textarea")]
+        .some((x) => x.type !== "date" && x.value.trim());
+      if (typed && !confirm("入力した内容を捨てて、この行を閉じます。よろしいですか？")) return;
+      newPickOpen = false;
+      renderToolbar(); renderBody();
+    };
+    el(".dp-add").onclick = add;
+    el(".dp-cancel").onclick = cancel;
+    row.querySelectorAll("input, textarea").forEach((x) => {
+      x.onkeydown = (e) => {
+        if (e.key === "Escape") { e.preventDefault(); cancel(); return; }
+        if (e.key === "Enter" && x.tagName !== "TEXTAREA") { e.preventDefault(); add(); }
       };
     });
   });
@@ -3206,9 +3497,44 @@ function alignStyle(cols, grp, tableSel, rowSel = "tbody tr") {
   return rules ? `<style>${rules}</style>` : "";
 }
 
+/* ===== 「＋ 商品追加」の入力行（v1.16.0） =====
+   狩り場の各行にある「＋ 商品」と同じ作りだが、出所は「直接追加」の置き場で固定。
+   画像はURLから裏で取りにいくので、入力欄は出さない。 */
+const DIRECT_ACTS = `<div class="acts-box">
+  <button class="btn btn-add btn-xs dp-add" type="button" title="この内容で1件足します">追加</button>
+  <button class="icon-btn dp-cancel" type="button" title="キャンセル（入力をやめて、この行を閉じます）">✕</button>
+</div>`;
+function directNewRow(COLS) {
+  const autoImg = (label) => `<td class="td-img">
+    <span class="dp-auto" title="${esc(label)}の画像は、商品URLから裏で取りにいきます">URLから<br>自動取得</span></td>`;
+  const cells = {
+    a_src: `<td class="td-src">
+      <div><span class="src-side sw-purple">直接追加</span></div>
+      <label class="src-date"><span>追加日</span>
+        <input class="input-sm dp-added" type="date" value="${esc(today())}" title="追加日"></label></td>`,
+    p_aimg:  autoImg("amazon"),
+    p_rimg:  autoImg("楽天"),
+    a_title: `<td class="td-title"><input class="input-sm dp-title" type="text" placeholder="商品名"></td>`,
+    p_aurl:  `<td class="td-url"><input class="input-sm dp-aurl" type="url" placeholder="amazonの商品URL"></td>`,
+    p_rurl:  `<td class="td-url"><input class="input-sm dp-rurl" type="url" placeholder="楽天の商品URL"></td>`,
+    p_surl:  `<td class="td-url"><input class="input-sm dp-surl" type="url" placeholder="仕入れ先URL（任意）"></td>`,
+    a_sales: `<td class="td-sales"><input class="input-sm dp-sales" type="text" inputmode="numeric" placeholder="30日販売数"></td>`,
+    p_memo:  `<td class="td-memo"><textarea class="memo-in dp-memo" rows="2" placeholder="メモ（任意）"></textarea></td>`,
+    p_ourl:  `<td class="td-ourl"><input class="input-sm dp-ourl" type="text" placeholder="ラクマートURL / 注文番号"></td>`,
+    a_act:   `<td class="td-acts">${DIRECT_ACTS}</td>`,
+  };
+  const tds = COLS.map((c) => cells[c.key] || `<td class="${c.cls}"></td>`);
+  /* 「操作」列を隠していると追加ボタンの居場所が無くなるので、最後の列に置く */
+  if (!COLS.some((c) => c.key === "a_act") && tds.length) {
+    tds[tds.length - 1] = `<td class="${COLS[COLS.length - 1].cls}">${DIRECT_ACTS}</td>`;
+  }
+  return `<tr class="direct-new">${tds.join("")}</tr>`;
+}
+
 /* ===== 追加した商品（全タブ横断・追加日ごと） ===== */
 function addedTable(rows) {
-  if (!rows.length) return "";
+  const wantNew = newPickOpen && view === DIRECT_TAB;
+  if (!rows.length && !wantNew) return "";
 
   const COLS = colsOf(isAdded(view) ? view : "products");
   const cols = COLS.map((c) => {
@@ -3240,7 +3566,7 @@ function addedTable(rows) {
     <colgroup>${cols}</colgroup>
     <thead><tr>${heads}</tr></thead>
     ${widthRow(COLS, "added")}
-    <tbody>${body}</tbody>
+    <tbody>${wantNew ? directNewRow(COLS) : ""}${body}</tbody>
   </table></div>`;
 }
 
@@ -3253,11 +3579,17 @@ function addedRow(r) {
      「編集」を押させず、何か打ったときだけ操作列に「保存」が出る。 */
   const editing = true;
 
-  /* 出所は2行（1行目＝区分、2行目＝ジャンル名） */
+  /* 出所は2行（1行目＝区分、2行目＝ジャンル名）。
+     直接追加の置き場はURLを持たないので、リンクにせず文字のまま出す（v1.16.0）。
+     href="" のままだとクリックでページが読み直され、打ちかけが消える。 */
+  const srcUrl = mainUrl(it, sec);
   const srcInner = `
       ${side ? `<div><span class="src-side ${SIDE(side).cls}">${esc(SIDE(side).label.replace(/\n/g, " "))}</span></div>` : ""}
-      <a class="src-name" href="${esc(mainUrl(it, sec))}" target="_blank" rel="noopener noreferrer"
-         title="${esc(it.name)}">${esc(it.name)}</a>`;
+      ${sec === DIRECT_SEC ? `<div><span class="src-side sw-purple">直接追加</span></div>` : ""}
+      ${srcUrl
+        ? `<a class="src-name" href="${esc(srcUrl)}" target="_blank" rel="noopener noreferrer"
+             title="${esc(it.name)}">${esc(it.name)}</a>`
+        : `<span class="src-name plain" title="${esc(it.name)}">${esc(it.name)}</span>`}`;
   const srcCell = `<td class="td-src">${srcInner}</td>`;
 
   const imgCell = (sd) =>
@@ -4777,9 +5109,14 @@ async function saveToGitHub(auto = false) {
   if (saving) { saveAgain = true; return; }          // 保存中の変更は終わってからもう一度
   if (auto && !dirty) return;
 
-  /* GitHub側より極端に減っていたら、勝手に上書きしない */
+  /* GitHub側より減っていたら、勝手に上書きしない。
+     v1.15.2まで「半分より下」でしか止めず、41件→31件のような減り方を素通りさせていた。
+     1割か3件、どちらか大きいほうを超えて減ったら止める（v1.15.3）。
+     実際に起きた 65件→54件（11件・17%）も、これなら止まる。 */
   const now = totalCount();
-  if (remoteCount !== null && remoteCount >= 5 && now < remoteCount / 2) {
+  const drop = remoteCount === null ? 0 : remoteCount - now;
+  const limit = remoteCount === null ? 0 : Math.max(3, Math.round(remoteCount * 0.1));
+  if (remoteCount !== null && remoteCount >= 5 && drop > limit) {
     if (auto) {
       saveErr = `件数が ${remoteCount} → ${now} に減っています。自動保存は止めました`;
       renderSaveState();
@@ -5313,6 +5650,16 @@ function bind() {
   /* 仕入れ先URLを複数入れるモーダル（v0.98.0） */
   $("supClose").onclick  = () => closeSupModal();
   $("supOk").onclick     = applySupModal;
+  /* 2つの面の行き来（v1.16.0）。面を離れる前に、打ちかけのぶんを書いておく */
+  $("supTabs").querySelectorAll("[data-suptab]").forEach((b) => {
+    b.onclick = () => {
+      if (b.disabled || b.dataset.suptab === supPane) return;
+      closeStMenu();
+      commitSupAll();
+      supCommit(true);
+      setSupPane(b.dataset.suptab);
+    };
+  });
   $("supDel").onclick    = () => {
     const key = supKey;
     if (!key) return;
@@ -5340,6 +5687,25 @@ function bind() {
     $("btnWidth").classList.toggle("on", widthMode);
     renderBody();
     if (widthMode) toast("表の下で幅・揃え・ロックを調整できます");
+  };
+  /* 「＋ 商品追加」（v1.16.0）。押すと表の先頭に入力行が出る */
+  $("btnPickNew").onclick = () => {
+    if (newPickOpen) {                                  // 2度目は「入力をやめる」
+      const row = $("list").querySelector("tr.direct-new");
+      const typed = row && [...row.querySelectorAll("input, textarea")]
+        .some((x) => x.type !== "date" && x.value.trim());
+      if (typed && !confirm("入力した内容を捨てて、この行を閉じます。よろしいですか？")) return;
+      newPickOpen = false;
+      renderToolbar(); renderBody();
+      return;
+    }
+    newPickOpen = true;
+    if (view !== DIRECT_TAB) view = DIRECT_TAB;
+    renderAll();
+    setTimeout(() => {
+      const t = $("list").querySelector("tr.direct-new .dp-title");
+      if (t) { t.focus(); t.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    }, 30);
   };
   $("btnLog").onclick   = openLog;
   $("memoDone").onclick = closeMemo;
