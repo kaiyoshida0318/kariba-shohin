@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.13.4**
+最終更新: 2026-12-23 / 現行版 **v1.14.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.13.4.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-full-v1.14.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.13.4.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.14.0.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -791,7 +791,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.13.1 赤にしたら自動で買付不可／注文番号だけでも飛べる／30日販売数を商品側から外した
 - v1.13.2 商品側の行をいつでも打てるように／操作列に3つまとめる／注文のまとまりに線／楽天URLの掃除
 - v1.13.3 本当に変えたときだけ「未保存」に／URLセルの並びを整理
-- **v1.13.4 削除をモーダルの中へ（確認つき）（最新）**
+- v1.13.4 削除をモーダルの中へ（確認つき）
+- **v1.14.0 メモを小窓で書く／URLを打った直後にラクマートが出る（最新）**
 
 ---
 
@@ -1005,8 +1006,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.13.4.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.13.4.zip` … 検証用の Playwright スクリプト
+- `shohin-junkai-full-v1.14.0.zip` … 全ファイル。これが唯一の正
+- `shohin-junkai-tests-v1.14.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1288,3 +1289,21 @@ v1.13.0 の一括ボタン（`btnRebuild` / `planRebuild` / `runRebuild`）は�
 
 一覧タブの中の「チェックした商品」の ✕ は残してある（あちらは拾った直後に消す場面があるため）。
 そちらも `delPick()` を通るので、確認が出るようになった。
+
+
+### v1.14.0 メモの小窓
+表のメモは**読むだけ**（`.memo-open` というボタン）。押すと `#memoPop` がその場に開く。
+列の中の小さな欄だと長い文が打てず、かといって列を広げると他が狭くなるため。
+
+- `MEMO_PEEK = 60`。それを超えるぶんは「＋N文字」で知らせる。改行もセルに出る
+- 打ったそばから書き込む（400msのため置き）。Esc か ⌘/Ctrl+Enter、外を押しても閉じる
+- **Enterは改行**（閉じない）
+- 閉じるときに `renderBody()` してセルの見た目を追いつかせる
+- 中身が変わっていなければ書かない（開いて閉じるだけでは「未保存」にならない）
+- 置き場所はセルの下。画面からはみ出すときは上か内側へ寄せる
+
+### v1.14.0 URLを打った直後に札を出す
+いつでも打てる行は描き直さないので、URLを入れても「↗」やラクマートが次の描画まで出なかった。
+`repaintUrlCell(el)` が、その欄の `change` で1段目の「↗」と下の段（`urlSubHtml()`）を作り直す。
+**描き直さずにそのセルだけ当てる**ので、他の欄の打ちかけは消えない。
+下の段を作る部分は `urlSubHtml()` に切り出して、最初の描画とここで共有している。

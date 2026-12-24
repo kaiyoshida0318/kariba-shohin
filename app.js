@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.13.4";
+const VERSION   = "1.14.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -762,6 +762,18 @@ function urlEditCell(o, field, label, key = "") {
     ? `<a class="url-go" href="${esc(shown)}" target="_blank" rel="noopener noreferrer"
          title="${esc(shown)}" tabindex="-1">↗</a>`
     : "";
+  const sub = urlSubHtml(field, shown, list, key);
+  return `<td class="td-url"><div class="url-cell">
+    <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}"
+           data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${esc(label)}"
+           ${multi ? `data-sup="${esc(JSON.stringify(list))}" data-ref="${esc(o.refImage || "")}"` : ""}>
+    ${open}
+  </div>${sub}</td>`;
+}
+
+/* 入力欄の下の段。打った直後にも作り直せるよう、別にしてある（v1.14.0） */
+function urlSubHtml(field, shown, list, key) {
+  const multi = MULTI_FIELDS.has(field);
   const left = multi
     ? `<button type="button" class="url-multi${list.length > 1 ? " has" : ""}"
         data-multiedit="${esc(field)}" title="仕入れ先URLを複数入れる・画像を見る"
@@ -779,15 +791,42 @@ function urlEditCell(o, field, label, key = "") {
       right = dupTag(shown, key);
     }
   }
-  const sub = (left || right)
+  return (left || right)
     ? `<div class="url-sub"><span class="url-sub-l">${left}</span><span class="url-sub-r">${right}</span></div>`
     : "";
-  return `<td class="td-url"><div class="url-cell">
-    <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}"
-           data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${esc(label)}"
-           ${multi ? `data-sup="${esc(JSON.stringify(list))}" data-ref="${esc(o.refImage || "")}"` : ""}>
-    ${open}
-  </div>${sub}</td>`;
+}
+
+/* URLを打った直後に、その欄の「↗」と下の段を作り直す（v1.14.0）。
+   描き直さずに当てるので、打ちかけの他の欄は消えない。 */
+function repaintUrlCell(el) {
+  const td = el.closest("td"); if (!td) return;
+  const cell = td.querySelector(".url-cell"); if (!cell) return;
+  const field = el.dataset.pf;
+  const v = el.value.trim();
+  const row = el.closest("[data-row]");
+  const key = row?.dataset.row || "";
+
+  let go = cell.querySelector(".url-go");                 // 1段目の「↗」
+  if (v) {
+    if (!go) {
+      go = document.createElement("a");
+      go.className = "url-go"; go.target = "_blank"; go.rel = "noopener noreferrer";
+      go.tabIndex = -1; go.textContent = "↗";
+      cell.appendChild(go);
+    }
+    go.href = v; go.title = v;
+  } else if (go) { go.remove(); }
+
+  const list = MULTI_FIELDS.has(field) ? safeSup(el).map((o, i) => (i === 0 ? { ...o, url: v } : o)).filter((o) => o.url) : [];
+  const html = urlSubHtml(field, v, list, key);
+  td.querySelector(".url-sub")?.remove();
+  if (html) td.insertAdjacentHTML("beforeend", html);
+  td.querySelectorAll("[data-multiedit]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); openSupModal(cell.querySelector("input")); };
+  });
+  td.querySelectorAll("[data-dup]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); openDupMenu(b); };
+  });
 }
 
 /* 一覧のセルの中身。切り替えボタンは出さない（編集画面だけに置く） */
@@ -2813,6 +2852,9 @@ function renderBody() {
     b.onclick = () => delPick(b.dataset.pickdel);
   });
 
+  root.querySelectorAll("[data-memo]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); openMemo(b); };
+  });
   root.querySelectorAll("[data-pickmemo]").forEach((t) => {
     t.onchange = () => {
       const at = locatePick(t.dataset.pickmemo);
@@ -3022,7 +3064,11 @@ function renderBody() {
        保存を押す前にタブを移っても、打った内容が消えないように（v1.13.2） */
     if (row?.classList.contains("row-live")) {
       row.querySelectorAll("[data-pf]").forEach((el) => {
-        el.addEventListener("change", () => save(true));
+        el.addEventListener("change", () => {
+          save(true);
+          /* URLなら「↗」とラクマートの札をその場で出す（v1.14.0） */
+          if (el.classList.contains("url-main")) repaintUrlCell(el);
+        });
       });
     }
     /* Enter で保存、Esc でやめる。
@@ -3174,7 +3220,7 @@ function addedRow(r) {
     a_rrank: rankSrcCell(it, "rakuten"),
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
-    p_memo:  memoEditCell(p),
+    p_memo:  memoEditCell(p, key),
     /* 注文URLは、いつでも打てる欄＋↗＋同じ注文の線を持つ ourlCell をそのまま使う。
        data-pf 版だと ↗ と線が出ないので、こちらに寄せる（v1.13.2） */
     p_ourl:  ourlCell(p, key),
@@ -3866,11 +3912,82 @@ function rankSrcCell(it, side) {
     target="_blank" rel="noopener noreferrer" title="${esc(tip)}">${esc(text)}</a></td>`;
 }
 
-const memoCell = (p, key) => `<td class="td-memo">
-  <textarea class="memo-in" rows="2" data-pickmemo="${esc(key)}"
-            placeholder="—" title="メモ">${esc(p.memo || "")}</textarea></td>`;
-const memoEditCell = (p) => `<td class="td-memo">
-  <textarea class="memo-in" rows="2" data-pf="memo" placeholder="メモ">${esc(p.memo || "")}</textarea></td>`;
+/* メモ（v1.14.0）
+   表では読むだけ。押すと小さな窓が開いて、そこで打つ。
+   列の中の小さな欄だと長い文が打てず、かといって列を広げると他が狭くなるため。
+   短ければそのまま出し、入りきらないぶんは「＋N文字」で知らせる。 */
+const MEMO_PEEK = 60;                                  // この文字数までは、そのまま見せる
+
+function memoBox(text, attrs) {
+  const t = String(text || "");
+  const over = Math.max(0, [...t].length - MEMO_PEEK);
+  const head = over ? [...t].slice(0, MEMO_PEEK).join("") + "…" : t;
+  return `<td class="td-memo">
+    <button type="button" class="memo-open${t ? "" : " empty"}" ${attrs}
+            title="${esc(t || "メモを書く")}">
+      <span class="memo-peek">${t ? esc(head).replace(/\n/g, "<br>") : "—"}</span>
+      ${over ? `<span class="memo-more">＋${over}文字</span>` : ""}
+    </button></td>`;
+}
+const memoCell     = (p, key) => memoBox(p.memo, `data-memo="${esc(key)}"`);
+const memoEditCell = (p, key) => memoBox(p.memo, `data-memo="${esc(key || "")}"`);
+
+/* ---------- メモの小窓（v1.14.0） ----------
+   セルを押すと、その場に開く。モーダルほど大げさにせず、画面を覆わない。
+   打ったそばから書き込むので、閉じ忘れても消えない。 */
+let memoClose = null;
+function closeMemo() { if (memoClose) { memoClose(); memoClose = null; } }
+
+function openMemo(btn) {
+  closeMemo();
+  const key = btn.dataset.memo;
+  const at  = locatePick(key);
+  if (!at) return;
+  const box = $("memoPop");
+  const ta  = $("memoText");
+  $("memoTtl").textContent = at.p.title || "（名前なし）";
+  ta.value = at.p.memo || "";
+  box.hidden = false;
+
+  /* 押したセルの下に出す。画面からはみ出すときは上か内側へ寄せる */
+  const r = btn.getBoundingClientRect();
+  const w = box.offsetWidth, h = box.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), window.innerWidth  - w - 8);
+  let top  = r.bottom + 6;
+  if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+  box.style.left = left + "px";
+  box.style.top  = top  + "px";
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+
+  const write = () => {
+    const now = locatePick(key);
+    if (!now) return;
+    if ((now.p.memo || "") === ta.value) return;        // 変わっていなければ何もしない
+    now.p.memo = ta.value;
+    now.it.updatedAt = nowIso();
+    persistLocal(); markDirty(true);
+  };
+  let timer = null;
+  const later = () => { clearTimeout(timer); timer = setTimeout(write, 400); };
+  ta.oninput = later;
+  ta.onkeydown = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); closeMemo(); }
+    /* Enterは改行。Ctrl/⌘+Enterで閉じる */
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); closeMemo(); }
+  };
+  const onDown = (e) => { if (!box.contains(e.target) && e.target !== btn) closeMemo(); };
+  setTimeout(() => document.addEventListener("mousedown", onDown), 0);
+
+  memoClose = () => {
+    clearTimeout(timer);
+    write();
+    box.hidden = true;
+    ta.oninput = null; ta.onkeydown = null;
+    document.removeEventListener("mousedown", onDown);
+    renderBody();                                        // セルの見た目を更新
+  };
+}
 
 /* 商品1件ぶんの「項目」のセル。列キー → セル で返す */
 function stCellsFor(p, itemId, where) {
@@ -3927,7 +4044,7 @@ function pickPanel(it) {
         [od.urlCol]: urlEdit(od),
         p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先のURL  https://…"),
         a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
-        p_memo:  memoEditCell(p),
+        p_memo:  memoEditCell(p, key),
         p_detail: detailCell(key),
         ...stCellsFor(p, it.id, "pick"),
         p_act:   `<td class="td-acts">
@@ -5144,6 +5261,7 @@ function bind() {
     if (widthMode) toast("表の下で幅・揃え・ロックを調整できます");
   };
   $("btnLog").onclick   = openLog;
+  $("memoDone").onclick = closeMemo;
   /* ラクマートの飛び先を、設定画面でその場で確かめられるようにする（v1.7.0） */
   ["cRakuItem", "cRakuSearch", "cRakuOrder", "cRakuTry"].forEach((k) => { $(k).oninput = rakuTry; });
   $("cRakuReset").onclick = () => {
