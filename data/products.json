@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T02:55:21.885Z",
+  "updatedAt": "2026-12-24T02:55:38.848Z",
   "fields": [
     {
       "key": "rival",
@@ -227,7 +227,7 @@
           "align": "center"
         },
         "a_sales": {
-          "w": 100,
+          "w": 90,
           "align": "center"
         },
         "a_qual": {
@@ -243,7 +243,7 @@
           "w": 100
         },
         "p_memo": {
-          "w": 156
+          "w": 120
         },
         "p_detail": {
           "w": 80
