@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T02:22:11.248Z",
+  "updatedAt": "2026-12-24T02:22:43.953Z",
   "fields": [
     {
       "key": "rival",
@@ -1293,6 +1293,25 @@
           "checkedAt": "2026-12-24",
           "picks": [
             {
+              "id": "itm_mr9fe6qscfx",
+              "addedAt": "2026-12-24",
+              "title": "フープピアス",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/seiyainternational/sep-0035/?s-id=rk_shop_pc_rnkInShop",
+              "imageAmazon": "",
+              "imageRakuten": "https://shop.r10s.jp/seiyainternational/cabinet/compass1622422170.jpg",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_62rhtz6rh3b",
               "addedAt": "2026-12-24",
               "title": "フープピアス 太め メンズ",
@@ -1475,7 +1494,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-24T02:22:06.840Z"
+          "updatedAt": "2026-12-24T02:22:39.357Z"
         },
         {
           "id": "itm_jdss6dia9y8",
