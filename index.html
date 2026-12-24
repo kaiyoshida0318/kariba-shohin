@@ -20,7 +20,7 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=4" alt="商品URL巡回くん" width="846" height="96">
-      <span class="ver-badge" id="verLabel">v1.14.2</span>
+      <span class="ver-badge" id="verLabel">v1.14.3</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
@@ -63,7 +63,10 @@
   </div>
 </main>
 
-<!-- ===== メモの小窓（v1.14.2） ===== -->
+<!-- ===== メモの小窓（v1.14.3） ===== -->
+<!-- ===== URLを全部見せる吹き出し（v1.14.3） ===== -->
+<div class="url-tip" id="urlTip" hidden></div>
+
 <div class="memo-pop" id="memoPop" hidden>
   <div class="memo-pop-head">
     <span class="memo-pop-ttl" id="memoTtl"></span>
@@ -269,11 +272,11 @@
           タオバオなど、1688以外のURLはこちらが使われます。</p>
 
         <div class="field">
-          <label for="cRakuOrder">注文番号だけを入れたとき（注文URL欄）</label>
+          <label for="cRakuOrder">注文番号だけを入れたとき（ラクマートURL欄）</label>
           <input id="cRakuOrder" type="text" autocomplete="off" spellcheck="false">
         </div>
         <p class="hint"><code>{sn}</code> のところに注文番号が入ります。
-          買付済・仕入れ確定タブの「注文URL」欄に <code>2026122413273982-2147</code> のように
+          買付済・仕入れ確定タブの「ラクマートURL」欄に <code>2026122413273982-2147</code> のように
           番号だけを入れておくと、右の ↗ からこの形で開けます。</p>
 
         <div class="field">

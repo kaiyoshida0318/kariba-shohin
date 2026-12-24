@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.14.2";
+const VERSION   = "1.14.3";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -25,14 +25,14 @@ const ADDED_STATIC = [
   { key: "a_title", label: "商品名",          w: 230, cls: "td-title" },
   { key: "p_aurl",  label: "amazonURL",       w: 0,   cls: "td-url"   },
   { key: "a_arank", label: "amazonランキング", w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
-  { key: "p_rurl",  label: "楽天ライURL",   w: 112, cls: "td-url"   },   // v0.94.0 細く / v1.14.1 詰めた
-  { key: "a_rrank", label: "楽天ランキング",   w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
+  { key: "p_rurl",  label: "楽天商品URL", w: 112, cls: "td-url"   },   // v0.94.0 細く / v1.14.3 改名
+  { key: "a_rrank", label: "楽天ライURL",     w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から / v1.14.3 改名
   /* 下の段に「複数」と「ラクマート」が並ぶので、これより細くはできない（v1.13.3） */
   { key: "p_surl",  label: "仕入れ先URL",     w: 150, min: 142, cls: "td-url"   },   // v0.94.0 追加 / v1.11.0 ラクマートの札
   { key: "a_sales", label: "30日販売数",      w: 106, cls: "td-sales" },
   { key: "p_memo",  label: "メモ",            w: 200, cls: "td-memo"  },   // v0.97.0
   { key: "@st" },                                   // ここに項目のぶんが入る
-  { key: "p_ourl",  label: "注文URL",         w: 170, cls: "td-ourl"  },   // v1.8.0 買付済だけ
+  { key: "p_ourl",  label: "ラクマートURL",   w: 170, cls: "td-ourl"  },   // v1.8.0 / v1.14.3 改名
   /* v1.13.2: 詳細列は廃止して、操作列に［モーダル］［保存］［✕］をまとめた */
   /* min を付けた列は、画面に合わせた自動縮小の対象にしない（v1.13.2）。
      狭いときはボタンが2段に折り返すので、これくらいあれば足りる */
@@ -136,9 +136,9 @@ const mainUrl = (it, key) => urlFieldsOf(key).map((f) => it[f]).find(Boolean) ||
 const PICK_SIDES = [
   { k: "amazon",  url: "urlAmazon",  img: "imageAmazon",  label: "amazon", imgCol: "p_aimg", urlCol: "p_aurl",
     urlLabel: "amazonURL" },
-  /* 商品の楽天URLはライバル店の出品ページ。列が狭いので「ライ」と詰める（v1.11.0 / v1.14.1） */
+  /* 商品側の楽天URLは、その商品そのもののページ（v1.11.0 / v1.14.3） */
   { k: "rakuten", url: "urlRakuten", img: "imageRakuten", label: "楽天",   imgCol: "p_rimg", urlCol: "p_rurl",
-    urlLabel: "楽天ライURL" },
+    urlLabel: "楽天商品URL" },
 ];
 const PSIDE = (k) => PICK_SIDES.find((x) => x.k === k) || PICK_SIDES[0];
 /* そのタブが扱うモール。URL欄の並びで決める（楽天が先なら楽天基準）。決められなければ Amazon 側 */
@@ -780,6 +780,41 @@ function urlEditCell(o, field, label, key = "") {
   </div>${sub}</td>`;
 }
 
+/* ---------- URLを全部見せる吹き出し（v1.14.3） ----------
+   列が狭くてURLの頭しか見えないので、ポインタを当てたら下に大きく出す。
+   読むだけ。押したり選んだりは入力欄のほうでする。 */
+let urlTipTimer = null;
+function hideUrlTip() {
+  clearTimeout(urlTipTimer); urlTipTimer = null;
+  const el = $("urlTip"); if (el) el.hidden = true;
+}
+function showUrlTip(el) {
+  const box = $("urlTip"); if (!box) return;
+  const v = (el.value || el.textContent || "").trim();
+  if (!v) return hideUrlTip();
+  box.textContent = v;
+  box.hidden = false;
+  const r = el.getBoundingClientRect();
+  const w = box.offsetWidth, h = box.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+  let top  = r.bottom + 6;
+  if (top + h > window.innerHeight - 8) top = r.top - h - 6;     // 下が足りなければ上に
+  top = Math.max(8, Math.min(top, window.innerHeight - h - 8));  // それでも必ず画面の中へ
+  box.style.left = left + "px";
+  box.style.top  = top  + "px";
+}
+function bindUrlTips(root) {
+  root.querySelectorAll("input.url-main, input.ourl-in").forEach((el) => {
+    el.addEventListener("mouseenter", () => {
+      clearTimeout(urlTipTimer);
+      urlTipTimer = setTimeout(() => showUrlTip(el), 220);   // すこし待つ。通り過ぎただけでは出さない
+    });
+    el.addEventListener("mouseleave", hideUrlTip);
+    el.addEventListener("focus", hideUrlTip);                // 打ち始めたら引っ込める
+    el.addEventListener("input", hideUrlTip);
+  });
+}
+
 /* 入力欄の下の段。打った直後にも作り直せるよう、別にしてある（v1.14.0） */
 function urlSubHtml(field, shown, list, key) {
   const multi = MULTI_FIELDS.has(field);
@@ -1236,26 +1271,33 @@ const RAKU_ORDER_DEF  = "https://www.rakumart.com/OrderDetails?order_sn={sn}";
 /* 注文番号らしい形（数字と、あれば -数字）。URLや日本語は通さない */
 const isOrderNo = (v) => /^[0-9]{6,}(-[0-9]+)?$/.test(String(v || "").trim());
 
-/* 注文番号は「ハイフン以降」を落として揃える（v1.13.2）。
-   2026122413273982-2147 → 2026122413273982
-   枝番が付くと同じ注文でも別物に見えてしまうため。URLで貼られたときは order_sn から拾う。 */
-function orderNoOf(v) {
+/* 注文番号の扱い（v1.14.3）
+     持っておく値 … 打たれたまま（2026122314310385-2147）
+     飛び先       … そのフルの値を order_sn に入れる
+     画面の表示   … ハイフン以降を落として短く（2026122314310385）
+     まとまりの判定 … 短いほうで見る（枝番ちがいは同じ注文）
+   URLで貼られたときは order_sn から拾う。 */
+function orderFullOf(v) {
   const t = String(v || "").trim();
   if (!t) return "";
   if (/^https?:\/\//i.test(t)) {
-    try { const sn = new URL(t).searchParams.get("order_sn"); if (sn) return sn.split("-")[0]; } catch { /* noop */ }
-    return "";
+    try { return new URL(t).searchParams.get("order_sn") || ""; } catch { return ""; }
   }
-  return isOrderNo(t) ? t.split("-")[0] : "";
+  return isOrderNo(t) ? t : "";
 }
+const orderNoOf    = (v) => orderFullOf(v).split("-")[0];     // 枝番を落とした、まとまりの番号
+const orderShown   = (v) => {                                  // 欄に出す文字
+  const t = String(v || "").trim();
+  return /^https?:\/\//i.test(t) ? t : (orderNoOf(t) || t);
+};
 /* 先頭8桁が注文日（20261224）。同じ日の注文に同じ色を当てるのに使う */
 const orderDay = (v) => (orderNoOf(v).match(/^(\d{8})/) || [])[1] || "";
 
 function orderLink(v) {
   const t = String(v || "").trim();
   if (!t) return "";
-  const no = orderNoOf(t);
-  if (no) return (cfg.rakuOrder || RAKU_ORDER_DEF).replace(/\{sn\}/g, encodeURIComponent(no));
+  const full = orderFullOf(t);                            // 枝番まで含めたフルの番号で飛ぶ
+  if (full) return (cfg.rakuOrder || RAKU_ORDER_DEF).replace(/\{sn\}/g, encodeURIComponent(full));
   if (/^https?:\/\//i.test(t)) return t;                 // ラクマート以外のURLはそのまま
   return "";
 }
@@ -2614,6 +2656,7 @@ function renderBody() {
   });
   bindResizers(root);
   bindWidthRow(root);
+  bindUrlTips(root);
   fitColumns();
   root.querySelectorAll("[data-dup]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); openDupMenu(b); };
@@ -2912,23 +2955,24 @@ function renderBody() {
   root.querySelectorAll("[data-pickourl]").forEach((inp) => {
     const go = inp.parentElement.querySelector(".ourl-go");
     const sync = () => {
-      const u = inp.value.trim();
-      const to = orderLink(u);                 // 注文番号だけならラクマートの注文ページを組み立てる
+      const u  = inp.dataset.full || "";       // 飛び先は枝番まで含めたフルの値から作る
+      const to = orderLink(u);
       go.href = to || "#";
       go.classList.toggle("off", !to);
-      go.title = to ? "開く: " + to : (u ? "注文URLか注文番号を入れてください" : "注文URL");
-      inp.title = u || "注文URL（注文番号だけでも可）";
+      go.title = to ? "開く: " + to : (u ? "ラクマートURLか注文番号を入れてください" : "ラクマートURL");
+      inp.title = u || "ラクマートの注文URL（注文番号だけでも可）";
     };
-    inp.oninput = sync;
+    inp.oninput = () => { inp.dataset.full = inp.value.trim(); sync(); };
+    /* 触っているあいだは枝番まで見せる。離れたら短くして見やすくする（v1.14.3） */
+    inp.onfocus = () => { inp.value = inp.dataset.full || ""; };
+    inp.onblur  = () => { inp.value = orderShown(inp.dataset.full || ""); };
     inp.onchange = () => {
       const at = locatePick(inp.dataset.pickourl);
       if (!at) return;
-      /* 注文番号はハイフン以降を落として揃える（v1.13.2）。
-         枝番が付くと、同じ注文なのに別物として数えられてしまう */
-      const no = orderNoOf(inp.value);
-      if (no && no !== inp.value.trim()) inp.value = no;
-      if ((at.p.orderUrl || "") === inp.value.trim()) { sync(); return; }   // 変わっていない（v1.13.3）
-      at.p.orderUrl = inp.value.trim();
+      const full = inp.value.trim();
+      inp.dataset.full = full;
+      if ((at.p.orderUrl || "") === full) { sync(); return; }   // 変わっていない（v1.13.3）
+      at.p.orderUrl = full;                                     // 打たれたまま持つ（枝番も残す）
       at.it.updatedAt = nowIso();
       sync();
       persistLocal(); markDirty(true);
@@ -3226,7 +3270,7 @@ function addedRow(r) {
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
     p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL", key),
     a_arank: rankSrcCell(it, "amazon"),
-    p_rurl:  urlEditCell(p, "urlRakuten", "楽天ライURL", key),
+    p_rurl:  urlEditCell(p, "urlRakuten", "楽天商品URL", key),
     a_rrank: rankSrcCell(it, "rakuten"),
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
@@ -3889,17 +3933,19 @@ const detailCell = (key) => `<td class="td-detail">
 /* 注文URL（v1.8.0）。打てる入力欄のまま、入っていれば右の ↗ で開ける。
    表編集を待たずに、上から順にタブで降りながら貼っていける。 */
 const ourlCell = (p, key) => {
-  const go = orderLink(p.orderUrl);
-  const no = orderNoOf(p.orderUrl);
+  const raw = p.orderUrl || "";
+  const go  = orderLink(raw);
+  const no  = orderNoOf(raw);
   /* 同じ注文番号が他にもあれば、下に線を引く。色は注文日ごと（v1.13.2） */
   const same = no ? (orderCount.get(no) || 0) : 0;
-  const col  = same >= 2 ? orderColor(p.orderUrl) : "";
+  const col  = same >= 2 ? orderColor(raw) : "";
   return `<td class="td-ourl">
   <div class="ourl-wrap${col ? " same-order" : ""}"${col ? ` style="--order-c:${esc(col)}"` : ""}
-       ${same >= 2 ? `title="同じ注文がほかに${same - 1}件あります（${esc(orderDay(p.orderUrl))}の注文）"` : ""}>
-    <input class="ourl-in" type="text" value="${esc(p.orderUrl || "")}"
-           data-pickourl="${esc(key)}" placeholder="注文URL / 注文番号"
-           title="${esc(p.orderUrl || "注文URL（注文番号だけでも可）")}">
+       ${same >= 2 ? `title="同じ注文がほかに${same - 1}件あります（${esc(orderDay(raw))}の注文）"` : ""}>
+    <input class="ourl-in" type="text" value="${esc(orderShown(raw))}"
+           data-pickourl="${esc(key)}" data-full="${esc(raw)}"
+           placeholder="ラクマートURL / 注文番号"
+           title="${esc(raw || "ラクマートの注文URL（注文番号だけでも可）")}">
     <a class="ourl-go${go ? "" : " off"}" href="${esc(go || "#")}"
        target="_blank" rel="noopener noreferrer"
        title="${esc(go ? "開く: " + go : "注文URLか注文番号を入れてください")}" tabindex="-1">↗</a>

@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.14.2**
+最終更新: 2026-12-23 / 現行版 **v1.14.3**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.14.2.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-full-v1.14.3.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.14.2.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.14.3.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -794,7 +794,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.13.4 削除をモーダルの中へ（確認つき）
 - v1.14.0 メモを小窓で書く／URLを打った直後にラクマートが出る
 - v1.14.1 商品側の「楽天ライバルURL」を「楽天ライURL」に詰めた
-- **v1.14.2 「追加した商品」を「対応前」（色なしだけ）に／いちばん右に「全体」（最新）**
+- v1.14.2 「追加した商品」を「対応前」（色なしだけ）に／いちばん右に「全体」
+- **v1.14.3 列名の整理／ラクマートURLは持つのはフル・見せるのは短く／URLに当てると全体が出る（最新）**
 
 ---
 
@@ -1008,8 +1009,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.14.2.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.14.2.zip` … 検証用の Playwright スクリプト
+- `shohin-junkai-full-v1.14.3.zip` … 全ファイル。これが唯一の正
+- `shohin-junkai-tests-v1.14.3.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1325,3 +1326,29 @@ v1.13.0 の一括ボタン（`btnRebuild` / `planRebuild` / `runRebuild`）は�
 **データは `products` セクションに残したまま**で、`allpicks` は表示だけのタブ（items は空）。
 
 **テストの注意**: `view='products'` で全部が出る前提のテストは `view='allpicks'` に直すこと。
+
+
+### v1.14.3 列名
+| 前 | 後 | どこ |
+|---|---|---|
+| 楽天ライバルURL → 楽天ライURL | **楽天商品URL** | 商品側（`p_rurl` / `PICK_SIDES.urlLabel`） |
+| 楽天ランキング | **楽天ライURL** | 商品側（`a_rrank`） |
+| 注文URL | **ラクマートURL** | 商品側（`p_ourl`） |
+
+タブ名は変えていない（【ショップ】側の 楽天ランキング はそのまま）。
+
+### v1.14.3 ラクマートURLの値
+```
+持っておく値   打たれたまま          2026122314310385-2147
+飛び先         そのフルの値          ...OrderDetails?order_sn=2026122314310385-2147
+欄の表示       ハイフン以降を落とす   2026122314310385
+まとまりの判定  同上                  枝番ちがいは同じ注文＝同じ色の線
+```
+`orderFullOf()` / `orderNoOf()` / `orderShown()` の3つに分けてある。
+欄は `data-full` にフルを控え、**触っているあいだだけフルを出す**（`onfocus`/`onblur`）。
+v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番が要るので**持ち方を逆にした**。
+
+### v1.14.3 URLに当てると全体が出る
+`#urlTip`。`.url-main` と `.ourl-in` に当てて 220ms 待つと、下に大きく出す。
+読むだけ（`pointer-events:none`）。離れる・打ち始める・欄に入ると引っ込む。
+画面からはみ出さないよう、下が足りなければ上へ、それでも足りなければ画面内へ寄せる。
