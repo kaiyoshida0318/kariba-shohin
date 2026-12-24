@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T05:46:23.144Z",
+  "updatedAt": "2026-12-24T05:47:21.172Z",
   "fields": [
     {
       "key": "rival",
@@ -630,7 +630,7 @@
               "modes": {},
               "title": "シャオミ ケーブル",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "330",
               "rival": "o_bo9s8j",
               "quality": "",
@@ -651,7 +651,7 @@
               "modes": {},
               "title": "Garminケーブルナイロン",
               "check": "after",
-              "buy": "o_2zv9gp",
+              "buy": "before",
               "sales30": "1230",
               "rival": "o_9rscsw",
               "quality": "high",
@@ -672,7 +672,7 @@
               "modes": {},
               "title": "Google Pixel ケーブル",
               "check": "skip",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "413",
               "rival": "o_ww912j",
               "quality": "",
@@ -680,7 +680,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:03:09.505Z",
-          "updatedAt": "2026-12-23T06:16:42.535Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         },
         {
           "id": "itm_l7plowx4grx",
@@ -726,7 +726,7 @@
               "modes": {},
               "title": "vivoactive5 ケース",
               "check": "skip",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "o_ww912j",
               "quality": "",
@@ -755,7 +755,7 @@
             }
           ],
           "createdAt": "2026-08-20T05:08:00.530Z",
-          "updatedAt": "2026-12-21T08:30:04.626Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         },
         {
           "id": "itm_d19g7p56jye",
@@ -785,7 +785,7 @@
               "modes": {},
               "title": "Xiaomi Smart Band 10/9/8 ベルト",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "heavy",
               "quality": "",
@@ -793,7 +793,7 @@
             }
           ],
           "createdAt": "2026-08-19T02:59:30.566Z",
-          "updatedAt": "2026-12-22T05:15:50.986Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         },
         {
           "id": "itm_c0u7ctd2eau",
@@ -823,7 +823,7 @@
               "modes": {},
               "title": "スパイラルコード コイルチェーン",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "o_bo9s8j",
               "quality": "",
@@ -831,7 +831,7 @@
             }
           ],
           "createdAt": "2026-08-19T09:28:11.238Z",
-          "updatedAt": "2026-12-22T09:07:04.522Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         },
         {
           "id": "itm_5t0ipbd3tqv",
@@ -861,7 +861,7 @@
               "modes": {},
               "title": "猫用首輪　airtag",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "heavy",
               "quality": "",
@@ -882,7 +882,7 @@
               "modes": {},
               "title": "猫用首輪　airtag",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "heavy",
               "quality": "",
@@ -903,7 +903,7 @@
               "modes": {},
               "title": "首輪用ホルダー",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "220",
               "rival": "o_ww912j",
               "quality": "",
@@ -924,7 +924,7 @@
               "modes": {},
               "title": "AirTag  防水ケースカバー",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "heavy",
               "quality": "",
@@ -932,7 +932,7 @@
             }
           ],
           "createdAt": "2026-08-20T06:29:00.631Z",
-          "updatedAt": "2026-12-22T06:28:04.037Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         }
       ]
     },
@@ -1238,7 +1238,7 @@
               "modes": {},
               "title": "サイズ調整インソール",
               "check": "after",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "o_ww912j",
               "quality": "",
@@ -1294,7 +1294,7 @@
             }
           ],
           "createdAt": "2026-08-20T03:15:15.528Z",
-          "updatedAt": "2026-12-23T06:04:58.589Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         }
       ]
     },
@@ -1555,7 +1555,7 @@
               "modes": {},
               "title": "歯ぎしり　マウスピース",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "heavy",
               "quality": "",
@@ -1576,7 +1576,7 @@
               "modes": {},
               "title": "ダニ捕りくん",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "heavy",
               "quality": "",
@@ -1597,7 +1597,7 @@
               "modes": {},
               "title": "曇り止めクロス",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "heavy",
               "quality": "",
@@ -1605,7 +1605,7 @@
             }
           ],
           "createdAt": "2026-12-22T06:45:12.032Z",
-          "updatedAt": "2026-12-22T07:39:27.527Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         },
         {
           "id": "itm_44pgydvwwsa",
@@ -1635,7 +1635,7 @@
               "modes": {},
               "title": "ゴルフマーカー",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "o_bo9s8j",
               "quality": "",
@@ -1643,7 +1643,7 @@
             }
           ],
           "createdAt": "2026-12-22T06:34:48.442Z",
-          "updatedAt": "2026-12-24T01:56:29.538Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         },
         {
           "id": "itm_bawcrb3l3be",
@@ -1689,7 +1689,7 @@
               "modes": {},
               "title": "DW-5600E/DW-6900",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "o_ww912j",
               "quality": "",
@@ -1710,7 +1710,7 @@
               "modes": {},
               "title": "チープ カシオ ベルト 18mm 20mm 22mm",
               "check": "before",
-              "buy": "before",
+              "buy": "o_2zv9gp",
               "sales30": "",
               "rival": "o_ww912j",
               "quality": "",
@@ -1772,7 +1772,7 @@
             }
           ],
           "createdAt": "2026-09-09T06:26:47.378Z",
-          "updatedAt": "2026-12-23T06:02:02.163Z"
+          "updatedAt": "2026-12-24T05:47:16.784Z"
         },
         {
           "id": "itm_xwroabkf6ox",
