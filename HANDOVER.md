@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.14.3**
+最終更新: 2026-12-23 / 現行版 **v1.15.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.14.3.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-full-v1.15.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.14.3.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.15.0.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -795,7 +795,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.14.0 メモを小窓で書く／URLを打った直後にラクマートが出る
 - v1.14.1 商品側の「楽天ライバルURL」を「楽天ライURL」に詰めた
 - v1.14.2 「追加した商品」を「対応前」（色なしだけ）に／いちばん右に「全体」
-- **v1.14.3 列名の整理／ラクマートURLは持つのはフル・見せるのは短く／URLに当てると全体が出る（最新）**
+- v1.14.3 列名の整理／ラクマートURLは持つのはフル・見せるのは短く／URLに当てると全体が出る
+- **v1.15.0 「到着分」の段階とタブを追加／【ショップ】を【狩り場】に（最新）**
 
 ---
 
@@ -1009,8 +1010,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.14.3.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.14.3.zip` … 検証用の Playwright スクリプト
+- `shohin-junkai-full-v1.15.0.zip` … 全ファイル。これが唯一の正
+- `shohin-junkai-tests-v1.15.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1352,3 +1353,26 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 `#urlTip`。`.url-main` と `.ourl-in` に当てて 220ms 待つと、下に大きく出す。
 読むだけ（`pointer-events:none`）。離れる・打ち始める・欄に入ると引っ込む。
 画面からはみ出さないよう、下が足りなければ上へ、それでも足りなければ画面内へ寄せる。
+
+
+### v1.15.0 到着分
+買付の選択肢に「到着分」（緑）を、**買付済と買付不可の間**に足した
+（`addBuyOpt(out, "arrived", "到着分", "green", ["done"], "buyarrived")` で一度だけ）。
+タブは買付済の右（`arrived` / `buyOnly: "arrived"`）。
+
+**緑の分け方**（`buySets()`）。ここも値の決め打ちはしない:
+```
+緑の選択肢を並び順にとって   [0] = 買付済（done）   [1以降] = 到着分（arrived）
+```
+緑を足せば、そのぶん到着分に入る。タブ名は `secLabel()` が選択肢の名前に追従する。
+
+ラクマートURL列は `hasOrderCol()` に `"arrived"` を足して、到着分にも出る。
+行の色は緑のまま（`pickTone()` は `DONE_COLORS` で見ているので、到着分も緑）。
+
+```
+【狩り場】 amazonランキング 楽天ランキング 楽天ライバル
+【商品】  対応前 買付予定 買付予定-仕入れ確定 買付済 到着分 │ 全体
+```
+
+### v1.15.0 【ショップ】→【狩り場】
+`renderGnav()` の `grpOf()` だけ。タブ名やデータには触っていない。

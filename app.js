@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.14.3";
+const VERSION   = "1.15.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -41,7 +41,7 @@ const ADDED_STATIC = [
 /* 注文URLは、発注に入ったあとの2タブ（買付予定-仕入れ確定／買付済）だけに出す。
    列の設定（幅・並び）は4タブ共通なので、出す／出さないはここで決める（v1.8.0 / v1.12.3）。 */
 const isDoneSec  = (key) => SEC(key)?.buyOnly === "done";
-const hasOrderCol = (key) => ["last", "done"].includes(SEC(key)?.buyOnly);
+const hasOrderCol = (key) => ["last", "done", "arrived"].includes(SEC(key)?.buyOnly);
 const ADDED_COLS_OF = (secKey) =>
   ADDED_STATIC
     .filter((c) => c.key !== "p_ourl" || hasOrderCol(secKey))
@@ -378,6 +378,14 @@ const SECTIONS = [
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
     emptySub: "買付を『買付済』にすると、買付予定タブからこちらへ移ります。" },
+  { key: "arrived", icon: "📬", label: "到着分", nameLabel: "商品名",
+    accent: "#0f766e", tint: "#eaf4f2", role: "到着リスト",
+    desc: "買い付けたものが手元に届いた段階。買付済の次。",
+    kind: "added", buyOnly: "arrived",   // ← 緑のうち、買付済の次にあるもの
+    defSort: "addedAt", urlFields: ["url"],
+    search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
+    emptyTtl: "まだ1件もありません",
+    emptySub: "買付を『到着分』にすると、買付済タブからこちらへ移ります。" },
   { key: "allpicks", icon: "🗂", label: "全体", nameLabel: "商品名",
     accent: "#5b6472", tint: "#eff1f4", role: "全体",
     desc: "これまでに拾った商品を全部。色のついたものも、買付が済んだものも、ここに残る。",
@@ -2157,6 +2165,7 @@ function normalize(d) {
   out.cols   = normCols(d?.cols);
   addBuyPlan(out);                      // 「買付予定」を一度だけ足す（v0.95.0）
   addBuyOpt(out, "fixed", "仕入れ確定", "teal", ["plan", "before"], "buyfixed");   // v1.2.0
+  addBuyOpt(out, "arrived", "到着分", "green", ["done"], "buyarrived");           // v1.15.0
   const s = d?.sections || {};
   // v1（items が直下）からの移行
   const legacy = Array.isArray(d?.items) ? d.items : null;
@@ -2373,9 +2382,9 @@ function renderSaveState() {
    ヘッダー
    ========================================================= */
 function renderNav() {
-  /* タブは2つのまとまりに分かれている。その頭に【ショップ】【商品】を出す（v1.6.1）。
+  /* タブは2つのまとまりに分かれている。その頭に【狩り場】【商品】を出す（v1.6.1 / v1.15.0で改名）。
      押すところではなく、どこを見ているかの目印。いま居るほうを赤くする。 */
-  const grpOf = (s) => (isAdded(s.key) ? "商品" : "ショップ");
+  const grpOf = (s) => (isAdded(s.key) ? "商品" : "狩り場");
   const here = SEC(view) ? grpOf(SEC(view)) : "";
   const done = new Set();
   $("gnav").innerHTML = SECTIONS.map((s) => {
@@ -4536,23 +4545,33 @@ function allPicks() {
      done   … 買付済タブ（完了）
    先頭と赤系はどちらにも入らない。 */
 function buySets() {
-  const mid = [], done = new Set();
+  const mid = [], green = [];
   stList("buy").forEach((o, i) => {
     if (i === 0) return;                           // 先頭（買付前）はどれにも入れない
     if (NG_COLORS.has(o.color)) return;            // 赤・ピンク（買付不可・スキップ）も外す
-    if (DONE_COLORS.has(o.color)) done.add(o.v); else mid.push(o);
+    if (DONE_COLORS.has(o.color)) green.push(o); else mid.push(o);
   });
   /* 進行中が2つ以上なら、いちばん最後（買付済の直前の段階）を独立したタブに出す（v1.5.0） */
   const last = mid.length > 1 ? mid[mid.length - 1] : null;
+  /* 緑は「買付が終わったあと」の段階。並びの先頭が買付済、そのあとは到着分（v1.15.0）。
+     ここも値の決め打ちはせず、色と並び順で決める。緑を足せば、そのぶん到着分に入る。 */
+  const boughtOpt  = green[0] || null;
+  const arrivedOps = green.slice(1);
   return {
     active: new Set(mid.filter((o) => o !== last).map((o) => o.v)),
     last:   new Set(last ? [last.v] : []),
     lastOpt: last,
-    done,
+    done:    new Set(boughtOpt ? [boughtOpt.v] : []),
+    arrived: new Set(arrivedOps.map((o) => o.v)),
+    arrivedOpt: arrivedOps[0] || null,
   };
 }
 /* 「買付予定-仕入れ確定」タブの見出しは、その選択肢の名前をそのまま使う */
-const secLabel = (sec) => (sec.buyOnly === "last" ? (buySets().lastOpt?.label || sec.label) : sec.label);
+const secLabel = (sec) => {
+  if (sec.buyOnly === "last")    return buySets().lastOpt?.label    || sec.label;
+  if (sec.buyOnly === "arrived") return buySets().arrivedOpt?.label || sec.label;
+  return sec.label;
+};
 const buyActiveSet = () => buySets().active;       // 旧名（まだ使っているところ用）
 
 /* そのタブに出す商品。買付予定 / 買付済 は買付の状態で絞る（v0.95.0 / v1.4.1） */
@@ -4587,7 +4606,9 @@ function picksOfView(key = view) {
   if (!mode) return allPicks();                    // 全体は全部（履歴として残す）
   if (!hasField("buy")) return [];                 // 買付の項目を消していたら出しようがない
   const sets = buySets();
-  const ok = mode === "done" ? sets.done : mode === "last" ? sets.last : sets.active;
+  const ok = mode === "done" ? sets.done
+    : mode === "arrived" ? sets.arrived
+    : mode === "last" ? sets.last : sets.active;
   return allPicks().filter((r) => {
     const held = heldMoves.get(`${r.item.id}|${r.p.id}`);
     if (held) return held.from === key;            // 保存するまでは元のタブに居座る
