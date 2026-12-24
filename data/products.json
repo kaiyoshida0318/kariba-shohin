@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T01:55:19.566Z",
+  "updatedAt": "2026-12-24T01:55:36.174Z",
   "fields": [
     {
       "key": "rival",
@@ -1545,18 +1545,18 @@
         {
           "id": "itm_xwroabkf6ox",
           "name": "コペルスタイル R",
-          "category": "未分類",
+          "category": "",
           "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/copelstyler/logo/logo1.jpg?_ex=128x128",
           "url": "",
           "urlAmazon": "",
-          "urlRakuten": "https://item.rakuten.co.jp/copelstyler/gb-09/",
+          "urlRakuten": "https://www.rakuten.co.jp/copelstyler/",
           "nameAmazon": "",
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-08-26T07:43:51.201Z",
-          "updatedAt": "2026-12-22T05:42:22.125Z"
+          "updatedAt": "2026-12-24T01:55:31.577Z"
         },
         {
           "id": "itm_7ah1fntlc4x",
