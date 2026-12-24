@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.10.0";
+const VERSION   = "1.10.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -2551,10 +2551,25 @@ function renderBody() {
         if (inp) { inp.hidden = false; inp.focus(); }
       };
     });
+    /* 打ちかけたものを捨てることになるので、何か入っていたら一度きく。
+       日付は最初から今日が入っているので、入力したうちに数えない */
+    const cancel = () => {
+      const typed = [...row.querySelectorAll("input, textarea")]
+        .some((el) => el.type !== "date" && el.value.trim());
+      if (typed && !confirm("入力した内容を捨てて、この行を閉じます。よろしいですか？")) return;
+      addRows.delete(id);
+      renderBody();
+    };
     const addBtn = row.querySelector(".pick-add");
     if (addBtn) addBtn.onclick = add;
-    row.querySelectorAll("input").forEach((inp) => {
-      inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } };
+    const cnBtn = row.querySelector(".pick-cancel");
+    if (cnBtn) cnBtn.onclick = cancel;
+    row.querySelectorAll("input, textarea").forEach((inp) => {
+      inp.onkeydown = (e) => {
+        if (e.key === "Escape") { e.preventDefault(); cancel(); return; }
+        /* メモは改行を打てるようにしておく */
+        if (e.key === "Enter" && inp.tagName !== "TEXTAREA") { e.preventDefault(); add(); }
+      };
     });
   });
 
@@ -3571,7 +3586,11 @@ function pickPanel(it) {
     <input class="input-sm ${esc(cls)}" type="url" placeholder="${esc(label)}画像URL" hidden>
   </td>`;
 
-  /* 「＋ 商品」の空行 */
+  /* 「＋ 商品」の空行。操作は ふつうの行の［編集］［✕］ と同じ並びで、
+     ［追加］の右に［✕＝キャンセル］（v1.10.1） */
+  const NEW_ACTS = `<button class="btn btn-add btn-xs pick-add" type="button">追加</button>
+    <button class="icon-btn pick-cancel" type="button"
+            title="キャンセル（入力をやめて、この行を閉じます）">✕</button>`;
   const newCells = {
     p_date:  `<td class="td-date"><input class="input-sm pick-added" type="date" value="${esc(today())}"></td>`,
     p_title: `<td class="td-title"><input class="input-sm pick-title" type="text" placeholder="商品名"></td>`,
@@ -3586,14 +3605,14 @@ function pickPanel(it) {
     </div></td>`,
     a_sales: `<td class="td-sales"><input class="input-sm pick-sales" type="text" inputmode="numeric" placeholder="30日販売数"></td>`,
     p_memo:  `<td class="td-memo"><textarea class="memo-in pick-memo" rows="2" placeholder="メモ（任意）"></textarea></td>`,
-    p_act:   `<td class="td-acts"><button class="btn btn-add btn-xs pick-add">追加</button></td>`,
+    p_act:   `<td class="td-acts">${NEW_ACTS}</td>`,
   };
   let newRow = "";
   if (addRows.has(it.id)) {
     const tds = cols.map((c) => newCells[c.key] || `<td class="${c.cls}"></td>`);
     /* 「操作」列を非表示にしていると追加ボタンの居場所が無くなるので、最後の列に置く */
     if (!cols.some((c) => c.key === "p_act") && tds.length) {
-      tds[tds.length - 1] = `<td class="${cols[cols.length - 1].cls}"><button class="btn btn-add btn-xs pick-add">追加</button></td>`;
+      tds[tds.length - 1] = `<td class="${cols[cols.length - 1].cls}">${NEW_ACTS}</td>`;
     }
     newRow = `<tr class="pick-new" data-for="${esc(it.id)}">${tds.join("")}</tr>`;
   }

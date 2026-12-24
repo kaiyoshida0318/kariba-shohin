@@ -1423,3 +1423,7 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 #btnSaveGh.is-idle:hover{
   background:var(--row-alt);border-color:#c8cfdb;color:var(--muted);
 }
+
+/* 「＋ 商品」の入力行のキャンセル（v1.10.1）。
+   ふつうの行の「✕＝削除」と同じ位置・同じ形にして、並びをそろえる。 */
+.pick-new .pick-cancel:hover{background:#fdecea;border-color:#e4b4b0;color:#b4232a}
