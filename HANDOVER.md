@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.9.1**
+最終更新: 2026-12-23 / 現行版 **v1.10.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-v1.9.1-full.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-v1.10.0-full.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.9.1-full.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-v1.10.0-full.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -778,7 +778,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.7.0 仕入れ先モーダルに「🛒 ラクマート」ボタン／設定で飛び先を差し替え可
 - v1.8.0 買付済に「注文URL」列／追加系の表も列が収まるよう fitColumns を修正
 - v1.9.0 選択中のステータスをハイフンで2行に／幅調整に「余り」を表示
-- **v1.9.1 保存するものが無いときは「💾 保存」を静かにする（最新）**
+- v1.9.1 保存するものが無いときは「💾 保存」を静かにする
+- **v1.10.0 URL列を「◯◯ランキングURL」に改名／楽天ランキングURLを週間に揃える（最新）**
 
 ---
 
@@ -951,3 +952,38 @@ offerId1688(u)  // /1688\.com\/offer\/(\d+)/ で商品IDを抜く（m.1688・ク
 - **押せなくはしていない。** 同じ中身をもう一度上げたいことがあるため。
   代わりに `title` で「保存するものはありません（HH:MM 保存済み）」と出す
 - 保存中は `.is-idle` を外す（`saveToGitHub()` の中）
+
+
+### v1.10.0 URL列の名前
+`URL_COLS` の既定を `amazonランキングURL` / `楽天ランキングURL` に変更。
+タブによって指すものが違うので、`SEC(key).urlLabels` で言い換えられるようにした
+（楽天ライバルだけ `{ urlRakuten: "楽天ショップURL" }`）。
+
+```js
+const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが付けた名前が最優先
+  || (c.key === "name" ? SEC(secKey)?.nameLabel : null)
+  || SEC(secKey)?.urlLabels?.[c.field]                        // タブごとの言い換え
+  || c.label;
+```
+
+**追加した商品側（`p_aurl` / `p_rurl`）は改名していない。** あちらは商品ページのURLで、
+ランキングのURLではないため。
+
+項目管理の名前入力は `value=colLabelOf(key)`（＝ユーザーが付けた名前だけ）、
+`placeholder` にいま出ている名前を出す。
+以前は `value=colLabel(c)` だったので、**ライバルタブで項目管理を開いて触ると
+「楽天ショップURL」が全タブ共通の名前として保存されてしまう**ところだった。
+
+### v1.10.0 楽天ランキングURLを週間に
+`toWeeklyRanking(u)`。`ranking.rakuten.co.jp/<期間>/<ジャンルID>/` の `<期間>` を `weekly` に差し替える。
+期間は `daily / realtime / monthly / hourly / yearly / weekly`。
+**寄せられないものはそのまま通す**（別ホスト・`genre/` のように期間でないもの・URLとして読めない文字列・空）。
+クエリと末尾スラッシュは保つ。
+
+効かせる場所は `weeklyFix(secKey, field, v)`：`field === "urlRakuten"` かつ
+`SEC(secKey).rakuWeekly`（amazonランキング・楽天ランキングだけ）。
+**楽天ライバルは店のURLなので触らない。**
+
+呼ぶのは3か所：表から直接編集（`[data-f]` の commit）／モーダルの `#rUrlRak` の onchange ／
+`saveRank()`。直したときは toast で知らせる。
+**既に入っているデータは書き換えない**（`normalize()` では呼んでいない）。

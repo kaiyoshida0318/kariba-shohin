@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.9.1";
+const VERSION   = "1.10.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -13,9 +13,9 @@ const LS_SORT   = "kata_sort_v1";
 
 /* ---------- URL列（タブごとに本数と並びが変わる） ---------- */
 const URL_COLS = {
-  urlAmazon:  { key: "amzurl", label: "Amazon URL", w: 230, cls: "c-url", field: "urlAmazon"  },
-  urlRakuten: { key: "rakurl", label: "楽天 URL",   w: 230, cls: "c-url", field: "urlRakuten" },
-  url:        { key: "url",    label: "URL",        w: 240, cls: "c-url", field: "url"        },
+  urlAmazon:  { key: "amzurl", label: "amazonランキングURL", w: 230, cls: "c-url", field: "urlAmazon"  },
+  urlRakuten: { key: "rakurl", label: "楽天ランキングURL",   w: 230, cls: "c-url", field: "urlRakuten" },
+  url:        { key: "url",    label: "URL",                 w: 240, cls: "c-url", field: "url"        },
 };
 /* ---------- 「追加した商品」ビューの列 ---------- */
 const ADDED_STATIC = [
@@ -198,7 +198,12 @@ const LK = {
 };
 const lkOf = (key) => LK[key] || key;
 const colLabelOf = (key) => ensureCols().labels[lkOf(key)] || "";
-const colLabel = (c) => colLabelOf(c.key) || (c.key === "name" ? SEC(view).nameLabel : c.label);
+/* 同じ列でもタブによって指すものが違う。楽天ライバルの楽天URLはショップのURL（v1.10.0）。
+   ユーザーが項目管理で付けた名前（colLabelOf）があれば、そちらが優先。 */
+const colLabel = (c, secKey = view) => colLabelOf(c.key)
+  || (c.key === "name" ? SEC(secKey)?.nameLabel : null)
+  || SEC(secKey)?.urlLabels?.[c.field]
+  || c.label;
 const layoutOf = (grp) => (ensureCols().layout[grp] ||= {});
 const colBox   = (grp, key) => layoutOf(grp)[key] || {};
 const colAlign = (c, grp) => colBox(grp, c.key).align || "";
@@ -294,6 +299,7 @@ const SECTIONS = [
     accent: "#206acf", tint: "#eef4fd", role: "巡回リスト",
     desc: "Amazon側を起点に、決まったランキングを見て回る場所。気になった商品は各行の「＋ 商品」から拾う。",
     defSort: "checkedAt", urlFields: ["urlAmazon", "urlRakuten"], side: "offense",
+    rakuWeekly: true,                       // 楽天ランキングURLは週間に寄せる（v1.10.0）
     omit: ["cat"],                          // カテゴリー名は使わない
     search: "ジャンル名・URLで検索…", add: "＋ 追加",
     emptyTtl: "まだ登録がありません",
@@ -302,6 +308,7 @@ const SECTIONS = [
     accent: "#206acf", tint: "#eef4fd", role: "巡回リスト",
     desc: "楽天側を起点に、決まったランキングを見て回る場所。気になった商品は各行の「＋ 商品」から拾う。",
     defSort: "checkedAt", urlFields: ["urlRakuten", "urlAmazon"], side: "defense",
+    rakuWeekly: true,                       // 同上
     omit: ["cat"],                          // カテゴリー名は使わない
     search: "ジャンル名・URLで検索…", add: "＋ 追加",
     emptyTtl: "まだ登録がありません",
@@ -310,6 +317,7 @@ const SECTIONS = [
     accent: "#206acf", tint: "#eef4fd", role: "巡回リスト",
     desc: "楽天のライバル店を見て回る場所。強さで仕分けて、気になった商品は各行の「＋ 商品」から拾う。",
     defSort: "checkedAt", urlFields: ["urlRakuten"], side: "rival",
+    urlLabels: { urlRakuten: "楽天ショップURL" },   // ここはランキングではなく店のURL（v1.10.0）
     catLabel: "強さ",                       // 大カテゴリの代わり
     unit: "ショップ",                        // 帯の数え方
     cats: [                                 // 選択肢。値がそのまま category に入る
@@ -979,6 +987,29 @@ function closeSupModal() {
   supTarget = null; supDirty = false; supKey = null;
   if (redraw) renderBody();
 }
+
+/* ---------- 楽天ランキングURLを「週間」に揃える（v1.10.0） ----------
+   ranking.rakuten.co.jp/<期間>/<ジャンルID>/ という作り。
+   デイリーやリアルタイムを貼られても週間に寄せる。
+   寄せられないもの（weekly・genre・そもそも別のサイト・URLとして読めない）はそのまま通す。 */
+const RAKU_PERIODS = ["daily", "realtime", "monthly", "hourly", "yearly", "weekly"];
+function toWeeklyRanking(u) {
+  const t = String(u || "").trim();
+  if (!t) return t;
+  let x;
+  try { x = new URL(t); } catch { return t; }                 // URLとして読めない → そのまま
+  if (x.hostname.replace(/^www\./i, "").toLowerCase() !== "ranking.rakuten.co.jp") return t;
+  const seg = x.pathname.split("/").filter(Boolean);
+  if (!seg.length) return t;
+  const cur = seg[0].toLowerCase();
+  if (!RAKU_PERIODS.includes(cur) || cur === "weekly") return t;   // 期間じゃない/もう週間
+  seg[0] = "weekly";
+  x.pathname = "/" + seg.join("/") + (x.pathname.endsWith("/") ? "/" : "");
+  return x.toString();
+}
+/* そのタブの、その項目に効かせるか */
+const weeklyFix = (secKey, field, v) =>
+  (field === "urlRakuten" && SEC(secKey)?.rakuWeekly) ? toWeeklyRanking(v) : v;
 
 /* ---------- ラクマート（中国輸入の代行）へ渡す（v1.7.0） ----------
    向こうは 1688 の商品ID（offer ID）を受け取ると、その商品のページを出す。
@@ -2322,7 +2353,9 @@ function renderBody() {
       const it = itemsOf(view).find((i) => i.id === inp.dataset.id);
       if (!it) return;
       const f = inp.dataset.f;
-      const v = inp.value.trim();
+      let v = inp.value.trim();
+      const w = weeklyFix(view, f, v);                 // 楽天ランキングURLは週間に寄せる（v1.10.0）
+      if (w !== v) { v = w; inp.value = w; toast("楽天ランキングURLを週間に直しました"); }
       const urlFs = urlFieldsOf(view);
       if (urlFs.includes(f) && !v && !urlFs.some((x) => x !== f && it[x])) {
         inp.value = it[f]; toast("URLをすべて空にはできません", true); return;
@@ -3107,8 +3140,9 @@ function renderColModal() {
     const off = colOff(c.key, grp);
     /* v1.5.0: 表示/並び順/幅/揃え は「↔ 幅調整」（表の下の帯）へ移した。ここは項目名だけ */
     return `<div class="col-row${off ? " off" : ""}" data-col="${esc(c.key)}" data-grp="${esc(grp)}" data-lk="${esc(lkOf(c.key))}">
-      <input class="col-name" type="text" maxlength="24" value="${esc(colLabel(c))}" placeholder="項目名"
-             title="項目名はどの表でも共通です">
+      <input class="col-name" type="text" maxlength="24" value="${esc(colLabelOf(c.key))}"
+             placeholder="${esc(colLabel(c))}"
+             title="項目名はどの表でも共通です。空にすると既定の名前に戻ります">
       ${off ? '<span class="col-offmark">いま隠している列</span>' : ""}
     </div>`;
   };
@@ -3877,7 +3911,7 @@ function saveRank() {
   entry.name = name;
   entry.nameAmazon = $("fName2").hidden ? (entry.nameAmazon || "") : $("rName2").value.trim();
   /* 画面に出ていないURL欄は今の値のまま（タブを移してきた行の反対側を消さない） */
-  for (const f of ["url", "urlAmazon", "urlRakuten"]) if (fields.includes(f)) entry[f] = vals[f] || "";
+  for (const f of ["url", "urlAmazon", "urlRakuten"]) if (fields.includes(f)) entry[f] = weeklyFix(view, f, vals[f] || "");
   const cats = catList(view);
   if (!$("fCat").hidden) entry.category = cats.length ? $("rCatSel").value : ($("rCat").value.trim() || "未分類");
   entry.image     = $("rImage").value.trim();
@@ -4769,7 +4803,14 @@ function bind() {
     else toast("画像が見つかりませんでした。手動でURLを貼ってください", true);
   };
   /* 楽天URL → ジャンル名（パンくず）。空のときだけ自動、ボタンならいつでも取り直し */
-  $("rUrlRak").onchange   = () => fillGenre("urlRakuten", false);
+  $("rUrlRak").onchange   = () => {
+    const w = weeklyFix(view, "urlRakuten", $("rUrlRak").value.trim());
+    if (w !== $("rUrlRak").value.trim()) {
+      $("rUrlRak").value = w;
+      toast("楽天ランキングURLを週間に直しました");
+    }
+    fillGenre("urlRakuten", false);
+  };
   $("btnGenre").onclick    = () => fillGenre("urlRakuten", true);
   $("rUrlAmz").onchange    = () => fillGenre("urlAmazon", false);
   $("btnGenreAmz").onclick = () => fillGenre("urlAmazon", true);
