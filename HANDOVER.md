@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.12.2**
+最終更新: 2026-12-23 / 現行版 **v1.12.3**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.12.2.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-full-v1.12.3.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.12.2.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.12.3.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -785,7 +785,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.11.0 商品側の楽天URLを「楽天ライバルURL」に／仕入れ先URLの下にラクマートの入口
 - v1.12.0 商品側に「amazonランキング」「楽天ランキング」列（元の一覧から）
 - v1.12.1 保存できなくなる不具合を根本から修正（Base64・画像の大きさ・控えの上限）
-- **v1.12.2 仕入れ先モーダルに「💾 保存して閉じる」（最新）**
+- v1.12.2 仕入れ先モーダルに「💾 保存して閉じる」
+- **v1.12.3 注文URL列を「買付予定-仕入れ確定」にも出す（最新）**
 
 ---
 
@@ -912,9 +913,10 @@ offerId1688(u)  // /1688\.com\/offer\/(\d+)/ で商品IDを抜く（m.1688・ク
 **新しいクラス名を足すときは必ず `grep` すること。**
 
 
-### v1.8.0 注文URL（買付済だけ）
+### v1.8.0 注文URL（発注に入ったあとの2タブ）
 `ADDED_STATIC` の `p_detail` の直後に `p_ourl`。`ADDED_COLS_OF(secKey)` が
-`isDoneSec(secKey)`（`buyOnly === "done"`）のときだけ通す。
+`hasOrderCol(secKey)`（`buyOnly` が `"last"` か `"done"`）のときだけ通す。
+買付予定-仕入れ確定と買付済の2つ（v1.8.0は買付済だけ → v1.12.3で仕入れ確定にも）。
 **列の設定（幅・並び・非表示）は4タブ共通の `added` グループのまま。**
 出す／出さないだけをタブで決めているので、グループを増やさずに済んでいる。
 
@@ -998,8 +1000,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.12.2.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.12.2.zip` … 検証用の Playwright スクリプト
+- `shohin-junkai-full-v1.12.3.zip` … 全ファイル。これが唯一の正
+- `shohin-junkai-tests-v1.12.3.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル

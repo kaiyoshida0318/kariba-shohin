@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.12.2";
+const VERSION   = "1.12.3";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -35,12 +35,13 @@ const ADDED_STATIC = [
   { key: "p_ourl",  label: "注文URL",         w: 170, cls: "td-ourl"  },   // v1.8.0 買付済だけ
   { key: "a_act",   label: "操作",            w: 116, cls: "td-acts"  },
 ];
-/* 注文URLは買付済タブだけに出す。列の設定（幅・並び）は4タブ共通なので、
-   出す／出さないはここで決める（v1.8.0）。 */
-const isDoneSec = (key) => SEC(key)?.buyOnly === "done";
+/* 注文URLは、発注に入ったあとの2タブ（買付予定-仕入れ確定／買付済）だけに出す。
+   列の設定（幅・並び）は4タブ共通なので、出す／出さないはここで決める（v1.8.0 / v1.12.3）。 */
+const isDoneSec  = (key) => SEC(key)?.buyOnly === "done";
+const hasOrderCol = (key) => ["last", "done"].includes(SEC(key)?.buyOnly);
 const ADDED_COLS_OF = (secKey) =>
   ADDED_STATIC
-    .filter((c) => c.key !== "p_ourl" || isDoneSec(secKey))
+    .filter((c) => c.key !== "p_ourl" || hasOrderCol(secKey))
     .flatMap((c) => (c.key === "@st" ? stCols("added") : [c]));
 const isAdded = (key) => SEC(key)?.kind === "added";
 
