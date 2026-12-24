@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.10.1**
+最終更新: 2026-12-23 / 現行版 **v1.12.0**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.10.1.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-full-v1.12.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.10.1.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.12.0.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -780,7 +780,10 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.9.0 選択中のステータスをハイフンで2行に／幅調整に「余り」を表示
 - v1.9.1 保存するものが無いときは「💾 保存」を静かにする
 - v1.10.0 URL列を「◯◯ランキングURL」に改名／楽天ランキングURLを週間に揃える
-- **v1.10.1 「＋ 商品」の入力行にキャンセル（✕）を追加（最新）**
+- v1.10.1 「＋ 商品」の入力行にキャンセル（✕）を追加
+- v1.10.2 スクロールしても上が1pxも動かないようにした
+- v1.11.0 商品側の楽天URLを「楽天ライバルURL」に／仕入れ先URLの下にラクマートの入口
+- **v1.12.0 商品側に「amazonランキング」「楽天ランキング」列（元の一覧から）（最新）**
 
 ---
 
@@ -993,8 +996,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.10.1.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.10.1.zip` … 検証用の Playwright スクリプト
+- `shohin-junkai-full-v1.12.0.zip` … 全ファイル。これが唯一の正
+- `shohin-junkai-tests-v1.12.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1004,3 +1007,72 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 - 何か打っていたら `confirm()` で一度きく
 - `Escape` でも閉じる
 - **メモ（textarea）の Enter は改行**。それ以外の入力欄の Enter はこれまでどおり「追加」
+
+
+### v1.10.2 スクロール中に上が動かないようにした
+動いて見えていた原因は2つあった。どちらも直してある。
+
+**(1) ヘッダーの高さがスクロールで変わっていた**
+`body.scrolled` で余白とロゴを縮め、説明文を隠していた（差は25px）。
+縮む／戻るたびに下が持ち上がって、画面が前後に動いて見えていた。
+**高さを変える指定は全部やめた。** 浮いて見せる影だけ残してある（影は高さを変えない）。
+25px のために画面が揺れるのは割に合わない。
+
+**(2) 貼り付く前と後で、見出しの位置が17px ずれていた**
+スクロール0のときの見出しの位置＝ヘッダー下端 ＋ 本文の上余白(16px) ＋ 枠線(1.5px)。
+貼り付く位置は `top:var(--head-h)` だったので、スクロールした瞬間に17.5px 持ち上がっていた。
+
+```css
+:root{--head-gap:16px}                       /* = .container の padding-top */
+.container{padding:var(--head-gap) 20px 40px}
+.grid-tbl thead th{
+  /* +1.5px は .tbl-wrap の上枠(1px) と border-collapse の半分(0.5px) */
+  position:sticky;top:calc(var(--head-h,0px) + var(--head-gap) + 1.5px);
+}
+```
+これで**貼り付く前と後の位置が同じ**になり、見出しは1pxも動かない。
+`--head-gap` を変えるときは `.container` の padding-top と必ず一緒に変えること。
+
+板（`main.container::before`）も `--head-gap + 24px` まで伸ばしてある。
+帯の中を実際に画素で見て、行の文字（暗い画素）が1つも無いことを確認済み。
+
+
+### v1.11.0 商品側の楽天URLの呼び方
+商品の楽天URLはライバル店の出品ページなので「楽天ライバルURL」。
+`ADDED_STATIC` の `p_rurl` と、`PICK_SIDES[].urlLabel` の両方を直した
+（`pickDefs()` が `sd.urlLabel || \`${sd.label}URL\`` を使う）。
+**列キーは `p_rurl` のまま**なので、項目管理で付けた名前はどちらの表でも共通で効く。
+
+一覧表側（amazonランキング・楽天ランキング）の `rakurl` は「楽天ランキングURL」のまま（v1.10.0）。
+`URL_FIELD_LABEL`（他ありの一覧で使う）は、両方を指すので「楽天URL」のまま。
+
+### v1.11.0 仕入れ先URLの下をラクマートの入口に
+`urlCellHtml()` の1件のときの分岐。`multi`（= `urlSupplier`）なら
+「唯一／他あり」の代わりに `<a class="raku-mini">ラクマート ↗</a>` を出す。飛び先は `rakuUrl()`（v1.7.0）なので、
+⚙️設定の「🛒 ラクマート」で形を変えればここも一緒に変わる。
+- 1688のURL → 商品ページへ直行 / それ以外 → 向こうの検索へ
+- **2件以上のときは今までどおり「🔗 N件を開く」**（どれを渡すか決められないので、モーダルで選ぶ）
+- 仕入れ先以外のURL列の「唯一／他あり」はそのまま
+- 札が入るぶん `p_surl` の既定幅を 112 → 150 にした。1920/1600 では全部出る。
+  それより狭いと「ラクマ…」と切れるので、必要なら幅調整で広げる
+
+
+### v1.12.0 元の一覧から引くランキング列
+`ADDED_STATIC` に `a_arank`（amazonURLの右）と `a_rrank`（楽天ライバルURLの右）。
+商品側の4タブだけ（`pickDefs()` には入れていないので、一覧タブの中の
+「チェックした商品」には出ない＝親がすぐ上にいて要らないため）。
+
+`rankSrcCell(it, side)` が親の一覧行から出す。
+
+| 側 | 文字 | 行き先 |
+|---|---|---|
+| amazon | `it.nameAmazon` | `it.urlAmazon` |
+| 楽天 | `it.name` | `it.urlRakuten` |
+
+**商品（pick）に写し取っていない。** そのつど親（`r.item`）を見ているので、
+元のジャンル名やURLを直すとこちらも一緒に直る。写しだと古いまま残ってしまう。
+名前が無ければURLを短く出し、URLが無ければ文字だけ、どちらも無ければ「—」。
+編集中も同じものを出す（親のものなので、ここからは直せない）。
+
+**注意**: 楽天ランキングの文字は「出所」と同じ `it.name`。楽天から拾った行では
+2つの列に同じ名前が並ぶ。邪魔なら幅調整で「出所」を隠すか細くする。

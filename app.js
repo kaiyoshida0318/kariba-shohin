@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.10.1";
+const VERSION   = "1.12.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -24,8 +24,10 @@ const ADDED_STATIC = [
   { key: "p_rimg",  label: "楽天画像",        w: 74,  cls: "td-img"   },
   { key: "a_title", label: "商品名",          w: 230, cls: "td-title" },
   { key: "p_aurl",  label: "amazonURL",       w: 0,   cls: "td-url"   },
-  { key: "p_rurl",  label: "楽天URL",         w: 112, cls: "td-url"   },   // v0.94.0 細く
-  { key: "p_surl",  label: "仕入れ先URL",     w: 112, cls: "td-url"   },   // v0.94.0 追加
+  { key: "a_arank", label: "amazonランキング", w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
+  { key: "p_rurl",  label: "楽天ライバルURL", w: 112, cls: "td-url"   },   // v0.94.0 細く / v1.11.0 改名
+  { key: "a_rrank", label: "楽天ランキング",   w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
+  { key: "p_surl",  label: "仕入れ先URL",     w: 150, cls: "td-url"   },   // v0.94.0 追加 / v1.11.0 ラクマートの札が入るぶん広く
   { key: "a_sales", label: "30日販売数",      w: 106, cls: "td-sales" },
   { key: "p_memo",  label: "メモ",            w: 200, cls: "td-memo"  },   // v0.97.0
   { key: "@st" },                                   // ここに項目のぶんが入る
@@ -128,8 +130,11 @@ const mainUrl = (it, key) => urlFieldsOf(key).map((f) => it[f]).find(Boolean) ||
 /* ---------- チェックした商品の表の列 ---------- */
 /* 商品の Amazon側 / 楽天側 */
 const PICK_SIDES = [
-  { k: "amazon",  url: "urlAmazon",  img: "imageAmazon",  label: "amazon", imgCol: "p_aimg", urlCol: "p_aurl" },
-  { k: "rakuten", url: "urlRakuten", img: "imageRakuten", label: "楽天",   imgCol: "p_rimg", urlCol: "p_rurl" },
+  { k: "amazon",  url: "urlAmazon",  img: "imageAmazon",  label: "amazon", imgCol: "p_aimg", urlCol: "p_aurl",
+    urlLabel: "amazonURL" },
+  /* 商品の楽天URLはライバル店の出品ページなので、そう呼ぶ（v1.11.0） */
+  { k: "rakuten", url: "urlRakuten", img: "imageRakuten", label: "楽天",   imgCol: "p_rimg", urlCol: "p_rurl",
+    urlLabel: "楽天ライバルURL" },
 ];
 const PSIDE = (k) => PICK_SIDES.find((x) => x.k === k) || PICK_SIDES[0];
 /* そのタブが扱うモール。URL欄の並びで決める（楽天が先なら楽天基準）。決められなければ Amazon 側 */
@@ -144,10 +149,10 @@ function pickDefs(sectionKey) {
     { key: "p_date",  label: "追加日",              w: 104, cls: "td-date"  },
     { key: "p_title", label: "商品名",              w: 260, cls: "td-title" },
     { key: sd.imgCol, label: `${sd.label}画像`,     w: 76,  cls: "td-img"   },
-    { key: sd.urlCol, label: `${sd.label}URL`,      w: 0,   cls: "td-url"   },   // 0 = 自動（基準側は広く）
+    { key: sd.urlCol, label: sd.urlLabel || `${sd.label}URL`, w: 0, cls: "td-url" },   // 0 = 自動（基準側は広く）
     { key: od.imgCol, label: `${od.label}画像`,     w: 76,  cls: "td-img"   },
-    { key: od.urlCol, label: `${od.label}URL`,      w: 112, cls: "td-url"   },   // v0.94.0 細く
-    { key: "p_surl",  label: "仕入れ先URL",         w: 112, cls: "td-url"   },   // v0.94.0 追加
+    { key: od.urlCol, label: od.urlLabel || `${od.label}URL`, w: 112, cls: "td-url" },   // v0.94.0 細く
+    { key: "p_surl",  label: "仕入れ先URL",         w: 150, cls: "td-url"   },   // v0.94.0 追加 / v1.11.0 広く
     { key: "a_sales", label: "30日販売数",          w: 106, cls: "td-sales" },
     { key: "p_memo",  label: "メモ",                w: 200, cls: "td-memo"  },   // v0.97.0
     ...stCols("pick"),
@@ -756,7 +761,18 @@ function urlCellHtml(o, field, cut, self = "") {
   const lines = multi ? list.map((x) => x.url) : [v];
   const head  = lines[0] || v;
   const link  = `<a href="${esc(head)}" target="_blank" rel="noopener noreferrer" title="${esc(head)}">${esc(prettyUrl(head, cut))}</a>`;
-  if (lines.length < 2) return link + dupTag(head, self);
+  if (lines.length < 2) {
+    /* 仕入れ先URLの下は「唯一／他あり」ではなく、ラクマートへの入口にする（v1.11.0）。
+       仕入れ先は他と被っているかより、向こうで開けるかのほうが要る。 */
+    if (multi) {
+      const r = rakuUrl(head);
+      return link + (r ? `<div class="url-badges"><a class="raku-mini" href="${esc(r)}"
+        target="_blank" rel="noopener noreferrer"
+        title="ラクマートで開く（${esc(offerId1688(head) ? "1688の商品ID " + offerId1688(head) : "商品IDが読めないので検索へ")}）"
+        >ラクマート ↗</a></div>` : dupTag(head, self));
+    }
+    return link + dupTag(head, self);
+  }
   /* 仕入れ先が2件以上あるときは、リンクを出さずに詳細モーダルを開くボタンにする（v1.6.3）。
      どれが本命かは列の中では決められないので、開いて並べて見てもらう。 */
   if (multi && self) {
@@ -2837,7 +2853,9 @@ function addedRow(r) {
     p_rimg:  `<td class="td-img"><input class="input-sm pe-image" type="url" data-pf="imageRakuten" value="${esc(p.imageRakuten)}" placeholder="楽天画像"></td>`,
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
     p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL"),
-    p_rurl:  urlEditCell(p, "urlRakuten", "楽天URL"),
+    a_arank: rankSrcCell(it, "amazon"),
+    p_rurl:  urlEditCell(p, "urlRakuten", "楽天ライバルURL"),
+    a_rrank: rankSrcCell(it, "rakuten"),
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL"),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     p_memo:  memoEditCell(p),
@@ -2854,7 +2872,9 @@ function addedRow(r) {
     p_rimg:  imgCell(RAK),
     a_title: `<td class="td-title${p.title ? "" : " none"}">${esc(p.title || "—")}</td>`,
     p_aurl:  urlCell(AMZ),
+    a_arank: rankSrcCell(it, "amazon"),
     p_rurl:  urlCell(RAK),
+    a_rrank: rankSrcCell(it, "rakuten"),
     p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30, key)}</td>`,
     a_sales: `<td class="td-sales">
       <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
@@ -3481,6 +3501,19 @@ const ourlCell = (p, key) => `<td class="td-ourl">
 const ourlEditCell = (p) => `<td class="td-ourl">
   <input class="input-sm pe-ourl" type="url" data-pf="orderUrl"
          value="${esc(p.orderUrl || "")}" placeholder="注文URL"></td>`;
+
+/* その商品を拾った元の一覧行（親）から、ランキングのジャンル名とURLを出す（v1.12.0）。
+   商品に写し取らず、そのつど親を見ている。元のURLを直せばこちらも一緒に直る。 */
+function rankSrcCell(it, side) {
+  const url  = side === "amazon" ? it.urlAmazon  : it.urlRakuten;
+  const name = side === "amazon" ? it.nameAmazon : it.name;
+  if (!url && !name) return `<td class="td-rank"><span class="dash">—</span></td>`;
+  const text = name || prettyUrl(url, 40);
+  const tip  = [name, url].filter(Boolean).join("\n");
+  if (!url) return `<td class="td-rank"><span class="rank-src none" title="${esc(tip)}">${esc(text)}</span></td>`;
+  return `<td class="td-rank"><a class="rank-src" href="${esc(url)}"
+    target="_blank" rel="noopener noreferrer" title="${esc(tip)}">${esc(text)}</a></td>`;
+}
 
 const memoCell = (p, key) => `<td class="td-memo">
   <textarea class="memo-in" rows="2" data-pickmemo="${esc(key)}"

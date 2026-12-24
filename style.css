@@ -195,11 +195,10 @@ body[data-kind="added"] .list .tbl-wrap{border-radius:var(--radius)}
 .head-tools{padding-top:9px;padding-bottom:9px;flex-wrap:wrap}
 
 /* --- スクロール中はヘッダーを薄くして表を広く見せる --- */
-body.scrolled .head-brand{padding-top:5px;padding-bottom:3px}
-body.scrolled .brand-logo{height:26px}
-body.scrolled .head-tools{padding-top:6px;padding-bottom:6px}
-body.scrolled .sec-band{padding-top:4px;padding-bottom:4px}
-body.scrolled .sec-desc{display:none}
+/* スクロール中にヘッダーの高さを変えない（v1.10.2）。
+   以前はここで余白とロゴを縮め、説明文を隠していたが、縮む／戻るのたびに
+   ヘッダーと表の見出しの間の帯が伸び縮みして、画面が前後に動いて見えていた。
+   浮いて見せる影だけ残す（影は高さを変えない）。 */
 body.scrolled .app-header{box-shadow:0 2px 10px rgba(16,24,40,.08)}
 .search-wrap{position:relative;flex:0 1 300px;min-width:180px}
 .head-tools input.search{padding:7px 26px 7px 32px;font-size:12.5px}
@@ -255,7 +254,11 @@ textarea{resize:vertical;line-height:1.6;font-size:13px}
 /* =========================================================
    一覧
    ========================================================= */
-.container{max-width:none;margin:0;padding:16px 20px 40px}
+/* --head-gap は本文のいちばん上の余白。表の見出しはヘッダーのすぐ下ではなく、
+   この余白ぶん下に貼り付く。こうすると、スクロールしていないときの位置と
+   貼り付いたときの位置が同じになり、見出しが1pxも動かない（v1.10.2）。 */
+:root{--head-gap:16px}
+.container{max-width:none;margin:0;padding:var(--head-gap) 20px 40px}
 .list{display:flex;flex-direction:column;gap:9px}
 .item{
   background:var(--surface);border:1px solid var(--border);
@@ -299,7 +302,9 @@ textarea{resize:vertical;line-height:1.6;font-size:13px}
   height:44px;background:var(--sec-soft,#eef1f6);font-size:11.5px;font-weight:700;color:#4b5563;
   text-align:center;white-space:nowrap;
   /* スクロールしてもヘッダーのすぐ下に貼り付く */
-  position:sticky;top:var(--head-h,0px);z-index:30;
+  /* +1.5px は .tbl-wrap の上枠(1px)と border-collapse の半分(0.5px)。
+     ここまで合わせると、貼り付く前と後で見出しの位置が変わらない（v1.10.2） */
+  position:sticky;top:calc(var(--head-h,0px) + var(--head-gap) + 1.5px);z-index:30;
   /* border-collapse だと固定中に枠線が消えるので影で描く */
   box-shadow:inset 0 1px 0 var(--border),inset 0 -1px 0 var(--border);
 }
@@ -312,10 +317,10 @@ textarea{resize:vertical;line-height:1.6;font-size:13px}
    見出しは隠さず、行だけを隠す。 */
 main.container::before{
   content:"";display:block;position:sticky;top:0;z-index:20;pointer-events:none;
-  height:calc(var(--head-h, 0px) + 40px);
+  height:calc(var(--head-h, 0px) + var(--head-gap) + 24px);
   /* 置き場所はヘッダーの裏（上）。そこから下へは出さないので、
      スクロールしていないときに1行目を覆ってしまうことがない。 */
-  margin-top:calc((var(--head-h, 0px) + 40px) * -1);
+  margin-top:calc((var(--head-h, 0px) + var(--head-gap) + 24px) * -1);
   background:var(--bg);
 }
 /* 追加した商品の「日付」帯も見出しの下に潜り込ませる */
@@ -1305,6 +1310,7 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
   .head-row{padding-left:14px;padding-right:14px}
   .gnav{padding-left:14px;padding-right:14px}
   .container{padding-left:14px;padding-right:14px}
+  :root{--head-gap:12px}
   .repo-badge,.ver-badge{display:none}
   .search-wrap{flex:1 1 100%}
   .count{display:none}
@@ -1427,3 +1433,25 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 /* 「＋ 商品」の入力行のキャンセル（v1.10.1）。
    ふつうの行の「✕＝削除」と同じ位置・同じ形にして、並びをそろえる。 */
 .pick-new .pick-cancel:hover{background:#fdecea;border-color:#e4b4b0;color:#b4232a}
+
+/* 表の仕入れ先URLの下に出す、ラクマートへの小さな入口（v1.11.0）。
+   「唯一／他あり」の代わりなので、同じくらいの大きさにしてある。 */
+.raku-mini{
+  display:inline-flex;align-items:center;gap:2px;max-width:100%;
+  padding:1px 6px;border-radius:999px;text-decoration:none;
+  border:1px solid #d9ae63;background:#fff6e4;color:#8a5a00;
+  font-size:10.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.raku-mini:hover{background:#ffedcb;border-color:#c2902f}
+
+/* 元の一覧から引いてきたランキング（v1.12.0）。
+   ジャンル名は長いので、行の高さに合わせて折り返して収める。 */
+.td-rank{padding:6px 8px;vertical-align:middle}
+.rank-src{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  overflow:hidden;font-size:11.5px;line-height:1.35;
+  color:var(--accent);text-decoration:none;overflow-wrap:anywhere;
+}
+.rank-src:hover{text-decoration:underline}
+.rank-src.none{color:var(--muted)}
