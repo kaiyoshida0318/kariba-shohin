@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T07:12:17.059Z",
+  "updatedAt": "2026-12-24T07:12:56.473Z",
   "fields": [
     {
       "key": "rival",
@@ -499,7 +499,8 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/706128917236.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/706128917236.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -511,15 +512,15 @@
               "modes": {},
               "title": "いびき防止サポーター",
               "check": "before",
-              "buy": "before",
+              "buy": "o_jga4di",
               "sales30": "",
-              "rival": "o_p14mmp",
-              "quality": "",
+              "rival": "o_dn58o9",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-12-23T07:54:59.288Z",
-          "updatedAt": "2026-12-24T07:12:14.844Z"
+          "updatedAt": "2026-12-24T07:12:55.077Z"
         },
         {
           "id": "itm_9e836ardncz",
