@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.12.1";
+const VERSION   = "1.12.2";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -920,23 +920,52 @@ function paintSupRef() {
   if (cl) cl.onclick = () => { supRef = ""; supDirty = true; $("supRefUrl").value = ""; paintSupRef(); supCommit(true); };
 }
 
-/* 長辺900pxまで縮めて data URL にする。元が小さければそのまま */
-function shrinkImage(file, max = 900) {
+/* ---------- 画像を決めた大きさ以内に収める（v1.12.1） ----------
+   ここで作った data URL は products.json にそのまま入る。つまりここの大きさが、
+   そのまま毎回の保存の重さになる。
+
+   v1.12.0 まで「長辺900px以下なら手を付けずそのまま入れる（400KBまで）」という
+   抜け道があった。スクリーンショットのPNGは見た目が小さくても数百KBあるので、
+   1枚入れただけで保存が壊れるほど膨らむことがあった。
+   いまは必ず描き直して、予算に収まるまで品質と大きさを落とす。 */
+const IMG_MAX    = 760;          // 長辺。形がわかればよいので、これで足りる
+const IMG_BUDGET = 90 * 1024;    // data URL の文字数の上限
+
+/* 何回か試して、予算に収まったところで止める */
+function shrinkFromSrc(src, max = IMG_MAX, budget = IMG_BUDGET) {
+  return new Promise((resolve) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas");
+      const ctx = c.getContext("2d");
+      /* webp のほうが同じ見た目でずっと小さい。使えなければ jpeg */
+      const type = c.toDataURL("image/webp", 0.7).startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+      const draw = (w) => {
+        const k = Math.min(1, w / Math.max(im.width, im.height));
+        c.width  = Math.max(1, Math.round(im.width  * k));
+        c.height = Math.max(1, Math.round(im.height * k));
+        ctx.fillStyle = "#fff";                      // 透過は白地にしておく（jpegで黒くならないように）
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(im, 0, 0, c.width, c.height);
+      };
+      let out = "";
+      for (const [w, q] of [[max, .72], [max, .6], [Math.round(max * .8), .58],
+                            [Math.round(max * .6), .55], [Math.round(max * .45), .5]]) {
+        draw(w);
+        out = c.toDataURL(type, q);
+        if (out.length <= budget) break;
+      }
+      resolve(out);
+    };
+    im.onerror = () => resolve("");
+    im.src = src;
+  });
+}
+
+function shrinkImage(file, max = IMG_MAX, budget = IMG_BUDGET) {
   return new Promise((resolve) => {
     const fr = new FileReader();
-    fr.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const k = Math.min(1, max / Math.max(im.width, im.height));
-        if (k >= 1 && String(fr.result).length < 400000) return resolve(String(fr.result));
-        const c = document.createElement("canvas");
-        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-        resolve(c.toDataURL("image/jpeg", 0.78));
-      };
-      im.onerror = () => resolve("");
-      im.src = String(fr.result);
-    };
+    fr.onload = () => shrinkFromSrc(String(fr.result), max, budget).then(resolve);
     fr.onerror = () => resolve("");
     fr.readAsDataURL(file);
   });
@@ -946,7 +975,19 @@ async function takeSupRefFile(file) {
   const url = await shrinkImage(file);
   if (!url) { toast("画像を読めませんでした", true); return; }
   supRef = url; supDirty = true; paintSupRef(); supCommit(true);
-  toast("ライバルの形状画像を入れました");
+  const kb = Math.round(url.length / 1024);
+  logLine("画像", `形状画像を取り込み ${kb}KB`);
+  toast(`ライバルの形状画像を入れました（${kb}KB）`);
+}
+
+/* 画像URL欄に data: を直に貼られたとき用。長いものはここで縮める（v1.12.1） */
+async function takeRefUrl(u) {
+  if (!u.startsWith("data:image/") || u.length <= IMG_BUDGET) return u;
+  const small = await shrinkFromSrc(u);
+  if (!small) return u;
+  logLine("画像", `貼られた画像を縮めた ${Math.round(u.length / 1024)}KB → ${Math.round(small.length / 1024)}KB`);
+  toast(`画像を ${Math.round(small.length / 1024)}KB に縮めました`);
+  return small;
 }
 
 /* 行の編集中にある入力欄から開く（今までの入口） */
@@ -1973,9 +2014,23 @@ const effWidth = (c, grp = colGroupOf(view)) =>
   (tableEdit && c.key === "img" ? Math.max(colWidth(c, grp), 170) : colWidth(c, grp));
 
 /* stamp=false のときは updatedAt を触らない（GitHubから読んだ内容をそのまま控える用） */
+/* この端末の控え。localStorage には上限（5〜10MBほど）があり、
+   超えると例外が飛んで、呼んだ側の処理が途中で止まってしまう。
+   控えが取れなくてもGitHubへの保存は続けられるので、ここで受け止めて知らせるだけにする（v1.12.1）。 */
+let lsWarned = false;
 function persistLocal(stamp = true) {
   if (stamp) data.updatedAt = nowIso();
-  localStorage.setItem(LS_DATA, JSON.stringify(data));
+  try {
+    localStorage.setItem(LS_DATA, JSON.stringify(data));
+    lsWarned = false;
+  } catch (e) {
+    logLine("控え失敗", `この端末に控えられませんでした（${dataKB()}KB）: ${e.name || e.message}`);
+    if (!lsWarned) {
+      lsWarned = true;
+      toast(`この端末の控えが上限を超えました（${dataKB()}KB）。GitHubへの保存は続きますが、` +
+            `画像を減らすか「💾 保存」を押してから開き直してください`, true);
+    }
+  }
 }
 /* 中身の総数。うっかり全消しを検知するための目安 */
 /* 消し飛ばし防止の件数。pickTotal() は「いま開いているタブの件数」なので、
@@ -4763,6 +4818,19 @@ function bind() {
   /* 仕入れ先URLを複数入れるモーダル（v0.98.0） */
   $("supClose").onclick  = () => closeSupModal();
   $("supOk").onclick     = applySupModal;
+  /* 閉じたあと、そのままGitHubへ上げる（v1.12.2）。
+     ステータスを触ったあとで自動保存を止めているときでも、ここから上げられる。 */
+  $("supSaveOk").onclick = async () => {
+    const b = $("supSaveOk");
+    b.disabled = true;
+    try {
+      applySupModal();                       // 打ちかけを書いてから閉じる
+      if (canSave()) await saveToGitHub(false);
+      else toast("この端末に保存しました（GitHubへは⚙️設定の登録が要ります）");
+    } finally {
+      b.disabled = false;
+    }
+  };
 
   /* ログ（v1.1.0） */
   $("btnWidth").onclick = () => {
@@ -4822,7 +4890,9 @@ function bind() {
     const f = e.dataTransfer?.files?.[0];
     if (f) return takeSupRefFile(f);
     const u = (e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text") || "").trim();
-    if (u) { supRef = u; supDirty = true; $("supRefUrl").value = u; paintSupRef(); supCommit(true); }
+    if (u) takeRefUrl(u).then((v) => {
+      supRef = v; supDirty = true; $("supRefUrl").value = v; paintSupRef(); supCommit(true);
+    });
   });
   $("supModal").addEventListener("paste", (e) => {
     if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) &&
@@ -4836,7 +4906,9 @@ function bind() {
   $("supRefUrl").onchange = () => {
     const u = $("supRefUrl").value.trim();
     if (!u) return;
-    supRef = u; supDirty = true; paintSupRef(); supCommit(true);
+    takeRefUrl(u).then((v) => {
+      supRef = v; supDirty = true; $("supRefUrl").value = v; paintSupRef(); supCommit(true);
+    });
   };
   $("supRefFile").onchange = () => {
     const f = $("supRefFile").files?.[0];
@@ -5056,6 +5128,42 @@ async function boot() {
 
   booting = false;
   if (dirty) scheduleAutoSave();
+  shrinkStoredImages();                 // 既に入っている大きすぎる画像を一度だけ縮める（v1.12.1）
+}
+
+/* v1.12.0まで、長辺900px以下の画像はそのまま入れていたので、
+   数百KBのスクリーンショットが生で残っていることがある。
+   そのままだと毎回の保存がずっと重いので、一度だけ縮めて入れ直す。
+   `data.cols.mig.imgShrink` で見張るので、端末ごとではなくデータごとに1回。 */
+async function shrinkStoredImages() {
+  const c = ensureCols();
+  if ((c.mig ||= {}).imgShrink) return;
+  const jobs = [];
+  for (const r of allPicks()) {
+    for (const k of ["refImage", "imageAmazon", "imageRakuten"]) {
+      const v = r.p[k] || "";
+      if (v.startsWith("data:") && v.length > IMG_BUDGET) jobs.push({ v, set: (x) => { r.p[k] = x; } });
+    }
+    for (const o of (r.p.suppliers || [])) {
+      const v = o.img || "";
+      if (v.startsWith("data:") && v.length > IMG_BUDGET) jobs.push({ v, set: (x) => { o.img = x; } });
+    }
+  }
+  c.mig.imgShrink = 1;
+  saveCols();
+  if (!jobs.length) return;
+  let before = 0, after = 0, done = 0;
+  for (const j of jobs) {
+    const small = await shrinkFromSrc(j.v);
+    if (!small || small.length >= j.v.length) continue;   // 縮まなければ触らない
+    before += j.v.length; after += small.length; done++;
+    j.set(small);
+  }
+  if (!done) return;
+  persistLocal(); markDirty(true); renderBody();
+  const msg = `前から入っていた画像 ${done}枚を縮めました（${Math.round(before / 1024)}KB → ${Math.round(after / 1024)}KB）`;
+  logLine("画像", msg);
+  toast(msg);
 }
 
 document.addEventListener("DOMContentLoaded", boot);

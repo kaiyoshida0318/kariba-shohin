@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.12.1**
+最終更新: 2026-12-23 / 現行版 **v1.12.2**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.12.1.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-full-v1.12.2.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.12.1.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.12.2.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -784,7 +784,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.10.2 スクロールしても上が1pxも動かないようにした
 - v1.11.0 商品側の楽天URLを「楽天ライバルURL」に／仕入れ先URLの下にラクマートの入口
 - v1.12.0 商品側に「amazonランキング」「楽天ランキング」列（元の一覧から）
-- **v1.12.1 データが128KBを超えると保存できなくなる不具合を修正（最新）**
+- v1.12.1 保存できなくなる不具合を根本から修正（Base64・画像の大きさ・控えの上限）
+- **v1.12.2 仕入れ先モーダルに「💾 保存して閉じる」（最新）**
 
 ---
 
@@ -997,8 +998,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.12.1.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.12.1.zip` … 検証用の Playwright スクリプト
+- `shohin-junkai-full-v1.12.2.zip` … 全ファイル。これが唯一の正
+- `shohin-junkai-tests-v1.12.2.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1094,5 +1095,47 @@ const b64encode = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(
 32KBずつ小分けにして渡すよう直した。5MBまで通ることを確認済み。
 **`...` で可変長引数に展開するときは、配列の長さが青天井でないか必ず確かめること。**
 
+#### 画像が1枚で限界を越えていた（同じ版で一緒に直した）
+`shrinkImage()` に抜け道があった。
+
+```js
+// 悪い例（v1.12.0まで）
+if (k >= 1 && String(fr.result).length < 400000) return resolve(String(fr.result));
+```
+**長辺900px以下なら手を付けず、400KBまで生で入れていた。**
+スクリーンショットのPNGは見た目が小さくても数百KBあるので、1枚入れただけで
+上の128KBを越えてしまっていた（実測: 800x600のPNGで981KB）。
+
+いまは `shrinkFromSrc(src, max, budget)` が、予算に収まるまで
+大きさと品質を5段階で落とす。webp が使えればwebp、だめならjpeg。透過は白地にする。
+
+| | 長辺 | 予算 |
+|---|---|---|
+| `IMG_MAX` / `IMG_BUDGET` | 760px | 90KB |
+
+通る経路は3つとも塞いである:
+ファイル（ドロップ・貼り付け・ファイル選択）→ `shrinkImage()`、
+画像URL欄やドロップに `data:` を直に貼られたとき → `takeRefUrl()`。
+ふつうのURL（http～）は中身を抱えないので触らない。
+
+#### 既に入っている画像も一度だけ縮める
+`shrinkStoredImages()`。起動の最後に走り、`data.cols.mig.imgShrink` で1回だけ。
+端末ごとではなくデータごと（フラグが products.json に入るため）。
+
+#### localStorage の上限
+`persistLocal()` は例外を受け止めるようにした。
+以前は上限（5〜10MB）を越えると例外が飛んで、**呼んだ側の処理が途中で止まっていた**。
+いまは記録とトーストを出すだけで、GitHubへの保存は続けられる。
+
 `dataKB()` / `imgKB()` / `imgCount()` を足して、
 🧾ログの頭と保存の記録にデータの大きさが出るようにした。次は育つ前に気付ける。
+
+
+### v1.12.2 仕入れ先モーダルの「保存して閉じる」
+`#supSaveOk`。「閉じる」(`#supOk`)の右。目立つ青はこちらに付け替えた。
+`applySupModal()`（＝`closeSupModal()`。打ちかけも `supCommit(true)` で書いてから閉じる）
+を呼んでから `saveToGitHub(false)` を呼ぶ。
+- 手で押した保存なので、`holdSave`（ステータスを触って自動保存を止めている状態）でも上がる
+- 保存先が未設定なら、この端末に書くだけ
+- 押している間はボタンを無効にして、二重に上げないようにしている
+- **ふつうの「閉じる」はこれまでどおり上げない**（この端末に書くだけ）
