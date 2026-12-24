@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T01:58:32.156Z",
+  "updatedAt": "2026-12-24T02:06:09.953Z",
   "fields": [
     {
       "key": "rival",
@@ -1291,9 +1291,29 @@
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-24",
-          "picks": [],
+          "picks": [
+            {
+              "id": "itm_gcl8g6671l4",
+              "addedAt": "2026-12-24",
+              "title": "メガネチェーン",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/seihttps://item.rakuten.co.jp/seiyainternational/sea-003/?s-id=rk_shop_pc_rnkInShopyainternational/sea-003/?s-id=rk_shop_pc_rnkInShop",
+              "imageAmazon": "",
+              "imageRakuten": "https://shop.r10s.jp/seiyainternational/cabinet/biiino/item/main-image/20230127111804_1.jpg",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-24T01:54:16.477Z"
+          "updatedAt": "2026-12-24T02:06:05.513Z"
         },
         {
           "id": "itm_jdss6dia9y8",
