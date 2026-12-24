@@ -1,10 +1,10 @@
 /* =========================================================
-   商品URL巡回くん / app.js
+   狩り場商品くん / app.js
    型番商品・楽天ランキング・AmazonランキングのURL置き場
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.15.0";
+const VERSION   = "1.15.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -658,7 +658,7 @@ function logLine(tag, msg) {
 }
 function logText() {
   const head = [
-    `商品URL巡回くん v${VERSION}`,
+    `狩り場商品くん v${VERSION}`,
     `日時: ${new Date().toLocaleString("ja-JP")}`,
     `保存先: ${cfg.owner || "(未設定)"}/${cfg.repo || "(未設定)"} @ ${cfg.branch || "-"}  トークン:${cfg.pat ? "あり" : "なし"}`,
     `タブ: ${view}  未保存:${dirty ? "あり" : "なし"}`,

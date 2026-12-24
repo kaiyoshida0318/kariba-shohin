@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-23 / 現行版 **v1.15.0**
+最終更新: 2026-12-23 / 現行版 **v1.15.1**
 
 次のチャットに渡すもの:
 
-1. `shohin-junkai-full-v1.15.0.zip`（全ファイル入り。**これが唯一の正**）
+1. `shohin-junkai-full-v1.15.1.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.15.0.zip -d /root/work/shohin-junkai
+unzip -oq /mnt/user-data/uploads/shohin-junkai-full-v1.15.1.zip -d /root/work/shohin-junkai
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -796,7 +796,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.14.1 商品側の「楽天ライバルURL」を「楽天ライURL」に詰めた
 - v1.14.2 「追加した商品」を「対応前」（色なしだけ）に／いちばん右に「全体」
 - v1.14.3 列名の整理／ラクマートURLは持つのはフル・見せるのは短く／URLに当てると全体が出る
-- **v1.15.0 「到着分」の段階とタブを追加／【ショップ】を【狩り場】に（最新）**
+- v1.15.0 「到着分」の段階とタブを追加／【ショップ】を【狩り場】に
+- **v1.15.1 ロゴを「狩り場商品くん」に差し替え（最新）**
 
 ---
 
@@ -1010,8 +1011,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `shohin-junkai-full-v1.15.0.zip` … 全ファイル。これが唯一の正
-- `shohin-junkai-tests-v1.15.0.zip` … 検証用の Playwright スクリプト
+- `shohin-junkai-full-v1.15.1.zip` … 全ファイル。これが唯一の正
+- `shohin-junkai-tests-v1.15.1.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1376,3 +1377,15 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ### v1.15.0 【ショップ】→【狩り場】
 `renderGnav()` の `grpOf()` だけ。タブ名やデータには触っていない。
+
+
+### v1.15.1 ロゴ
+`logo.png`（679x96・透過PNG）と `favicon.png` を差し替えた。
+もらった画像は白地のJPEGだったので、**白を透過に起こしてから**入れている
+（いちばん暗い成分から被覆率を出して alpha にし、premultiply を解いて色を戻す。
+ふちのギザギザが出ない）。余白を切り、高さ96に揃えてある。
+
+画面に出る名前も合わせた: `<title>` と 🧾ログの1行目（`logText()`）。
+**フォルダ名・リポジトリ名・zipの名前（shohin-junkai）は変えていない。**
+変えるとGitHubの保存先の設定もやり直しになるため。必要なら別途。
+`index.html` の `logo.png?v=5` の数字は、差し替えるたびに増やすこと（ブラウザの控えを外すため）。
