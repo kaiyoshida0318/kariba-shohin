@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T01:54:20.907Z",
+  "updatedAt": "2026-12-24T01:55:02.273Z",
   "fields": [
     {
       "key": "rival",
@@ -1417,17 +1417,17 @@
           "id": "itm_bawcrb3l3be",
           "name": "Raimille",
           "category": "中堅",
-          "image": "https://www.rakuten.ne.jp/gold/raimille/compass/shop/img/shop_board.jpg?1719467943",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/raimille/logo/logo1.jpg?_ex=128x128",
           "url": "",
           "urlAmazon": "",
-          "urlRakuten": "https://item.rakuten.co.jp/raimille/atomizer-004/?s-id=rk_shop_pc_rnkInShop",
+          "urlRakuten": "https://www.rakuten.co.jp/raimille/",
           "nameAmazon": "",
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-22",
           "picks": [],
           "createdAt": "2026-12-22T06:25:37.034Z",
-          "updatedAt": "2026-12-22T06:26:24.978Z"
+          "updatedAt": "2026-12-24T01:54:58.045Z"
         },
         {
           "id": "itm_5wb9lkau09e",
