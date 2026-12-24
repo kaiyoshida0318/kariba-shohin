@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.14.0";
+const VERSION   = "1.14.2";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -25,7 +25,7 @@ const ADDED_STATIC = [
   { key: "a_title", label: "商品名",          w: 230, cls: "td-title" },
   { key: "p_aurl",  label: "amazonURL",       w: 0,   cls: "td-url"   },
   { key: "a_arank", label: "amazonランキング", w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
-  { key: "p_rurl",  label: "楽天ライバルURL", w: 112, cls: "td-url"   },   // v0.94.0 細く / v1.11.0 改名
+  { key: "p_rurl",  label: "楽天ライURL",   w: 112, cls: "td-url"   },   // v0.94.0 細く / v1.14.1 詰めた
   { key: "a_rrank", label: "楽天ランキング",   w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
   /* 下の段に「複数」と「ラクマート」が並ぶので、これより細くはできない（v1.13.3） */
   { key: "p_surl",  label: "仕入れ先URL",     w: 150, min: 142, cls: "td-url"   },   // v0.94.0 追加 / v1.11.0 ラクマートの札
@@ -136,9 +136,9 @@ const mainUrl = (it, key) => urlFieldsOf(key).map((f) => it[f]).find(Boolean) ||
 const PICK_SIDES = [
   { k: "amazon",  url: "urlAmazon",  img: "imageAmazon",  label: "amazon", imgCol: "p_aimg", urlCol: "p_aurl",
     urlLabel: "amazonURL" },
-  /* 商品の楽天URLはライバル店の出品ページなので、そう呼ぶ（v1.11.0） */
+  /* 商品の楽天URLはライバル店の出品ページ。列が狭いので「ライ」と詰める（v1.11.0 / v1.14.1） */
   { k: "rakuten", url: "urlRakuten", img: "imageRakuten", label: "楽天",   imgCol: "p_rimg", urlCol: "p_rurl",
-    urlLabel: "楽天ライバルURL" },
+    urlLabel: "楽天ライURL" },
 ];
 const PSIDE = (k) => PICK_SIDES.find((x) => x.k === k) || PICK_SIDES[0];
 /* そのタブが扱うモール。URL欄の並びで決める（楽天が先なら楽天基準）。決められなければ Amazon 側 */
@@ -346,12 +346,13 @@ const SECTIONS = [
     search: "ショップ名・URLで検索…", add: "＋ 追加",
     emptyTtl: "まだ登録がありません",
     emptySub: "見て回るライバル店を登録しておくと、強さごとに並べて巡回できます。" },
-  { key: "products", icon: "📦", label: "追加した商品", nameLabel: "商品名",
+  { key: "products", icon: "📦", label: "対応前", nameLabel: "商品名",
     accent: "#4a5568", tint: "#eef1f6", role: "作業リスト",   // v1.4.0: 緑は「買付済の行」に譲った
-    desc: "拾った商品を追加日ごとに並べて、上から順に確認・買付まで処理していく場所。",
+    desc: "まだ色のついていない商品だけ。上から順に見て、色が付いたらこのタブから外れる。",
     kind: "added", defSort: "addedAt", urlFields: ["url"],
+    toneOnly: "",                               // v1.14.2: 色なし（白）の行だけ
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
-    emptyTtl: "まだ1件もありません",
+    emptyTtl: "対応前の商品はありません",
     emptySub: "ランキング／ライバルの各行にある「＋ 商品」から追加すると、ここに追加日ごとに並びます。" },
   { key: "buylist", icon: "🛒", label: "買付予定", nameLabel: "商品名",
     accent: "#b26a00", tint: "#fdf1e0", role: "買付リスト",
@@ -377,6 +378,14 @@ const SECTIONS = [
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
     emptySub: "買付を『買付済』にすると、買付予定タブからこちらへ移ります。" },
+  { key: "allpicks", icon: "🗂", label: "全体", nameLabel: "商品名",
+    accent: "#5b6472", tint: "#eff1f4", role: "全体",
+    desc: "これまでに拾った商品を全部。色のついたものも、買付が済んだものも、ここに残る。",
+    kind: "added", defSort: "addedAt", urlFields: ["url"],
+    divider: true,                              // v1.14.2: この左に区切り線を引く
+    search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
+    emptyTtl: "まだ1件もありません",
+    emptySub: "ランキング／ライバルの各行にある「＋ 商品」から追加すると、ここに並びます。" },
 ];
 const SEC = (k) => SECTIONS.find((s) => s.key === k);
 
@@ -2334,6 +2343,7 @@ function renderNav() {
       done.add(g);
       head = `<span class="gnav-grp${g === here ? " on" : ""}${done.size > 1 ? " sep" : ""}">【${g}】</span>`;
     }
+    if (s.divider) head += `<span class="gnav-div" aria-hidden="true"></span>`;   // v1.14.2
     return head + `
     <button class="gnav-item${view === s.key ? " on" : ""}" data-k="${s.key}">
       <span class="gnav-ico">${s.icon}</span>${esc(secLabel(s))}
@@ -3216,7 +3226,7 @@ function addedRow(r) {
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
     p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL", key),
     a_arank: rankSrcCell(it, "amazon"),
-    p_rurl:  urlEditCell(p, "urlRakuten", "楽天ライバルURL", key),
+    p_rurl:  urlEditCell(p, "urlRakuten", "楽天ライURL", key),
     a_rrank: rankSrcCell(it, "rakuten"),
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
@@ -4523,8 +4533,12 @@ function buySecOf(p) {
 }
 
 function picksOfView(key = view) {
-  const mode = SEC(key)?.buyOnly;
-  if (!mode) return allPicks();                    // 追加した商品は全部（履歴として残す）
+  const sec = SEC(key);
+  /* 「対応前」はまだ色のついていない行だけ（v1.14.2）。
+     赤・青・緑が付いたら、それぞれの行き先タブで見る。全部は「全体」タブに残る。 */
+  if (sec?.toneOnly != null) return allPicks().filter((r) => pickTone(r.p) === sec.toneOnly);
+  const mode = sec?.buyOnly;
+  if (!mode) return allPicks();                    // 全体は全部（履歴として残す）
   if (!hasField("buy")) return [];                 // 買付の項目を消していたら出しようがない
   const sets = buySets();
   const ok = mode === "done" ? sets.done : mode === "last" ? sets.last : sets.active;

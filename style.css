@@ -1540,3 +1540,9 @@ tr.row-live.row-dirty > td{box-shadow:inset 0 1px 0 #f0c75e,inset 0 -1px 0 #f0c7
 }
 .memo-pop textarea:focus{outline:2px solid var(--sec,var(--accent));outline-offset:-1px;border-color:transparent}
 .memo-pop-foot{margin-top:6px;font-size:10.5px;color:var(--muted)}
+
+/* タブの区切り線（「全体」の左。v1.14.2） */
+.gnav-div{
+  flex:0 0 auto;align-self:center;width:1px;height:20px;
+  margin:0 10px;background:var(--border);
+}
