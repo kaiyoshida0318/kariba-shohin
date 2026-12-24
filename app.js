@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.13.2";
+const VERSION   = "1.13.3";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -27,7 +27,8 @@ const ADDED_STATIC = [
   { key: "a_arank", label: "amazonランキング", w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
   { key: "p_rurl",  label: "楽天ライバルURL", w: 112, cls: "td-url"   },   // v0.94.0 細く / v1.11.0 改名
   { key: "a_rrank", label: "楽天ランキング",   w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
-  { key: "p_surl",  label: "仕入れ先URL",     w: 150, cls: "td-url"   },   // v0.94.0 追加 / v1.11.0 ラクマートの札が入るぶん広く
+  /* 下の段に「複数」と「ラクマート」が並ぶので、これより細くはできない（v1.13.3） */
+  { key: "p_surl",  label: "仕入れ先URL",     w: 150, min: 142, cls: "td-url"   },   // v0.94.0 追加 / v1.11.0 ラクマートの札
   { key: "a_sales", label: "30日販売数",      w: 106, cls: "td-sales" },
   { key: "p_memo",  label: "メモ",            w: 200, cls: "td-memo"  },   // v0.97.0
   { key: "@st" },                                   // ここに項目のぶんが入る
@@ -754,30 +755,38 @@ function urlEditCell(o, field, label, key = "") {
   const shown = multi ? (list[0]?.url || "") : (o[field] || "");
   /* 入力欄の下に、開くリンクと札（唯一／他あり／ラクマート）を残す（v1.13.2）。
      行をいつでも打てるようにしたぶん、ここが消えてしまわないように。 */
-  let sub = "";
+  /* 並べ方（v1.13.3）
+       1段目: ［入力欄］［↗ そのページを開く］
+       2段目: 左＝［複数 N］（仕入れ先だけ）  右＝［ラクマート ↗］か［唯一／他あり］ */
+  const open = shown
+    ? `<a class="url-go" href="${esc(shown)}" target="_blank" rel="noopener noreferrer"
+         title="${esc(shown)}" tabindex="-1">↗</a>`
+    : "";
+  const left = multi
+    ? `<button type="button" class="url-multi${list.length > 1 ? " has" : ""}"
+        data-multiedit="${esc(field)}" title="仕入れ先URLを複数入れる・画像を見る"
+        >複数${list.length > 1 ? ` ${list.length}` : ""}</button>`
+    : "";
+  let right = "";
   if (shown) {
-    const open = `<a class="url-go" href="${esc(shown)}" target="_blank" rel="noopener noreferrer"
-      title="${esc(shown)}" tabindex="-1">↗</a>`;
-    let tag = "";
     if (multi) {
-      const r = rakuUrl(shown);
-      tag = list.length > 1 ? ""                        // 複数のときは右の「複数 N」から開く
-        : (r ? `<a class="raku-mini" href="${esc(r)}" target="_blank" rel="noopener noreferrer"
-               tabindex="-1" title="ラクマートで開く">ラクマート ↗</a>` : "");
+      const r = list.length > 1 ? "" : rakuUrl(shown);   // 複数のときは「複数 N」から選ぶ
+      right = r ? `<a class="raku-mini" href="${esc(r)}" target="_blank" rel="noopener noreferrer"
+               tabindex="-1" title="ラクマートで開く">ラクマート</a>` : "";
     } else if (!isAdded(view)) {
-      /* 「唯一／他あり」は【ショップ】側（amazonランキング・楽天ランキング・楽天ライバル）だけに出す。
+      /* 「唯一／他あり」は【ショップ】側だけに出す。
          【商品】側は同じ商品が並ぶ場所なので、出しても判断の役に立たない（v1.13.2） */
-      tag = dupTag(shown, key);
+      right = dupTag(shown, key);
     }
-    sub = `<div class="url-sub">${open}${tag}</div>`;
   }
+  const sub = (left || right)
+    ? `<div class="url-sub"><span class="url-sub-l">${left}</span><span class="url-sub-r">${right}</span></div>`
+    : "";
   return `<td class="td-url"><div class="url-cell">
     <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}"
            data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${esc(label)}"
            ${multi ? `data-sup="${esc(JSON.stringify(list))}" data-ref="${esc(o.refImage || "")}"` : ""}>
-    ${multi ? `<span class="url-tools"><button type="button" class="url-multi${list.length > 1 ? " has" : ""}"
-        data-multiedit="${esc(field)}" title="仕入れ先URLを複数入れる・画像を見る"
-        >複数${list.length > 1 ? ` ${list.length}` : ""}</button></span>` : ""}
+    ${open}
   </div>${sub}</td>`;
 }
 
@@ -912,8 +921,15 @@ function supCommit(now) {
   const write = () => {
     const at = locatePick(supKey);
     if (!at) return;
+    /* 中身が今と同じなら何もしない（v1.13.3）。
+       開いて閉じただけで「未保存」になってしまっていた。 */
+    const nextUrls = supUrls(list);
+    const same = JSON.stringify(at.p.suppliers || []) === JSON.stringify(list)
+      && (at.p.urlSupplier || "") === nextUrls
+      && (at.p.refImage || "") === (supRef || "");
+    if (same) return;
     at.p.suppliers   = list;
-    at.p.urlSupplier = supUrls(list);
+    at.p.urlSupplier = nextUrls;
     at.p.refImage    = supRef;
     at.it.updatedAt  = nowIso();
     persistLocal(); markDirty(true);         // ← ここで端末に残る
@@ -2560,7 +2576,9 @@ function renderBody() {
       if (urlFs.includes(f) && !v && !urlFs.some((x) => x !== f && it[x])) {
         inp.value = it[f]; toast("URLをすべて空にはできません", true); return;
       }
-      it[f] = f === "category" ? (v || "未分類") : v;
+      const nv = f === "category" ? (v || "未分類") : v;
+      if ((it[f] ?? "") === nv) return;                        // 変わっていない（v1.13.3）
+      it[f] = nv;
       it.updatedAt = nowIso();
       persistLocal(); markDirty(true);
       if (f === "category") renderToolbar();
@@ -2788,6 +2806,7 @@ function renderBody() {
     t.onchange = () => {
       const at = locatePick(t.dataset.pickmemo);
       if (!at) return;
+      if ((at.p.memo || "") === t.value.trim()) return;        // 変わっていない（v1.13.3）
       at.p.memo = t.value.trim();
       at.it.updatedAt = nowIso();
       persistLocal(); markDirty(true);
@@ -2795,7 +2814,14 @@ function renderBody() {
   });
   /* いつでも打てる行（商品側）。何か触ったときだけ操作列の「保存」を出す（v1.13.2） */
   root.querySelectorAll("tr.row-live").forEach((row) => {
-    const mark = () => row.classList.add("row-dirty");
+    /* 打ち始めた時点の値を控えておき、元に戻ったら印も消す（v1.13.3）。
+       触っただけ・開いただけで「保存」が出てしまうのを防ぐ */
+    const was = new Map();
+    row.querySelectorAll("[data-pf]").forEach((el) => { was.set(el, el.value); el.dataset.was = el.value; });
+    const mark = () => {
+      const moved = [...was].some(([el, v]) => el.value !== v);
+      row.classList.toggle("row-dirty", moved);
+    };
     row.querySelectorAll("[data-pf]").forEach((el) => {
       el.addEventListener("input", mark);
       el.addEventListener("change", mark);
@@ -2838,6 +2864,7 @@ function renderBody() {
          枝番が付くと、同じ注文なのに別物として数えられてしまう */
       const no = orderNoOf(inp.value);
       if (no && no !== inp.value.trim()) inp.value = no;
+      if ((at.p.orderUrl || "") === inp.value.trim()) { sync(); return; }   // 変わっていない（v1.13.3）
       at.p.orderUrl = inp.value.trim();
       at.it.updatedAt = nowIso();
       sync();
@@ -2859,6 +2886,7 @@ function renderBody() {
     inp.onchange = () => {
       const at = locatePick(inp.dataset.picksales);
       if (!at) return;
+      if ((at.p.sales30 || "") === inp.value.trim()) return;   // 変わっていない（v1.13.3）
       at.p.sales30 = inp.value.trim();
       at.it.updatedAt = nowIso();
       persistLocal(); markDirty(true);
@@ -2873,6 +2901,7 @@ function renderBody() {
       openStMenu(btn, list, pickVal(at0.p, field), (v) => {
         const at = locatePick(`${id}|${pid}`);
         if (!at) return;
+        if (pickVal(at.p, field) === v) return;      // 同じものを選び直しただけ（v1.13.3）
         setPickVal(at.p, field, v);
         at.it.updatedAt = nowIso();
         holdSave = true;              // 押してもらうまでプッシュしない（v1.6.4）
@@ -2923,7 +2952,11 @@ function renderBody() {
          列を非表示にしていると欄自体が無いので、その項目は今の値のままになる */
       const next = {};
       let warn = "";
+      /* 打っていない欄は触らない（v1.13.3）。
+         ここで全部拾うと、楽天URLの掃除などが「変更」に見えて、
+         欄をクリックしただけで「未保存」になってしまう。 */
       row.querySelectorAll("[data-pf]").forEach((el) => {
+        if (el.dataset.was != null && el.value === el.dataset.was) return;
         if (el.dataset.sup == null) {
           const v = cleanPickUrl(el.dataset.pf, el.value.trim());
           if (v !== el.value.trim()) el.value = v;                 // 画面の欄も揃える
@@ -2947,6 +2980,18 @@ function renderBody() {
       const after = { ...p, ...next };
       if (!after.urlAmazon && !after.urlRakuten) {
         if (!quiet) toast("URLを空にはできません", true);
+        return;
+      }
+      /* どれも変わっていないなら、何も書かない（v1.13.3）。
+         触っただけで「未保存」になるのを防ぐ */
+      const changed = Object.keys(next).some((k) =>
+        JSON.stringify(p[k] ?? "") !== JSON.stringify(next[k] ?? ""));
+      if (!changed) {
+        if (quiet) return;
+        /* 欄から離れた時点ですでに書き込まれている場合はここに来る。
+           データは正しいので、見た目だけ追いつかせる（日付の帯の並べ直しなど） */
+        row.classList.remove("row-dirty");
+        renderBody();
         return;
       }
 

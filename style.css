@@ -1472,8 +1472,17 @@ tr.row-live.row-dirty > td{box-shadow:inset 0 1px 0 #f0c75e,inset 0 -1px 0 #f0c7
 .btn-modal{border-color:var(--border);color:var(--muted);font-weight:600}
 .btn-modal:hover{background:var(--sec-soft,#eef4fd);color:var(--sec,var(--accent));border-color:var(--sec,var(--accent))}
 
-/* 入力欄の下に残す「開く」とその札 */
-.url-sub{display:flex;align-items:center;gap:5px;margin-top:3px;min-width:0}
+/* URLのセル（v1.13.3）
+   1段目: 入力欄 ＋ その右に「↗ 開く」
+   2段目: 左に「複数 N」、右に「ラクマート ↗」か「唯一／他あり」 */
+/* 772行目の .url-cell は折り返す指定なので、ここで打ち消す。
+   打ち消さないと「↗」が入力欄の下へ回ってしまう（v1.13.3） */
+.url-cell{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:nowrap}
+.url-cell .url-main{flex:1 1 0;min-width:0;width:auto}
+.url-cell .url-go{flex:0 0 auto}
+.url-sub{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:3px;min-width:0}
+.url-sub-l,.url-sub-r{display:inline-flex;align-items:center;min-width:0}
+.url-sub-r{margin-left:auto}
 .url-go{
   flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
   width:20px;height:18px;border-radius:5px;text-decoration:none;
@@ -1481,7 +1490,7 @@ tr.row-live.row-dirty > td{box-shadow:inset 0 1px 0 #f0c75e,inset 0 -1px 0 #f0c7
   font-size:10px;font-weight:700;line-height:1;
 }
 .url-go:hover{background:var(--row-alt);border-color:var(--accent)}
-.url-sub .url-dup,.url-sub .raku-mini{margin:0;min-width:0}
+.url-sub .url-dup,.url-sub .raku-mini,.url-sub .url-multi{margin:0;min-width:0}
 
 /* 同じ注文番号の行に線を引く（v1.13.2）。色は注文日ごと。 */
 .ourl-wrap.same-order{
