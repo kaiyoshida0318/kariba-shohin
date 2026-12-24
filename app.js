@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.12.3";
+const VERSION   = "1.13.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -919,6 +919,63 @@ function paintSupRef() {
        </div>`;
   const cl = $("supRefClear");
   if (cl) cl.onclick = () => { supRef = ""; supDirty = true; $("supRefUrl").value = ""; paintSupRef(); supCommit(true); };
+}
+
+/* ---------- 買付の振り分け直し（v1.13.0） ----------
+   楽天ライバル状況の色を見て、買付前 ⇄ 買付不可 を付け直す。
+
+   触るのは「買付前」と「買付不可」の2つだけ。
+   買付予定・仕入れ確定・買付済は進んでいるので触らない。
+   スキップ（ピンク）も、わざわざ選んだものなので触らない。
+   値を決め打ちにすると項目管理で足した選択肢が漏れるので、
+   先頭かどうか・色が何かで決める（v1.5.0からの決まりごと）。 */
+function planRebuild() {
+  if (!hasField("rival") || !hasField("buy")) return null;
+  const buys  = stList("buy");
+  const first = buys[0];                                  // 先頭＝買付前
+  const ng    = buys.find((o) => o.color === "red");      // 赤＝買付不可（ピンクのスキップとは別）
+  if (!first || !ng || first.v === ng.v) return null;
+  const toNg = [], toFirst = [];
+  for (const r of allPicks()) {
+    const cur = pickVal(r.p, "buy");
+    if (cur !== first.v && cur !== ng.v) continue;        // 進んでいるもの・スキップは触らない
+    const rv  = stList("rival").find((o) => o.v === pickVal(r.p, "rival"));
+    const red = Boolean(rv && NG_COLORS.has(rv.color));
+    if (red  && cur !== ng.v)    toNg.push({ r, was: rv });
+    if (!red && cur === ng.v) toFirst.push({ r, was: rv });
+  }
+  return { first, ng, toNg, toFirst };
+}
+
+function runRebuild() {
+  const plan = planRebuild();
+  if (!plan) { toast("「楽天ライバル状況」と「買付」の項目が要ります", true); return; }
+  const { first, ng, toNg, toFirst } = plan;
+  if (!toNg.length && !toFirst.length) { toast("付け直すものはありませんでした"); return; }
+
+  const naming = (list) => {
+    const c = {};
+    list.forEach((x) => { const k = x.was?.label || "（未選択）"; c[k] = (c[k] || 0) + 1; });
+    return Object.entries(c).map(([k, n]) => `${k} ${n}`).join("・");
+  };
+  const lines = [
+    "楽天ライバル状況の色をもとに、買付を付け直します。",
+    "",
+    toNg.length    ? `「${ng.label}」にする: ${toNg.length}件（${naming(toNg)}）` : "",
+    toFirst.length ? `「${first.label}」に戻す: ${toFirst.length}件（${naming(toFirst)}）` : "",
+    "",
+    "買付予定・仕入れ確定・買付済・スキップには触りません。",
+    "よろしいですか？",
+  ].filter((x) => x !== null).join("\n");
+  if (!confirm(lines)) return;
+
+  const now = nowIso();
+  toNg.forEach((x)    => { setPickVal(x.r.p, "buy", ng.v);    x.r.item.updatedAt = now; });
+  toFirst.forEach((x) => { setPickVal(x.r.p, "buy", first.v); x.r.item.updatedAt = now; });
+  persistLocal(); markDirty(true); renderAll();
+  const msg = `買付を付け直しました（${ng.label} ${toNg.length}件 / ${first.label} ${toFirst.length}件）`;
+  logLine("振り分け", msg);
+  toast(msg);
 }
 
 /* ---------- 画像を決めた大きさ以内に収める（v1.12.1） ----------
@@ -2212,6 +2269,7 @@ function renderToolbar() {
   $("btnWidth").classList.toggle("on", widthMode);
   /* ジャンル名を自動で入れられるタブ（ランキング2つ）だけに出す */
   $("btnGenreAll").hidden = !autoGenreTab(view);
+  $("btnRebuild").hidden  = !(s.kind === "added" && hasField("rival") && hasField("buy"));
   if (!genreAllBusy) paintGenreAllBtn();
 
   const seg = (k, label, cnt, on) =>
@@ -4841,6 +4899,7 @@ function bind() {
     if (widthMode) toast("表の下で幅・揃え・ロックを調整できます");
   };
   $("btnLog").onclick   = openLog;
+  $("btnRebuild").onclick = runRebuild;
   /* ラクマートの飛び先を、設定画面でその場で確かめられるようにする（v1.7.0） */
   ["cRakuItem", "cRakuSearch", "cRakuTry"].forEach((k) => { $(k).oninput = rakuTry; });
   $("cRakuReset").onclick = () => {
