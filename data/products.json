@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T03:06:16.888Z",
+  "updatedAt": "2026-12-25T03:06:43.241Z",
   "fields": [
     {
       "key": "rival",
@@ -1103,7 +1103,7 @@
               "modes": {},
               "title": "かかと　補修",
               "check": "before",
-              "buy": "plan",
+              "buy": "o_jga4di",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1132,7 +1132,7 @@
               "modes": {},
               "title": "シルバークロス",
               "check": "before",
-              "buy": "plan",
+              "buy": "o_jga4di",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1140,7 +1140,7 @@
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-22T09:21:06.883Z"
+          "updatedAt": "2026-12-25T03:06:41.174Z"
         },
         {
           "id": "itm_z3q7p368bm7",
