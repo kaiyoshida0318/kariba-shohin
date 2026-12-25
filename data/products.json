@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:15:02.063Z",
+  "updatedAt": "2026-12-25T06:16:58.671Z",
   "fields": [
     {
       "key": "rival",
@@ -1050,9 +1050,29 @@
           "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-25",
-          "picks": [],
+          "picks": [
+            {
+              "id": "itm_n0y8u0xlfvr",
+              "addedAt": "2026-12-25",
+              "title": "極小 カラビナ",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/soku/lsbm/",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
           "createdAt": "2026-12-25T05:50:09.049Z",
-          "updatedAt": "2026-12-25T05:52:26.884Z"
+          "updatedAt": "2026-12-25T06:16:54.183Z"
         },
         {
           "id": "itm_avc1t6808dj",
