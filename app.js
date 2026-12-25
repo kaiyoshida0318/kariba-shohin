@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.17.0";
+const VERSION   = "1.17.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -314,6 +314,18 @@ function normCols(raw) {
       if (!out.hide.added.includes(k)) out.hide.added.push(k);
     }
     out.mig.hideRank = true;
+  }
+  /* v1.17.1: 楽天ライバルの「チェックした商品」から、使っていない4列を一度だけ隠す。
+     ライバル店を見ているときは楽天側しか見ないので、amazon画像・amazonURL・
+     仕入れ先URL・30日販売数は出番がない。
+     消したのではなく隠しただけなので、「↔ 幅調整」の下の「隠している列」から戻せる。 */
+  if (!out.mig.hideRivalCols) {
+    const g = "pick_rivals";
+    out.hide[g] = out.hide[g] || [];
+    for (const k of ["p_aimg", "p_aurl", "p_surl", "a_sales"]) {
+      if (!out.hide[g].includes(k)) out.hide[g].push(k);
+    }
+    out.mig.hideRivalCols = true;
   }
   return out;
 }
