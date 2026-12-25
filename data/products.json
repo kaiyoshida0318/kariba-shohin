@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:16:58.671Z",
+  "updatedAt": "2026-12-25T06:17:05.008Z",
   "fields": [
     {
       "key": "rival",
@@ -1058,7 +1058,7 @@
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/soku/lsbm/",
               "imageAmazon": "",
-              "imageRakuten": "",
+              "imageRakuten": "https://shop.r10s.jp/soku/cabinet/ni/sb/lsbm/microlock_top2.jpg",
               "suppliers": [],
               "urlSupplier": "",
               "refImage": "",
@@ -1072,7 +1072,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:50:09.049Z",
-          "updatedAt": "2026-12-25T06:16:54.183Z"
+          "updatedAt": "2026-12-25T06:17:02.538Z"
         },
         {
           "id": "itm_avc1t6808dj",
