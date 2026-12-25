@@ -926,12 +926,29 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
 
 /* 下の2枠：amazon / 楽天 の画像置き場（v1.16.5）。
    ここにドラッグ＆ドロップで入れられて、押すとその画像が上で大きくなる。 */
-.sa-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sa-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+/* v1.19.0: モールごとに1列。入れた順に下へ伸びる */
+.sa-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sa-col-hd{display:flex;gap:5px;align-items:baseline;padding:0 2px}
+.sa-col.on .sa-col-hd .sa-slot-lb{color:var(--sec,var(--accent))}
+.sa-col-n{
+  font-size:9px;font-weight:700;color:var(--muted);
+  background:var(--chip,#eef1f5);border-radius:4px;padding:0 4px;line-height:14px;
+}
+.sa-col-list{display:flex;flex-direction:column;gap:5px;min-width:0}
 .sa-slot{
   position:relative;cursor:pointer;border-radius:10px;padding:5px 5px 4px;
   border:1px solid var(--border);background:var(--surface);
   display:flex;flex-direction:column;gap:3px;align-items:center;
 }
+.sa-slot-n{
+  position:absolute;top:2px;left:3px;font-size:8.5px;font-weight:800;
+  color:var(--muted);background:rgba(255,255,255,.92);border-radius:4px;
+  padding:0 4px;line-height:14px;box-shadow:0 0 0 1px var(--border);
+}
+.sa-slot.on .sa-slot-n{color:var(--sec,var(--accent))}
+.sa-add{border-style:dashed}
+.sa-add .sa-slot-box{max-height:54px;border-style:dashed}
 .sa-slot:hover{border-color:var(--sec,var(--accent))}
 .sa-slot:focus-visible{outline:2px solid var(--sec,var(--accent));outline-offset:1px}
 .sa-slot.on{border-color:var(--sec,var(--accent));box-shadow:inset 0 0 0 1px var(--sec,var(--accent))}

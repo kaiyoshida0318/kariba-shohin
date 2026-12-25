@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.18.5";
+const VERSION   = "1.19.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -842,7 +842,14 @@ const MORE_OF = {
   urlAmazon:  "amazonMore",
   urlRakuten: "rakutenMore",
   orderUrl:   "orderMore",
+  /* v1.19.0: 画像も1枚目を今までの欄に置いて、2枚目以降をここに溜める。
+     表の小さい絵・形状画像の引き継ぎは1枚目を見るので、今までの作りは何も変わらない。 */
+  imageAmazon:  "imageAmazonMore",
+  imageRakuten: "imageRakutenMore",
 };
+/* 画像は1枚が重いので、URLより少なめで止める（1枚目＋9枚） */
+const IMG_FIELDS = new Set(["imageAmazon", "imageRakuten"]);
+const MORE_MAX = (field) => (IMG_FIELDS.has(field) ? 9 : 19);
 const hasMore = (field) => Object.prototype.hasOwnProperty.call(MORE_OF, field);
 /* その欄に入っている全部（1件目＋2件目以降） */
 function urlListOf(p, field) {
@@ -856,7 +863,7 @@ function setUrlList(p, field, arr) {
     if (x && !clean.includes(x)) clean.push(x);           // 同じURLは1つにまとめる
   }
   p[field] = clean[0] || "";
-  if (hasMore(field)) p[MORE_OF[field]] = clean.slice(1, 20);
+  if (hasMore(field)) p[MORE_OF[field]] = clean.slice(1, MORE_MAX(field) + 1);
 }
 const moreCount = (p, field) => urlListOf(p, field).length;
 /* 窓の中はフル表記、表の列は短く（v1.18.4）。
@@ -1345,6 +1352,7 @@ function openSupFor(key, pane = "all") {
   showSupModal(supList(at.p), pane);
 }
 function showSupModal(list, pane = "ref") {
+  supImgAt = { amazon: 0, rakuten: 0 };          // v1.19.0: 何枚目を見ていたかは持ち越さない
   /* どの商品か分かっているときだけ、削除を出す（v1.13.4）。作りかけには出さない */
   const del = $("supDel");
   if (del) del.hidden = !supKey;
@@ -1371,6 +1379,8 @@ function showSupModal(list, pane = "ref") {
 let supDraft = null;
 let supDraftTo = null;          // 作りかけの行き先 { sec, itemId }。null なら直接追加の置き場
 let supImgSide = "amazon";                      // 大きく出すほうに選んだモール（押して変える）
+/* v1.19.0: モールごとに「何枚目を大きく出すか」。枚数が減ったら最後の1枚に寄せる */
+let supImgAt = { amazon: 0, rakuten: 0 };
 /* 実際に大きく出すほう（v1.16.5）。
    選んだほうに画像が無くて、もう片方に入っていれば、そちらを出す。
    「登録されているほうが大きく出る／両方あれば選んだほう」という決まり。 */
@@ -1379,6 +1389,19 @@ function shownImgSide(p) {
   if (p?.[PSIDE(supImgSide).img]) return supImgSide;
   if (p?.[PSIDE(other).img]) return other;
   return supImgSide;
+}
+/* そのモールの画像を全部（v1.19.0）。1枚目は今までの欄、2枚目以降は …More の配列 */
+const imgListOf = (p, k) => urlListOf(p, PSIDE(k).img);
+/* そのモールで大きく出す1枚の番号。消して減ったときは最後の1枚へ寄せる */
+function shownImgIdx(p, k) {
+  const n = imgListOf(p, k).length;
+  if (!n) return 0;
+  return Math.min(Math.max(supImgAt[k] || 0, 0), n - 1);
+}
+/* いま大きく出している1枚 */
+function shownImgSrc(p) {
+  const k = shownImgSide(p);
+  return imgListOf(p, k)[shownImgIdx(p, k)] || "";
 }
 
 const SUP_TTL = { ref: "ライバルの形状画像と仕入れ先", all: "この商品の基本情報" };
@@ -1432,7 +1455,7 @@ function blankPick() {
     suppliers: [], urlSupplier: "", refImage: "",
     sales30: "", memo: "", orderUrl: "", modes: {},
     rankAmazon: "", rankRakuten: "", rankNameAmazon: "", rankNameRakuten: "",
-    amazonMore: [], rakutenMore: [], orderMore: [],
+    amazonMore: [], rakutenMore: [], orderMore: [], imageAmazonMore: [], imageRakutenMore: [],
     ...Object.fromEntries(Object.values(BUILTIN_VAL).map((k) => [k, stFirst(k)])),
     st: Object.fromEntries(stFields().filter((f) => !BUILTIN_VAL[f.key]).map((f) => [f.key, stFirst(f.key)])),
   };
@@ -1485,25 +1508,52 @@ function renderSupAll() {
      下の2枠にドラッグ＆ドロップで入れられる。入っているほうが自動で大きく出て、
      両方入っていれば押したほうが大きくなる。 */
   const sd  = PSIDE(shownImgSide(p));
-  const src = p[sd.img] || "";
-  /* 下の置き場。枠ごとがドロップ先で、押すとそれがメインになる */
-  const slot = (k) => {
+  const src = shownImgSrc(p);
+  /* 下の置き場（v1.19.0で縦に積めるように）。
+     モールごとに1列。入れた順に下へ伸びて、いちばん下が「＋ もう1枚」の枠。
+     枠ごとがドロップ先で、押すとその1枚が上で大きくなる。 */
+  const slotOne = (k, u, i, on) => {
     const x = PSIDE(k);
-    const u = p[x.img] || "";
-    const on = k === sd.k;
-    return `<div class="sa-slot${on ? " on" : ""}${u ? "" : " noimg"}" data-imgslot="${esc(k)}"
-         tabindex="0" title="${esc(u ? x.label + "の画像。押すと大きく出ます" : x.label + "の画像をここに落とせます")}">
-      <span class="sa-slot-lb">${esc(x.label)}</span>
+    return `<div class="sa-slot${on ? " on" : ""}${u ? "" : " noimg"}"
+         data-imgslot="${esc(k)}" data-imgidx="${i}" tabindex="0"
+         title="${esc(`${x.label}の画像 ${i + 1}枚目。押すと大きく出ます（ここに落とすと差し替え）`)}">
       <div class="sa-slot-box">
-        ${u
-          ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer"
-               onerror="this.onerror=null;this.closest('.sa-slot').classList.add('ng')">`
-          : `<span class="sa-slot-drop">ドラッグ＆<br>ドロップ</span>`}
+        <img src="${esc(u)}" alt="" referrerpolicy="no-referrer"
+             onerror="this.onerror=null;this.closest('.sa-slot').classList.add('ng')">
       </div>
-      ${u ? `<button type="button" class="sa-slot-x" data-imgclear="${esc(k)}"
-               title="${esc(x.label)}の画像を消す">✕</button>` : ""}
+      <span class="sa-slot-n">${i + 1}</span>
+      <button type="button" class="sa-slot-x" data-imgclear="${esc(k)}" data-imgidx="${i}"
+              title="${esc(`${x.label}の${i + 1}枚目を消す`)}">✕</button>
       ${on ? `<span class="sa-slot-main">メイン</span>` : ""}
-      <input type="file" class="sa-slot-file" data-imgfile="${esc(k)}" accept="image/*" hidden>
+      <input type="file" class="sa-slot-file" data-imgfile="${esc(k)}" data-imgidx="${i}"
+             accept="image/*" hidden>
+    </div>`;
+  };
+  const slotAdd = (k, n) => {
+    const x = PSIDE(k);
+    return `<div class="sa-slot sa-add noimg" data-imgslot="${esc(k)}" data-imgadd="1" tabindex="0"
+         title="${esc(n ? `${x.label}の画像をもう1枚足す` : `${x.label}の画像をここに落とせます`)}">
+      <div class="sa-slot-box">
+        <span class="sa-slot-drop">${n ? "＋ もう1枚" : "ドラッグ＆<br>ドロップ"}</span>
+      </div>
+      <input type="file" class="sa-slot-file" data-imgfile="${esc(k)}" data-imgidx="-1"
+             accept="image/*" hidden multiple>
+    </div>`;
+  };
+  const slotCol = (k) => {
+    const x = PSIDE(k);
+    const list = imgListOf(p, k);
+    const here = k === sd.k;
+    const sel  = shownImgIdx(p, k);
+    return `<div class="sa-col${here ? " on" : ""}" data-imgcol="${esc(k)}">
+      <div class="sa-col-hd">
+        <span class="sa-slot-lb">${esc(x.label)}</span>
+        ${list.length > 1 ? `<span class="sa-col-n">${list.length}枚</span>` : ""}
+      </div>
+      <div class="sa-col-list">
+        ${list.map((u, i) => slotOne(k, u, i, here && i === sel)).join("")}
+        ${list.length < MORE_MAX(x.img) + 1 ? slotAdd(k, list.length) : ""}
+      </div>
     </div>`;
   };
   const imgPane = `
@@ -1512,14 +1562,15 @@ function renderSupAll() {
         ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" title="${esc(src)}"
              onerror="this.onerror=null;this.closest('.sa-shot').classList.add('ng')">`
         : `<span class="sa-shot-none">${esc(sd.label)}の画像はまだありません<br>
-             <small>下の枠にドラッグ＆ドロップで入れられます</small></span>`}
+             <small>下の枠にドラッグ＆ドロップで入れられます（何枚でも足せます）</small></span>`}
     </div>
-    <div class="sa-slots">${slot("amazon")}${slot("rakuten")}</div>
+    <div class="sa-slots">${slotCol("amazon")}${slotCol("rakuten")}</div>
     <div class="sa-imgrow">
-      <input class="input-sm sa-f" data-af="${esc(sd.img)}" type="url"
+      <input class="input-sm sa-f" data-aimg="${esc(sd.k)}" type="url"
              value="${esc(src.startsWith("data:") ? "" : src)}"
-             placeholder="${src.startsWith("data:") ? esc(sd.label) + "：貼り付けた画像が入っています"
-                                                    : esc(sd.label) + "の画像URLを貼り付け"}">
+             placeholder="${src.startsWith("data:")
+               ? esc(`${sd.label} ${shownImgIdx(p, sd.k) + 1}枚目：貼り付けた画像が入っています`)
+               : esc(`${sd.label} ${shownImgIdx(p, sd.k) + 1}枚目の画像URLを貼り付け`)}">
       <button type="button" class="btn btn-ghost btn-xs sa-refetch" data-side="${esc(sd.k)}"
               ${p[sd.url] ? "" : "disabled"}
               title="${p[sd.url] ? "商品URLのページから取り直します" : "先に商品URLを入れてください"}">🔄 取り直す</button>
@@ -1876,44 +1927,46 @@ function bindSupAll(box) {
         const nb = box.querySelector(".sa-ordno");
         if (nb) nb.innerHTML = orderNoHtml(v, at.p);
       }
-      /* 画像URLを打ち替えたときは、大きいほうの絵だけ差し替える */
-      if (f === "imageAmazon" || f === "imageRakuten") {
-        const shot = box.querySelector(".sa-shot");
-        if (shot) {
-          shot.classList.remove("ng");
-          shot.classList.toggle("none", !v);
-          shot.innerHTML = v
-            ? `<img src="${esc(v)}" alt="" referrerpolicy="no-referrer" title="${esc(v)}"
-                 onerror="this.onerror=null;this.closest('.sa-shot').classList.add('ng')">`
-            : `<span class="sa-shot-none">${esc(PSIDE(shownImgSide(at.p)).label)}の画像はまだありません</span>`;
-        }
-      }
       if (f === "title" || f === "addedAt") paintSupHead();
     };
   });
 
-  /* 下の置き場：押すとメインが切り替わる／ドラッグ＆ドロップ／ダブルクリックでファイル選択 */
-  const putImage = async (side, url) => {
+  /* 下の置き場（v1.19.0で複数に対応）。
+     idx を渡せばその1枚を差し替え、渡さなければ（-1）いちばん下に足す。 */
+  const putImage = async (side, url, idx = -1) => {
     const at = supAt();
     if (!at || !url) return;
     const f = PSIDE(side).img;
-    if (at.p[f] === url) return;
-    at.p[f] = url;
-    if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
+    const list = imgListOf(at.p, side);
+    if (idx >= 0 && idx < list.length) list[idx] = url;
+    else if (list.length > MORE_MAX(f)) { toast(`${PSIDE(side).label}の画像は${MORE_MAX(f) + 1}枚までです`, true); return; }
+    else list.push(url);
+    const before = list.join("\n");
+    setUrlList(at.p, f, list);
+    const after = imgListOf(at.p, side);
     supImgSide = side;                                   // 入れたほうをメインにする
+    supImgAt[side] = Math.max(0, after.indexOf(url));    // 入れた1枚を大きく出す
+    if (after.join("\n") !== before && after.length < list.length) toast("同じ画像はまとめました");
+    if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
     renderSupAll();
+  };
+  /* ドロップ先の番号。番号つきの枠はその1枚、＋枠は足す（-1）、上の大きい絵はいま出している1枚 */
+  const slotIdx = (el) => {
+    if (el.dataset.imgadd) return -1;
+    if (el.dataset.imgidx != null) return Number(el.dataset.imgidx);
+    const at = supAt();
+    return at ? shownImgIdx(at.p, el.dataset.imgslot) : 0;
   };
   box.querySelectorAll("[data-imgslot]").forEach((el) => {
     const side = el.dataset.imgslot;
     if (el.classList.contains("sa-slot")) {
-      el.onclick = (e) => {
-        if (e.target.closest("[data-imgclear]")) return;
-        supImgSide = side; renderSupAll();
+      const pick = () => {
+        if (el.dataset.imgadd) { el.querySelector("[data-imgfile]")?.click(); return; }
+        supImgSide = side; supImgAt[side] = Number(el.dataset.imgidx) || 0; renderSupAll();
       };
-      el.ondblclick = () => el.querySelector("[data-imgfile]")?.click();
-      el.onkeydown = (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); supImgSide = side; renderSupAll(); }
-      };
+      el.onclick = (e) => { if (!e.target.closest("[data-imgclear]")) pick(); };
+      el.ondblclick = () => { if (!el.dataset.imgadd) el.querySelector("[data-imgfile]")?.click(); };
+      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
     }
     ["dragenter", "dragover"].forEach((ev) => el.addEventListener(ev, (e) => {
       e.preventDefault(); e.stopPropagation(); el.classList.add("drop");
@@ -1925,23 +1978,32 @@ function bindSupAll(box) {
       const file = e.dataTransfer?.files?.[0];
       if (file) {
         if (!/^image\//.test(file.type)) { toast("画像ファイルを入れてください", true); return; }
-        const u = await shrinkImage(file);
-        if (!u) { toast("画像を読めませんでした", true); return; }
-        putImage(side, u);
+        /* ＋枠には何枚でもまとめて落とせる。番号つきの枠は1枚だけ差し替える */
+        const files = el.dataset.imgadd ? [...e.dataTransfer.files].filter((x) => /^image\//.test(x.type))
+                                        : [file];
+        for (const fl of files) {
+          const u = await shrinkImage(fl);
+          if (!u) { toast("画像を読めませんでした", true); continue; }
+          await putImage(side, u, slotIdx(el));
+        }
         return;
       }
       const u = (e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text") || "").trim();
-      if (u) putImage(side, await takeRefUrl(u));
+      if (u) putImage(side, await takeRefUrl(u), slotIdx(el));
     });
   });
   box.querySelectorAll("[data-imgfile]").forEach((inp) => {
     inp.onchange = async () => {
-      const file = inp.files?.[0];
-      if (!file) return;
-      const u = await shrinkImage(file);
+      const files = [...(inp.files || [])];
       inp.value = "";
-      if (!u) { toast("画像を読めませんでした", true); return; }
-      putImage(inp.dataset.imgfile, u);
+      if (!files.length) return;
+      const idx = Number(inp.dataset.imgidx ?? -1);
+      for (const file of files) {
+        const u = await shrinkImage(file);
+        if (!u) { toast("画像を読めませんでした", true); continue; }
+        await putImage(inp.dataset.imgfile, u, idx);     // 差し替えは1枚目だけ効く
+        if (idx >= 0) break;
+      }
     };
   });
   box.querySelectorAll("[data-imgclear]").forEach((b) => {
@@ -1949,9 +2011,35 @@ function bindSupAll(box) {
       e.stopPropagation();
       const at = supAt();
       if (!at) return;
-      const f = PSIDE(b.dataset.imgclear).img;
-      if (!at.p[f]) return;
-      at.p[f] = "";
+      const side = b.dataset.imgclear;
+      const f = PSIDE(side).img;
+      const list = imgListOf(at.p, side);
+      const i = Number(b.dataset.imgidx ?? 0);
+      if (!list.length || i < 0 || i >= list.length) return;
+      list.splice(i, 1);
+      setUrlList(at.p, f, list);
+      supImgAt[side] = Math.max(0, Math.min(supImgAt[side] || 0, list.length - 1));
+      if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
+      renderSupAll();
+    };
+  });
+  /* 画像URLの欄（v1.19.0）。いま大きく出している1枚を打ち替える */
+  box.querySelectorAll("[data-aimg]").forEach((el) => {
+    el.onchange = async () => {
+      const at = supAt();
+      if (!at) return;
+      const side = el.dataset.aimg;
+      const v = el.value.trim();
+      const i = shownImgIdx(at.p, side);
+      const list = imgListOf(at.p, side);
+      if (!v) {                                           // 空にしたら、その1枚を外す
+        if (!list.length) return;
+        list.splice(i, 1);
+      } else if (i < list.length) list[i] = await takeRefUrl(v);
+      else list.push(await takeRefUrl(v));
+      setUrlList(at.p, PSIDE(side).img, list);
+      supImgSide = side;
+      supImgAt[side] = Math.max(0, Math.min(i, imgListOf(at.p, side).length - 1));
       if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
       renderSupAll();
     };
@@ -3033,6 +3121,10 @@ const normSt = (o) => {
 };
 const normUrlMore = (a) =>
   (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean).slice(0, 19);
+/* 2枚目以降の画像（v1.19.0）。1枚が重いので、枚数も1枚の長さも抑える */
+const normImgMore = (a) =>
+  (Array.isArray(a) ? a : [])
+    .map((x) => String(x || "").trim().slice(0, 3_000_000)).filter(Boolean).slice(0, 9);
 
 function normRank(it) {
   return {
@@ -3073,6 +3165,9 @@ function normRank(it) {
         refImage:     String(p.refImage || "").slice(0, 3_000_000),   // 形状参考の画像（v1.0.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
+        /* 2枚目以降（v1.19.0）。1枚目は上の imageAmazon / imageRakuten のまま */
+        imageAmazonMore:  normImgMore(p.imageAmazonMore),
+        imageRakutenMore: normImgMore(p.imageRakutenMore),
         modes:   normModes(p.modes),               // URL欄を文字として扱うか
         image:   p.image || "",                    // 旧形式（移行に使う）
         url:     p.url || "",                      // 同上

@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.18.5**
+最終更新: 2026-12-25 / 現行版 **v1.19.0**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.18.5.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.19.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.18.5.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.19.0.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -833,7 +833,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.18.2 ランキング2タブの「チェックした商品」からも使っていない列を外した
 - v1.18.3 行の色は「全体」タブだけに／ラクマートURLも押して開くボタンに
 - v1.18.4 URLの名前を「ライ」「ライバル」に
-- **v1.18.5 「🗑 到着後破棄分」タブと選択肢を追加（最新）**
+- v1.18.5 「🗑 到着後破棄分」タブと選択肢を追加
+- **v1.19.0 モールごとに画像を複数持てるように（最新）**
 
 ---
 
@@ -1047,8 +1048,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.18.5.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.18.5.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.19.0.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.19.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1432,7 +1433,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.18.5.zip
+これから  kariba-shohin-full-v1.19.0.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1984,3 +1985,49 @@ addBuyOpt(out, "dumped", "到着後破棄分", "gray", ["arrived", "done"], "buy
 
 到着分（無ければ買付済）の次に1回だけ差し込む。`data.cols.mig.buydumped` で見張るので
 消したい人は消せる。**t155 のタブ数の確認は 9 → 10 に直した。** タブを増やすときは忘れずに。
+
+---
+
+## v1.19.0 の要点（引き継ぐ人へ）
+
+### 画像も「複数URL」の仕組みに相乗りした
+
+```js
+const MORE_OF = {
+  urlAmazon:"amazonMore", urlRakuten:"rakutenMore", orderUrl:"orderMore",
+  imageAmazon:"imageAmazonMore", imageRakuten:"imageRakutenMore",   // v1.19.0
+};
+const IMG_FIELDS = new Set(["imageAmazon", "imageRakuten"]);
+const MORE_MAX = (field) => (IMG_FIELDS.has(field) ? 9 : 19);
+```
+
+**1枚目は今までどおり `p.imageAmazon` / `p.imageRakuten` に入る。** 表の小さい絵、
+形状画像の引き継ぎ、`fetchPickImage` の書き込み先は全部そこを見ているので、触っていない。
+読むときは `imgListOf(p, "amazon")`（＝`urlListOf(p, PSIDE(k).img)`）を使うこと。
+
+normalize では `normImgMore()`（1枚300万字・9枚まで）を通す。`normUrlMore` と分けてあるのは、
+URLと画像で上限が違うから。**新しい …More を足すときは normalize にも書くこと。**
+書き忘れると、保存して読み直した瞬間に消える。
+
+### どの1枚を大きく出すか
+
+```js
+let supImgAt = { amazon: 0, rakuten: 0 };   // showSupModal で毎回 0 に戻す
+const shownImgIdx = (p, k) => Math.min(Math.max(supImgAt[k] || 0, 0), imgListOf(p, k).length - 1);
+const shownImgSrc = (p) => imgListOf(p, shownImgSide(p))[shownImgIdx(p, shownImgSide(p))] || "";
+```
+
+`shownImgSide()`（どちらのモールか）は今までどおり。そこに「何枚目か」が増えただけ。
+**消して枚数が減ったときは、はみ出した番号を最後の1枚へ寄せている。**
+
+### 枠のセレクタが変わった
+
+| 何か | 目印 |
+|---|---|
+| 画像が入っている枠 | `.sa-slot[data-imgidx="<番号>"]` |
+| いちばん下の「＋ もう1枚」 | `.sa-slot.sa-add[data-imgadd]` |
+| 画像URLの欄 | `[data-aimg="<モール>"]`（旧 `[data-af="imageAmazon"]`） |
+
+画像URLの欄を `data-af` から外したのは、**`data-af` の汎用の書き込みが `p[f] = v` で、
+2枚目を見ているときに1枚目を潰してしまうから**。専用の `[data-aimg]` ハンドラで
+「いま大きく出している1枚」を直す形にした。t154 / t163 がこのセレクタを見ている。
