@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.16.1**
+最終更新: 2026-12-25 / 現行版 **v1.16.3**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.16.1.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.16.3.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.1.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.3.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -695,6 +695,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 | 項目をデータ駆動にした後、`ST_FIELDS` の参照が1つ残って `ReferenceError` | 定数を関数に変えたら `grep -n` で全部潰す。`pageerror` をログに出していれば必ず気づける |
 | **`normalize()` が「URLの無い行」を読むたびに黙って落としていた**。URLを持たない置き場（`direct`）を足したら、読み込みのたびに中の商品ごと消えた | **`normalize` の `.filter()` は毎回の読み込みで効く＝そこに合わないデータは静かに消える。** セクションやデータの形を足したら、必ず `normalize` を2〜3回通す往復テストを書く（`t156.js`） |
 | 同じく `migratePicks()` が **amazon/楽天のURLが無い商品を落としていた**。商品名だけで足した商品が次の読み込みで消える | 落とす条件は「中身が何も無い」まで緩める。**ユーザーが入れられる形は、全部残せること** |
+| **`.sa-side` に `empty` というクラスを足したら、ボタンが132pxの巨大な楕円になった**。`style.css` に素の `.empty{padding:56px 20px}`（一覧の「まだありません」の箱）があった | **新しいクラス名は必ず `grep -n` してから足す。** 同じ事故を v1.6.3（`.sup-open`）でも踏んでいる。短い一般的な語（empty / open / active / on）は特に危ない |
+| 基本情報の面で仕入れ先を足して閉じると、**足したぶんが消えた**。閉じるときの `supCommit()` が「形状画像・仕入れ先」の面（`#supRows`）を読んで書き戻すため | **同じデータを2つの面で持つなら、片方を変えたらもう片方も必ず更新する**（`renderSupRows(list)` を呼ぶ）。「どちらが正か」を1箇所に決めておくこと |
+| URL欄の `change` で `renderSupAll()` を呼んでいて、**amazonURL → 楽天URL と続けて打つと打ちかけが消えた**（面ごと作り直すため） | **入力中の面は丸ごと描き直さない。** 変わったところ（↗ のリンク、画像1枚）だけ差し替える |
 
 ---
 
@@ -808,7 +811,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.15.2 名前を `kariba-shohin` に揃えた
 - v1.15.3 zipに入っていた `data/` を外した（データ消失の原因）／件数チェックを締めた
 - v1.16.0 「＋ 商品追加」（狩り場を通さず直に足す）／モーダルを2面にして全情報を編集できるように
-- **v1.16.1 面の左右を入れ替えて「基本情報」に改名／操作列を［基本情報］［仕入れ先］に／参照元の狩り場に色線（最新）**
+- v1.16.1 面の左右を入れ替えて「基本情報」に改名／操作列を［基本情報］［仕入れ先］に／参照元の狩り場に色線
+- v1.16.2 直接追加のバッジを白＋グレーに（楽天ライバルと紛れていた）
+- **v1.16.3 「＋ 商品追加」を窓から足す形に／基本情報の面を左右2段に作り直し（最新）**
 
 ---
 
@@ -1022,8 +1027,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.16.1.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.16.1.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.16.3.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.16.3.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1407,7 +1412,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.16.1.zip
+これから  kariba-shohin-full-v1.16.3.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1543,3 +1548,43 @@ rankSrcCell(it, side, fromSec)   // ← addedRow から sec を渡す
   外側に `.src-mark` を1枚かぶせて `::after` で線を引いている。
   `.src-mark` は `inline-block` なので、線の長さは文字の幅に合う
 - 直接追加（`side` を持たない）には引かない
+
+---
+
+## v1.16.3 の要点（引き継ぐ人へ）
+
+### 1. 「＋ 商品追加」は窓から（入力行は廃止）
+
+```js
+let supDraft = null;          // 作りかけの商品。まだ data に入っていない
+function supAt() {            // いま開いている商品。draft:true なら作りかけ
+  if (supDraft) return { sec: DIRECT_SEC, it: null, p: supDraft, draft: true };
+  return supKey ? locatePick(supKey) : null;
+}
+const supHasPick = () => Boolean(supDraft || supKey);
+function openNewPickModal() { … }   // #btnPickNew から
+function commitDraft()      { … }   // ［＋ この内容で追加］で directItem() に入れる
+function cancelDraft()      { … }   // 打っていたら confirm してから捨てる
+```
+
+- **`supKey` を見ていた場所は、ぜんぶ `supHasPick()` / `supAt()` に置き換えてある**。
+  新しく分岐を足すときも `supKey` を直接見ないこと（作りかけが漏れる）
+- `supCommit()` は作りかけなら `supDraft` に書いて return する
+- `closeSupModal()` は `supDraft` も必ず null に戻す
+- 下のボタンの文言は `paintSupFoot()` が切り替える。削除ボタンは `supKey` があるときだけ
+- v1.16.0 の入力行（`tr.direct-new` / `directNewRow()` / `newPickOpen`）は**全部消した**
+
+### 2. 基本情報の面のレイアウト
+
+`.sa-wrap`（flex row）＝ `.sa-left`（330px固定）＋ `.sa-right`（可変）。
+
+- 左：`.sa-imgtabs`（amazon/楽天の切り替え）→ `.sa-shot`（大きい画像。`aspect-ratio:1/1`、
+  `max-height:260px`）→ 画像URL＋取り直す → 追加日/30日販売数 → 出所 → 状態
+- 右：商品名 → amazon/楽天のURL → `.sa-card-raku` → `.sa-card-sup` → メモ
+- `supImgSide` が、大きく出しているモールを持つ
+
+### 3. この版で踏んだ3つ（地雷表にも追記済み）
+
+1. **クラス名の衝突**（`empty`）。短い一般的な語は必ず grep してから使う
+2. **2つの面で同じデータを持つときの上書き**。仕入れ先を片方で足したら `renderSupRows()` で揃える
+3. **入力中に面を丸ごと描き直さない**。`renderSupAll()` ではなく、変わったところだけ差し替える
