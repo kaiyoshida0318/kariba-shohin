@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.18.4";
+const VERSION   = "1.18.5";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -41,7 +41,7 @@ const ADDED_STATIC = [
 /* 注文URLは、発注に入ったあとの2タブ（買付予定-仕入れ確定／買付済）だけに出す。
    列の設定（幅・並び）は4タブ共通なので、出す／出さないはここで決める（v1.8.0 / v1.12.3）。 */
 const isDoneSec  = (key) => SEC(key)?.buyOnly === "done";
-const hasOrderCol = (key) => ["last", "done", "arrived"].includes(SEC(key)?.buyOnly);
+const hasOrderCol = (key) => ["last", "done", "arrived", "dumped"].includes(SEC(key)?.buyOnly);
 const ADDED_COLS_OF = (secKey) =>
   ADDED_STATIC
     .filter((c) => c.key !== "p_ourl" || hasOrderCol(secKey))
@@ -430,6 +430,14 @@ const SECTIONS = [
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
     emptySub: "買付を『到着分』にすると、買付済タブからこちらへ移ります。" },
+  { key: "dumped", icon: "🗑", label: "到着後破棄分", nameLabel: "商品名",
+    accent: "#6b7280", tint: "#f0f1f3", role: "破棄リスト",
+    desc: "届いたあとに捨てたもの。買付としてはここで終わり。",
+    kind: "added", buyOnly: "dumped",   // ← 緑より後ろの、緑でない段階（v1.18.5）
+    defSort: "addedAt", urlFields: ["url"],
+    search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
+    emptyTtl: "まだ1件もありません",
+    emptySub: "買付を『到着後破棄分』にすると、到着分タブからこちらへ移ります。" },
   { key: "allpicks", icon: "🗂", label: "全体", nameLabel: "商品名",
     accent: "#5b6472", tint: "#eff1f4", role: "全体",
     desc: "これまでに拾った商品を全部。色のついたものも、買付が済んだものも、ここに残る。",
@@ -3134,6 +3142,8 @@ function normalize(d) {
   addBuyPlan(out);                      // 「買付予定」を一度だけ足す（v0.95.0）
   addBuyOpt(out, "fixed", "仕入れ確定", "teal", ["plan", "before"], "buyfixed");   // v1.2.0
   addBuyOpt(out, "arrived", "到着分", "green", ["done"], "buyarrived");           // v1.15.0
+  /* v1.18.5: 届いたあとに捨てたもの。灰色＝もう動かない。到着分（無ければ買付済）の次へ */
+  addBuyOpt(out, "dumped", "到着後破棄分", "gray", ["arrived", "done"], "buydumped");
   const s = d?.sections || {};
   // v1（items が直下）からの移行
   const legacy = Array.isArray(d?.items) ? d.items : null;
@@ -5125,13 +5135,19 @@ const DONE_COLORS = new Set(["green"]);          // 買付が緑＝買い終わ�
 function pickTone(p) {
   const fs = stFields();
   if (!fs.length) return "";
-  let allOk = true, done = false;
+  let allOk = true, done = false, dead = false;
   for (const f of fs) {
     const cur = stList(f.key).find((o) => o.v === pickVal(p, f.key));
     if (cur && NG_COLORS.has(cur.color)) return "ng";          // 赤が最優先
-    if (f.key === "buy" && cur && DONE_COLORS.has(cur.color)) done = true;
+    if (f.key === "buy" && cur) {
+      if (DONE_COLORS.has(cur.color)) done = true;
+      /* v1.18.5: 到着後破棄分。灰色でも「色なし」には落とさない。
+         落とすと対応前タブへ戻ってきてしまう */
+      else if (buySets().dumped.has(cur.v)) dead = true;
+    }
     if (!cur || !OK_COLORS.has(cur.color)) allOk = false;
   }
+  if (dead) return "off";                                      // 終わったもの（灰）
   if (done) return "done";                                     // 次に「買付済」の緑
   return allOk ? "ok" : "";
 }
@@ -5787,11 +5803,15 @@ function allPicks() {
      done   … 買付済タブ（完了）
    先頭と赤系はどちらにも入らない。 */
 function buySets() {
-  const mid = [], green = [];
+  const mid = [], green = [], dead = [];
+  let seenGreen = false;
   stList("buy").forEach((o, i) => {
     if (i === 0) return;                           // 先頭（買付前）はどれにも入れない
     if (NG_COLORS.has(o.color)) return;            // 赤・ピンク（買付不可・スキップ）も外す
-    if (DONE_COLORS.has(o.color)) green.push(o); else mid.push(o);
+    if (DONE_COLORS.has(o.color)) { seenGreen = true; green.push(o); return; }
+    /* v1.18.5: 緑より後ろに置かれた緑でない段階は「届いたあとに外したもの」。
+       ここも値の決め打ちはせず、色と並び順だけで決める。足せばそのぶん破棄タブに入る。 */
+    if (seenGreen) dead.push(o); else mid.push(o);
   });
   /* 進行中が2つ以上なら、いちばん最後（買付済の直前の段階）を独立したタブに出す（v1.5.0） */
   const last = mid.length > 1 ? mid[mid.length - 1] : null;
@@ -5806,13 +5826,16 @@ function buySets() {
     done:    new Set(boughtOpt ? [boughtOpt.v] : []),
     arrived: new Set(arrivedOps.map((o) => o.v)),
     arrivedOpt: arrivedOps[0] || null,
+    dumped: new Set(dead.map((o) => o.v)),
+    dumpedOpt: dead[0] || null,
   };
 }
 /* 「買付予定-仕入れ確定」タブの見出しは、その選択肢の名前をそのまま使う */
 const secLabel = (sec) => {
-  if (sec.buyOnly === "last")    return buySets().lastOpt?.label    || sec.label;
-  if (sec.buyOnly === "arrived") return buySets().arrivedOpt?.label || sec.label;
-  return sec.label;
+  /* 選択肢の名前をそのまま見出しにするタブ（lastOpt / arrivedOpt / dumpedOpt）。
+     無ければタブの既定の名前（v1.18.5 で引き方をまとめた） */
+  const o = sec.buyOnly ? buySets()[`${sec.buyOnly}Opt`] : null;
+  return o?.label || sec.label;
 };
 const buyActiveSet = () => buySets().active;       // 旧名（まだ使っているところ用）
 
@@ -5833,7 +5856,7 @@ function buySecOf(p) {
   const v = pickVal(p, "buy");
   for (const s of SECTIONS) {
     if (s.kind !== "added" || !s.buyOnly) continue;
-    const ok = s.buyOnly === "done" ? sets.done : s.buyOnly === "last" ? sets.last : sets.active;
+    const ok = sets[s.buyOnly] || sets.active;   // done / last / arrived / dumped / active
     if (ok.has(v)) return s.key;
   }
   return SECTIONS.find((s) => s.kind === "added" && !s.buyOnly)?.key || "products";
@@ -5848,9 +5871,7 @@ function picksOfView(key = view) {
   if (!mode) return allPicks();                    // 全体は全部（履歴として残す）
   if (!hasField("buy")) return [];                 // 買付の項目を消していたら出しようがない
   const sets = buySets();
-  const ok = mode === "done" ? sets.done
-    : mode === "arrived" ? sets.arrived
-    : mode === "last" ? sets.last : sets.active;
+  const ok = sets[mode] || sets.active;          // done / last / arrived / dumped / active
   return allPicks().filter((r) => {
     const held = heldMoves.get(`${r.item.id}|${r.p.id}`);
     if (held) return held.from === key;            // 保存するまでは元のタブに居座る
