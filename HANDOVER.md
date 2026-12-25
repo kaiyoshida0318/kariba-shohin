@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-24 / 現行版 **v1.16.0**
+最終更新: 2026-12-25 / 現行版 **v1.16.1**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.16.0.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.16.1.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.0.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.1.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -807,7 +807,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.15.1 ロゴを「狩り場商品くん」に差し替え
 - v1.15.2 名前を `kariba-shohin` に揃えた
 - v1.15.3 zipに入っていた `data/` を外した（データ消失の原因）／件数チェックを締めた
-- **v1.16.0 「＋ 商品追加」（狩り場を通さず直に足す）／モーダルを2面にして全情報を編集できるように（最新）**
+- v1.16.0 「＋ 商品追加」（狩り場を通さず直に足す）／モーダルを2面にして全情報を編集できるように
+- **v1.16.1 面の左右を入れ替えて「基本情報」に改名／操作列を［基本情報］［仕入れ先］に／参照元の狩り場に色線（最新）**
 
 ---
 
@@ -1021,8 +1022,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.16.0.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.16.0.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.16.1.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.16.1.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1406,7 +1407,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.16.0.zip
+これから  kariba-shohin-full-v1.16.1.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1499,3 +1500,46 @@ function bindSupAll(box) { /* [data-af] と [data-asts] を配線 */ }
 ```
 
 **セクションやデータの形を足したら、`normalize` を2〜3回通す往復テストを必ず書く**（`t156.js`）。
+
+---
+
+## v1.16.1 の要点（引き継ぐ人へ）
+
+### 1. モーダルの面を入れ替え・改名
+
+`#supTabs` の並びを **［📋 基本情報］（`all`）→［🥊 形状画像・仕入れ先］（`ref`）** に変更。
+`#supAll` も `.sup-body` より前に置いた。既定の面は `"all"`（`let supPane = "all"` と
+`closeSupModal()` のリセット、両方を揃えること）。`SUP_TTL.all` は「この商品の基本情報」。
+
+### 2. 操作列の2ボタン
+
+```js
+const hasSupBtn = (key) => isAdded(key) && key !== DIRECT_TAB;   // 対応前だけ1つに絞る
+function openSupFor(key, pane = "all") { … }
+// 配線: openSupFor(b.dataset.detail, b.dataset.pane || "ref")
+```
+
+- `data-pane="all"` → ［基本情報］、`data-pane="ref"` → ［仕入れ先］
+- **`data-pane` を持たない `[data-detail]`（狩り場側の「確認」）は `"ref"` に落ちる**。
+  既定値を `"all"` にしていないのはこのため
+- `.acts-box` は `flex-wrap` なので3つ目（保存）が出ても縦に積まれる。幅・高さともはみ出さないことを確認済み
+
+### 3. 参照元の狩り場に色線
+
+```js
+function fromSrcCls(side, fromSec) {
+  const s = fromSec ? SEC(fromSec) : null;
+  if (!s || !s.side || sideKeyOf(fromSec) !== side) return "";
+  return "src-mark " + SIDE(s.side).cls.replace("sd-", "from-");
+}
+rankSrcCell(it, side, fromSec)   // ← addedRow から sec を渡す
+```
+
+- **どの列に引くかは `sideKeyOf(出所タブ)` で決める**。値の決め打ちはしない。
+  ライバルは `urlFields[0] === "urlRakuten"` なので自動で楽天側（`a_rrank`）に出る
+- 色は `SIDES` の `cls`（`sd-off/def/riv`）を `from-off/def/riv` に読み替え、CSS変数 `--from-c` で持つ。
+  **`sd-*` をそのまま付けると背景のチップになってしまう**ので別名にしてある
+- `.rank-src` は `-webkit-box` + `line-clamp:3` で切り詰めているため、**`border-bottom` は箱の下に付かない**。
+  外側に `.src-mark` を1枚かぶせて `::after` で線を引いている。
+  `.src-mark` は `inline-block` なので、線の長さは文字の幅に合う
+- 直接追加（`side` を持たない）には引かない

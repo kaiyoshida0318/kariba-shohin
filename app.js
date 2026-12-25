@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.16.0";
+const VERSION   = "1.16.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -1200,14 +1200,15 @@ function openSupModal(inputEl) {
   else if (inputEl.value.trim()) list.push({ url: inputEl.value.trim(), img: "", memo: "" });
   showSupModal(list);
 }
-/* 表の「詳細」から直に開く（v1.1.0）。編集中でなくてよい */
-function openSupFor(key) {
+/* 表の操作列から直に開く（v1.1.0）。編集中でなくてよい。
+   v1.16.1: ［基本情報］［仕入れ先］のどちらを押したかで、開く面を決める */
+function openSupFor(key, pane = "all") {
   const at = locatePick(key);
   if (!at) { toast("この商品が見つかりませんでした", true); return; }
   supTarget = null;
   supKey = key;
   supRef = at.p.refImage || "";
-  showSupModal(supList(at.p));
+  showSupModal(supList(at.p), pane);
 }
 function showSupModal(list, pane = "ref") {
   /* どの商品か分かっているときだけ、削除を出す（v1.13.4） */
@@ -1228,13 +1229,13 @@ function showSupModal(list, pane = "ref") {
      ref … ライバルの形状画像と仕入れ先（今までのもの）
      all … この商品に登録されている全部の項目を、その場で打ち替える
    ========================================================= */
-let supPane = "ref";
-const SUP_TTL = { ref: "ライバルの形状画像と仕入れ先", all: "この商品の全情報" };
+let supPane = "all";
+const SUP_TTL = { ref: "ライバルの形状画像と仕入れ先", all: "この商品の基本情報" };
 function setSupPane(p) {
   supPane = supKey ? p : "ref";
   $("supTabs").querySelectorAll("[data-suptab]").forEach((b) => {
     b.classList.toggle("on", b.dataset.suptab === supPane);
-    /* どの商品か分からないとき（＋商品の入力行から開いたとき）は全情報を押せない */
+    /* どの商品か分からないとき（＋商品の入力行から開いたとき）は基本情報を押せない */
     const off = b.dataset.suptab === "all" && !supKey;
     b.disabled = off;
     b.title = off ? "先に商品を追加すると開けます" : b.title;
@@ -1432,7 +1433,7 @@ function closeSupModal() {
   /* 全情報の面では画像・URL・ステータスまで触れるので、必ず表を描き直す（v1.16.0） */
   const redraw = !supTarget || supPane === "all";
   $("supModal").hidden = true;
-  supTarget = null; supDirty = false; supKey = null; supPane = "ref";
+  supTarget = null; supDirty = false; supKey = null; supPane = "all";
   if (redraw) renderAll();
 }
 /* 全情報の面で、欄から離れないまま閉じられたときの取りこぼしを拾う（v1.16.0） */
@@ -2909,7 +2910,8 @@ function renderBody() {
     b.onclick = (e) => { e.stopPropagation(); openUrlMenu(b); };
   });
   root.querySelectorAll("[data-detail]").forEach((b) => {
-    b.onclick = (e) => { e.stopPropagation(); openSupFor(b.dataset.detail); };
+    /* data-pane が無いボタン（狩り場側の「確認」）は、今までどおり仕入れ先の面から開く */
+    b.onclick = (e) => { e.stopPropagation(); openSupFor(b.dataset.detail, b.dataset.pane || "ref"); };
   });
   root.querySelectorAll("[data-multiedit]").forEach((b) => {
     b.onclick = (e) => {
@@ -3570,6 +3572,11 @@ function addedTable(rows) {
   </table></div>`;
 }
 
+/* 操作列に［仕入れ先］も出すか（v1.16.1）。
+   「対応前」は上から順に見ていく場所なので、基本情報の1つだけに絞る。
+   そのほかの商品タブ（買付予定・仕入れ確定・買付済・到着分・全体）は2つとも出す。 */
+const hasSupBtn = (key) => isAdded(key) && key !== DIRECT_TAB;
+
 function addedRow(r) {
   const { sec, item: it, p } = r;
   const key = `${it.id}|${p.id}`;
@@ -3610,9 +3617,9 @@ function addedRow(r) {
     p_rimg:  imgCell(RAK),
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
     p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL", key),
-    a_arank: rankSrcCell(it, "amazon"),
+    a_arank: rankSrcCell(it, "amazon", sec),
     p_rurl:  urlEditCell(p, "urlRakuten", "楽天商品URL", key),
-    a_rrank: rankSrcCell(it, "rakuten"),
+    a_rrank: rankSrcCell(it, "rakuten", sec),
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     p_memo:  memoEditCell(p, key),
@@ -3621,8 +3628,10 @@ function addedRow(r) {
     p_ourl:  ourlCell(p, key),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts"><div class="acts-box">
-      <button class="btn btn-ghost btn-xs btn-modal" data-detail="${esc(key)}"
-              title="ライバルの形状画像と仕入れ先を開く">モーダル</button>
+      <button class="btn btn-ghost btn-xs btn-modal" data-detail="${esc(key)}" data-pane="all"
+              title="この商品の基本情報をまとめて開く">基本情報</button>
+      ${hasSupBtn(view) ? `<button class="btn btn-ghost btn-xs btn-modal" data-detail="${esc(key)}" data-pane="ref"
+              title="ライバルの形状画像と仕入れ先を開く">仕入れ先</button>` : ""}
       <button class="btn btn-add btn-xs row-save" data-picksave="${esc(key)}"
               title="この行の変更を保存します">保存</button>
     </div></td>`,
@@ -3632,9 +3641,9 @@ function addedRow(r) {
     p_rimg:  imgCell(RAK),
     a_title: `<td class="td-title${p.title ? "" : " none"}">${esc(p.title || "—")}</td>`,
     p_aurl:  urlCell(AMZ),
-    a_arank: rankSrcCell(it, "amazon"),
+    a_arank: rankSrcCell(it, "amazon", sec),
     p_rurl:  urlCell(RAK),
-    a_rrank: rankSrcCell(it, "rakuten"),
+    a_rrank: rankSrcCell(it, "rakuten", sec),
     p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30, key)}</td>`,
     a_sales: `<td class="td-sales">
       <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
@@ -4298,15 +4307,27 @@ const ourlEditCell = (p) => `<td class="td-ourl">
 
 /* その商品を拾った元の一覧行（親）から、ランキングのジャンル名とURLを出す（v1.12.0）。
    商品に写し取らず、そのつど親を見ている。元のURLを直せばこちらも一緒に直る。 */
-function rankSrcCell(it, side) {
+/* v1.16.1: その商品を拾ってきた狩り場の列には、そのタブの色で下線を引く。
+   amazonランキング＝青 / 楽天ランキング＝緑 / 楽天ライバル＝紫。
+   どの列に引くかは、出所タブの基準モール（sideKeyOf）で決める
+   ＝ライバルは楽天基準なので「楽天ライURL」の側に出る。直接追加は引かない。 */
+function fromSrcCls(side, fromSec) {
+  const s = fromSec ? SEC(fromSec) : null;
+  if (!s || !s.side || sideKeyOf(fromSec) !== side) return "";
+  return "src-mark " + SIDE(s.side).cls.replace("sd-", "from-");
+}
+function rankSrcCell(it, side, fromSec) {
   const url  = side === "amazon" ? it.urlAmazon  : it.urlRakuten;
   const name = side === "amazon" ? it.nameAmazon : it.name;
   if (!url && !name) return `<td class="td-rank"><span class="dash">—</span></td>`;
   const text = name || prettyUrl(url, 40);
-  const tip  = [name, url].filter(Boolean).join("\n");
-  if (!url) return `<td class="td-rank"><span class="rank-src none" title="${esc(tip)}">${esc(text)}</span></td>`;
-  return `<td class="td-rank"><a class="rank-src" href="${esc(url)}"
-    target="_blank" rel="noopener noreferrer" title="${esc(tip)}">${esc(text)}</a></td>`;
+  const mk   = fromSrcCls(side, fromSec);
+  const tip  = [name, url, mk ? "（この商品はここから拾いました）" : ""].filter(Boolean).join("\n");
+  const body = url
+    ? `<a class="rank-src" href="${esc(url)}" target="_blank" rel="noopener noreferrer"
+         title="${esc(tip)}">${esc(text)}</a>`
+    : `<span class="rank-src none" title="${esc(tip)}">${esc(text)}</span>`;
+  return `<td class="td-rank">${mk ? `<span class="${mk}">${body}</span>` : body}</td>`;
 }
 
 /* メモ（v1.14.0）

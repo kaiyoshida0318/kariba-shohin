@@ -1554,6 +1554,21 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 }
 .rank-src:hover{text-decoration:underline}
 .rank-src.none{color:var(--muted)}
+/* その商品を拾ってきた狩り場の列に、そのタブの色で線を引く（v1.16.1）。
+   .rank-src は -webkit-box で3行に切り詰めているので、border-bottom を足すと
+   箱の下ではなく最終行の下に付かない。外に1枚かぶせて、その下辺に線を引く。 */
+.src-mark{
+  display:inline-block;max-width:100%;position:relative;padding-bottom:5px;vertical-align:top;
+}
+.src-mark::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;
+  height:2.5px;border-radius:2px;background:var(--from-c,var(--accent));
+}
+.src-mark .rank-src{color:var(--from-c,var(--accent));font-weight:600}
+.src-mark .rank-src.none{opacity:.85}
+.from-off{--from-c:#1a55a6}
+.from-def{--from-c:#22795a}
+.from-riv{--from-c:#6b3fa0}
 
 /* ===== いつでも打てる行（v1.13.2） =====
    商品側は「編集」を押さずに打てる。何か触ったときだけ「保存」が出る。 */

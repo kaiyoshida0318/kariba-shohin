@@ -20,7 +20,7 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=5" alt="狩り場商品くん" width="679" height="96">
-      <span class="ver-badge" id="verLabel">v1.16.0</span>
+      <span class="ver-badge" id="verLabel">v1.16.1</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
@@ -396,14 +396,15 @@
               title="この商品を一覧から消します">🗑 この商品を削除</button>
       <button class="icon-btn" id="supClose" title="閉じる">✕</button>
     </div>
-    <!-- 2つの面を行き来する（v1.16.0） -->
+    <!-- 2つの面を行き来する（v1.16.0 / v1.16.1で左右を入れ替え・改名） -->
     <div class="sup-tabs" id="supTabs">
-      <button type="button" class="sup-tab on" data-suptab="ref"
+      <button type="button" class="sup-tab on" data-suptab="all"
+              title="この商品に登録されている全部の項目を、まとめて打ち替える面">📋 基本情報</button>
+      <button type="button" class="sup-tab" data-suptab="ref"
               title="ライバルの形状画像と、仕入れ先URLを並べる面">🥊 形状画像・仕入れ先</button>
-      <button type="button" class="sup-tab" data-suptab="all"
-              title="この商品に登録されている全部の項目を、まとめて打ち替える面">📋 すべての情報</button>
     </div>
-    <div class="sup-body" data-suppane="ref">
+    <div class="sup-all" id="supAll" data-suppane="all" hidden></div>
+    <div class="sup-body" data-suppane="ref" hidden>
       <section class="sup-ref">
         <div class="sup-head" id="supHead" hidden></div>
         <h3 class="sup-ref-ttl">ライバルの形状画像を入力</h3>
@@ -422,7 +423,6 @@
         <div class="sup-rows" id="supRows"></div>
       </section>
     </div>
-    <div class="sup-all" id="supAll" data-suppane="all" hidden></div>
     <div class="modal-foot">
       <span class="sup-foot-note">入力したそばから保存されます</span>
       <div class="grow"></div>
