@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:02:58.425Z",
+  "updatedAt": "2026-12-25T06:05:09.710Z",
   "fields": [
     {
       "key": "rival",
@@ -1452,6 +1452,22 @@
     },
     "rivals": {
       "items": [
+        {
+          "id": "itm_onaii5g5xdw",
+          "name": "便利雑貨ショップ umiwo",
+          "category": "弱小",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/umiwo/logo/logo1.jpg?_ex=128x128",
+          "url": "",
+          "urlAmazon": "",
+          "urlRakuten": "https://www.rakuten.co.jp/umiwo/",
+          "checkNote": "",
+          "checkedAt": "2026-12-25",
+          "picks": [],
+          "createdAt": "2026-12-25T06:04:50.372Z",
+          "updatedAt": "2026-12-25T06:05:05.100Z",
+          "modes": {},
+          "nameAmazon": ""
+        },
         {
           "id": "itm_35dfvfucz2w",
           "name": "DCT COMPANY 楽天市場店",
