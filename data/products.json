@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:57:07.926Z",
+  "updatedAt": "2026-12-25T06:57:15.498Z",
   "fields": [
     {
       "key": "rival",
@@ -2405,15 +2405,15 @@
               "modes": {},
               "title": "メガネチェーン",
               "check": "before",
-              "buy": "before",
+              "buy": "arrived",
               "sales30": "",
-              "rival": "o_p14mmp",
-              "quality": "",
+              "rival": "o_dn58o9",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-12-25T01:38:38.160Z",
-          "updatedAt": "2026-12-25T06:56:12.429Z"
+          "updatedAt": "2026-12-25T06:57:13.513Z"
         }
       ]
     },
