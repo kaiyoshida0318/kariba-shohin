@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T07:00:56.443Z",
+  "updatedAt": "2026-12-25T07:01:31.042Z",
   "fields": [
     {
       "key": "rival",
@@ -2363,7 +2363,7 @@
               "suppliers": [],
               "urlSupplier": "",
               "memo": "",
-              "orderUrl": "",
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026010815054728-2147",
               "rankAmazon": "",
               "rankRakuten": "https://ranking.rakuten.co.jp/weekly/564897/",
               "rankNameAmazon": "",
@@ -2372,7 +2372,9 @@
               "rakutenMore": [
                 "https://item.rakuten.co.jp/oobikiyaking/10097/"
               ],
-              "orderMore": [],
+              "orderMore": [
+                ""
+              ],
               "refImage": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/kiracoco/cabinet/10342097/10493636/mz2108_02.jpg",
@@ -2415,7 +2417,7 @@
             }
           ],
           "createdAt": "2026-12-25T01:38:38.160Z",
-          "updatedAt": "2026-12-25T07:00:51.747Z"
+          "updatedAt": "2026-12-25T07:01:26.623Z"
         }
       ]
     },
