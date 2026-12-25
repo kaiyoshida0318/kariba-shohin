@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T05:29:21.277Z",
+  "updatedAt": "2026-12-25T05:50:59.098Z",
   "fields": [
     {
       "key": "rival",
@@ -438,7 +438,12 @@
         "p_buy",
         "a_rival"
       ],
-      "pick_rivals": []
+      "pick_rivals": [
+        "p_aimg",
+        "p_aurl",
+        "p_surl",
+        "a_sales"
+      ]
     },
     "lock": {
       "amazon": [],
@@ -456,7 +461,8 @@
       "hideSales": true,
       "buyarrived": true,
       "imgShrink": 1,
-      "hideRank": true
+      "hideRank": true,
+      "hideRivalCols": true
     }
   },
   "sections": {
@@ -1032,6 +1038,22 @@
     },
     "rakuten": {
       "items": [
+        {
+          "id": "itm_4hoo9sin1cp",
+          "name": "スポーツ・アウトドア > 登山・クライミング > カラビナ",
+          "category": "",
+          "image": "https://tshop.r10s.jp/aniviaworks/cabinet/09247933/compass1790755090.jpg?fitin=128:128",
+          "url": "",
+          "urlAmazon": "",
+          "urlRakuten": "https://ranking.rakuten.co.jp/weekly/402234/",
+          "checkNote": "",
+          "checkedAt": "2026-12-25",
+          "picks": [],
+          "createdAt": "2026-12-25T05:50:09.049Z",
+          "updatedAt": "2026-12-25T05:50:56.678Z",
+          "modes": {},
+          "nameAmazon": ""
+        },
         {
           "id": "itm_avc1t6808dj",
           "name": "キッズ・ベビー・マタニティ > ベビー用セーフティグッズ > コンセントガード",
