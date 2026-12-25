@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:19:30.841Z",
+  "updatedAt": "2026-12-25T06:20:37.122Z",
   "fields": [
     {
       "key": "rival",
@@ -1068,11 +1068,13 @@
               "buy": "arrived",
               "rival": "o_dn58o9",
               "quality": "high",
-              "st": {}
+              "st": {},
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026082510120654-2147",
+              "orderMore": []
             }
           ],
           "createdAt": "2026-12-25T05:50:09.049Z",
-          "updatedAt": "2026-12-25T06:18:59.086Z"
+          "updatedAt": "2026-12-25T06:20:32.638Z"
         },
         {
           "id": "itm_avc1t6808dj",
