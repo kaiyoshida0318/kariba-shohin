@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:05:09.710Z",
+  "updatedAt": "2026-12-25T06:05:31.116Z",
   "fields": [
     {
       "key": "rival",
@@ -1462,24 +1462,6 @@
           "urlRakuten": "https://www.rakuten.co.jp/umiwo/",
           "checkNote": "",
           "checkedAt": "2026-12-25",
-          "picks": [],
-          "createdAt": "2026-12-25T06:04:50.372Z",
-          "updatedAt": "2026-12-25T06:05:05.100Z",
-          "modes": {},
-          "nameAmazon": ""
-        },
-        {
-          "id": "itm_35dfvfucz2w",
-          "name": "DCT COMPANY 楽天市場店",
-          "category": "未分類",
-          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/berykoko/logo/logo1.jpg?_ex=128x128",
-          "url": "",
-          "urlAmazon": "",
-          "urlRakuten": "https://www.rakuten.co.jp/berykoko/",
-          "nameAmazon": "",
-          "modes": {},
-          "checkNote": "",
-          "checkedAt": "2026-12-25",
           "picks": [
             {
               "id": "itm_wokzhwfsqxo",
@@ -1508,7 +1490,26 @@
               "rival": "o_p14mmp",
               "quality": "",
               "st": {}
-            },
+            }
+          ],
+          "createdAt": "2026-12-25T06:04:50.372Z",
+          "updatedAt": "2026-12-25T06:05:29.209Z",
+          "modes": {},
+          "nameAmazon": ""
+        },
+        {
+          "id": "itm_35dfvfucz2w",
+          "name": "DCT COMPANY 楽天市場店",
+          "category": "未分類",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/berykoko/logo/logo1.jpg?_ex=128x128",
+          "url": "",
+          "urlAmazon": "",
+          "urlRakuten": "https://www.rakuten.co.jp/berykoko/",
+          "nameAmazon": "",
+          "modes": {},
+          "checkNote": "",
+          "checkedAt": "2026-12-25",
+          "picks": [
             {
               "id": "itm_hz12g3x7y0w",
               "addedAt": "2026-12-25",
@@ -1597,7 +1598,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-25T06:02:53.842Z"
+          "updatedAt": "2026-12-25T06:05:29.209Z"
         },
         {
           "id": "itm_jdss6dia9y8",
