@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:55:59.686Z",
+  "updatedAt": "2026-12-25T06:56:14.877Z",
   "fields": [
     {
       "key": "rival",
@@ -2350,9 +2350,9 @@
               "rakutenMore": [],
               "orderMore": [],
               "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
+              "buy": "arrived",
+              "rival": "o_dn58o9",
+              "quality": "high",
               "st": {}
             },
             {
@@ -2413,7 +2413,7 @@
             }
           ],
           "createdAt": "2026-12-25T01:38:38.160Z",
-          "updatedAt": "2026-12-25T06:55:59.195Z"
+          "updatedAt": "2026-12-25T06:56:12.429Z"
         }
       ]
     },
