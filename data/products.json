@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T05:14:45.909Z",
+  "updatedAt": "2026-12-25T05:15:58.545Z",
   "fields": [
     {
       "key": "rival",
@@ -1371,9 +1371,29 @@
           "urlRakuten": "https://www.rakuten.co.jp/berykoko/",
           "checkNote": "",
           "checkedAt": "2026-12-25",
-          "picks": [],
+          "picks": [
+            {
+              "id": "itm_8af2myzezmk",
+              "addedAt": "2026-12-25",
+              "title": "メガネストラップ",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/berykoko/10000522/",
+              "imageAmazon": "",
+              "imageRakuten": "https://shop.r10s.jp/berykoko/cabinet/06723629/imgrc0078833893.jpg",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-25T05:14:41.308Z",
+          "updatedAt": "2026-12-25T05:15:53.948Z",
           "modes": {},
           "nameAmazon": ""
         },
