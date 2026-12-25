@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.16.4**
+最終更新: 2026-12-25 / 現行版 **v1.16.5**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.16.4.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.16.5.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.4.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.5.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -698,6 +698,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 | **`.sa-side` に `empty` というクラスを足したら、ボタンが132pxの巨大な楕円になった**。`style.css` に素の `.empty{padding:56px 20px}`（一覧の「まだありません」の箱）があった | **新しいクラス名は必ず `grep -n` してから足す。** 同じ事故を v1.6.3（`.sup-open`）でも踏んでいる。短い一般的な語（empty / open / active / on）は特に危ない |
 | 基本情報の面で仕入れ先を足して閉じると、**足したぶんが消えた**。閉じるときの `supCommit()` が「形状画像・仕入れ先」の面（`#supRows`）を読んで書き戻すため | **同じデータを2つの面で持つなら、片方を変えたらもう片方も必ず更新する**（`renderSupRows(list)` を呼ぶ）。「どちらが正か」を1箇所に決めておくこと |
 | URL欄の `change` で `renderSupAll()` を呼んでいて、**amazonURL → 楽天URL と続けて打つと打ちかけが消えた**（面ごと作り直すため） | **入力中の面は丸ごと描き直さない。** 変わったところ（↗ のリンク、画像1枚）だけ差し替える |
+| 同じ事故を**非同期でもう一度踏んだ**。カテゴリー名の自動取得が1秒後に返ってきて `renderSupAll()` を呼び、そのあいだに打っていた欄が消えた | **待ってから返ってくる処理は、特に危ない。** 終わったあとも面ごと描き直さず、自分の欄とボタンだけ（`paintGenreUI()`）を差し替える |
+| **56KBの控えが `QuotaExceededError` で保存できない**と報告された。GitHub Pages は `<user>.github.io` ひとつが同じアカウントの全ページ共通の置き場で、さらに旧キー `kata_data_v1`（画像を縮める前の、何百KBもある抜け殻）が残っていた | **localStorage は「自分のアプリだけのもの」ではない。** 使い終わった自分の古いキーは起動時に捨てる（`lsCleanup()`）。上限で落ちたら、片付けて1回だけやり直し、**何がどれだけ使っているかを必ずログに残す**（`lsUsage()`）。他のページのキーには絶対に触らない |
 
 ---
 
@@ -814,7 +816,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.16.1 面の左右を入れ替えて「基本情報」に改名／操作列を［基本情報］［仕入れ先］に／参照元の狩り場に色線
 - v1.16.2 直接追加のバッジを白＋グレーに（楽天ライバルと紛れていた）
 - v1.16.3 「＋ 商品追加」を窓から足す形に／基本情報の面を左右2段に作り直し
-- **v1.16.4 商品そのものにランキングURLを持たせた（基本情報の面、各商品URLの下）（最新）**
+- v1.16.4 商品そのものにランキングURLを持たせた（基本情報の面、各商品URLの下）
+- **v1.16.5 ランキングURLのカテゴリー名（自動取得）／画像をドラッグ＆ドロップの2枠に／ラクマートの注文番号／端末の控えの詰まりを解消（最新）**
 
 ---
 
@@ -1028,8 +1031,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.16.4.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.16.4.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.16.5.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.16.5.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1413,7 +1416,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.16.4.zip
+これから  kariba-shohin-full-v1.16.5.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1610,3 +1613,45 @@ function rankSrcCell(it, side, fromSec, p) {
   値を入れてしまうと「打っていないのに打ったことになる」ので、必ず空のまま置く
 - 楽天のランキングURLは `toWeeklyRanking(cleanRakutenUrl(v))` を通す（狩り場側の `weeklyFix` と同じ扱い）
 - 色線（`fromSrcCls`）は**出所タブ**で決めているので、この欄を打っても線の位置・色は変わらない
+
+---
+
+## v1.16.5 の要点（引き継ぐ人へ）
+
+### 1. ランキングURLのカテゴリー名
+
+商品に `rankNameAmazon` / `rankNameRakuten`。URLを入れると `fetchGenre()`（狩り場の「⟳ ジャンル一括取得」と
+同じもの）で裏から取りにいき、取れなければ手入力に任せる。
+
+- **`fetchRankName()` の終わりで `renderSupAll()` を呼ばないこと。** `paintGenreUI(side)` が
+  自分の欄とボタンだけを差し替える。面ごと作り直すと、待っているあいだに打った欄が消える
+- 表の列は `rankSrcCell()` が `ownName || (own ? "" : 元の行の名前)` の順で出す
+
+### 2. 画像の置き場（ドラッグ＆ドロップ）
+
+```js
+let supImgSide = "amazon";          // 押して選んだほう
+function shownImgSide(p) {          // 実際に大きく出すほう
+  const other = supImgSide === "amazon" ? "rakuten" : "amazon";
+  if (p?.[PSIDE(supImgSide).img]) return supImgSide;
+  if (p?.[PSIDE(other).img]) return other;     // 片方しか無ければ、そちらを出す
+  return supImgSide;
+}
+```
+
+- `.sa-slot[data-imgslot]` がドロップ先。`.sa-shot`（大きいほう）にも同じ `data-imgslot` を付けてある
+- 入れた画像は `shrinkImage()` を通す（長辺760px・90KB以内）。生のまま持つと控えが一瞬で詰まる
+- **CSSを差し替えるときは、挟まっているルールを巻き込んでいないか確認すること**。
+  この版で `.sa-imgtabs` 〜 `.sa-imgrow` を置き換えて、あいだの `.sa-shot` を丸ごと消してしまった
+
+### 3. 端末の控え（localStorage）
+
+```js
+const LS_MINE = [LS_CFG, LS_DATA, LS_COLS, LS_SORT, "kata_data_v1"];
+function lsUsage()   { /* キーごとの使用量。mine=自分のものか */ }
+function lsCleanup() { /* 自分の古いキーだけ捨てる。今の控えが無いうちは捨てない */ }
+```
+
+`persistLocal()` は「書く → 落ちたら片付けて1回だけやり直す → それでも駄目なら内訳をログに残す」。
+**画像を外した控えを書く案は採らなかった**：それを次の起動で読んで GitHub へ押し戻すと、画像が消えるため。
+ログの頭にも「端末の控え: 合計 ○KB（このツール ○KB / 別ページ ○KB）」を出している。

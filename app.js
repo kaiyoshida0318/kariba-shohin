@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.16.4";
+const VERSION   = "1.16.5";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -687,6 +687,13 @@ function logText() {
     `タブ: ${view}  未保存:${dirty ? "あり" : "なし"}`,
     `件数: ${SECTIONS.filter((x) => !isAdded(x.key)).map((x) => `${x.label}=${itemsOf(x.key).length}`).join(" / ")} / 商品=${allPicks().length}`,
     `データ: ${dataKB()}KB（うち埋め込み画像 ${imgKB()}KB / ${imgCount()}枚）`,
+    (() => {                                    // 端末の控えの使われ方（v1.16.5）
+      const u = lsUsage();
+      const mine = u.rows.filter((r) => r.mine).reduce((t, r) => t + r.kb, 0);
+      return `端末の控え: 合計 ${u.totalKB}KB（このツール ${mine}KB / 同じGitHub Pagesの別ページ ${u.totalKB - mine}KB）` +
+        (u.rows.length ? "\n  内訳: " + u.rows.slice(0, 6)
+          .map((r) => `${r.key}${r.mine ? "" : "（別ページ）"}=${r.kb}KB`).join(" / ") : "");
+    })(),
     `画面: ${window.innerWidth}x${window.innerHeight}  ${navigator.userAgent}`,
     "────────────────────────────",
   ].join("\n");
@@ -1241,7 +1248,16 @@ function showSupModal(list, pane = "ref") {
    まだ data には入れない。［追加する］を押した時点で直接追加の置き場に入れる。
    途中でやめても空の行が残らないようにするため。 */
 let supDraft = null;
-let supImgSide = "amazon";                      // 大きく出しているほうのモール
+let supImgSide = "amazon";                      // 大きく出すほうに選んだモール（押して変える）
+/* 実際に大きく出すほう（v1.16.5）。
+   選んだほうに画像が無くて、もう片方に入っていれば、そちらを出す。
+   「登録されているほうが大きく出る／両方あれば選んだほう」という決まり。 */
+function shownImgSide(p) {
+  const other = supImgSide === "amazon" ? "rakuten" : "amazon";
+  if (p?.[PSIDE(supImgSide).img]) return supImgSide;
+  if (p?.[PSIDE(other).img]) return other;
+  return supImgSide;
+}
 
 const SUP_TTL = { ref: "ライバルの形状画像と仕入れ先", all: "この商品の基本情報" };
 /* いま開いている商品。作りかけなら、まだどこにも属していない */
@@ -1285,7 +1301,8 @@ function blankPick() {
     id: uid(), addedAt: today(), title: "",
     urlAmazon: "", urlRakuten: "", imageAmazon: "", imageRakuten: "",
     suppliers: [], urlSupplier: "", refImage: "",
-    sales30: "", memo: "", orderUrl: "", rankAmazon: "", rankRakuten: "", modes: {},
+    sales30: "", memo: "", orderUrl: "", modes: {},
+    rankAmazon: "", rankRakuten: "", rankNameAmazon: "", rankNameRakuten: "",
     ...Object.fromEntries(Object.values(BUILTIN_VAL).map((k) => [k, stFirst(k)])),
     st: Object.fromEntries(stFields().filter((f) => !BUILTIN_VAL[f.key]).map((f) => [f.key, stFirst(f.key)])),
   };
@@ -1330,28 +1347,45 @@ function renderSupAll() {
   const { sec, it, p, draft } = at;
   const S = SEC(sec);
 
-  /* ---- 左：大きな画像 ---- */
-  const sd  = PSIDE(supImgSide);
+  /* ---- 左：大きな画像と、amazon／楽天の置き場（v1.16.5で作り直し） ----
+     下の2枠にドラッグ＆ドロップで入れられる。入っているほうが自動で大きく出て、
+     両方入っていれば押したほうが大きくなる。 */
+  const sd  = PSIDE(shownImgSide(p));
   const src = p[sd.img] || "";
-  const sideChip = (k) => {
+  /* 下の置き場。枠ごとがドロップ先で、押すとそれがメインになる */
+  const slot = (k) => {
     const x = PSIDE(k);
-    /* クラス名は必ず grep してから足すこと。"empty" は一覧の「まだありません」の箱で
-       padding:56px を持っていて、ここに付けるとボタンが巨大になる（v1.16.2で踏んだ） */
-    return `<button type="button" class="sa-side${k === supImgSide ? " on" : ""}${p[x.img] ? "" : " noimg"}"
-      data-imgside="${esc(k)}" title="${esc(x.label)}の画像を大きく出す">${esc(x.label)}</button>`;
+    const u = p[x.img] || "";
+    const on = k === sd.k;
+    return `<div class="sa-slot${on ? " on" : ""}${u ? "" : " noimg"}" data-imgslot="${esc(k)}"
+         tabindex="0" title="${esc(u ? x.label + "の画像。押すと大きく出ます" : x.label + "の画像をここに落とせます")}">
+      <span class="sa-slot-lb">${esc(x.label)}</span>
+      <div class="sa-slot-box">
+        ${u
+          ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer"
+               onerror="this.onerror=null;this.closest('.sa-slot').classList.add('ng')">`
+          : `<span class="sa-slot-drop">ドラッグ＆<br>ドロップ</span>`}
+      </div>
+      ${u ? `<button type="button" class="sa-slot-x" data-imgclear="${esc(k)}"
+               title="${esc(x.label)}の画像を消す">✕</button>` : ""}
+      ${on ? `<span class="sa-slot-main">メイン</span>` : ""}
+      <input type="file" class="sa-slot-file" data-imgfile="${esc(k)}" accept="image/*" hidden>
+    </div>`;
   };
   const imgPane = `
-    <div class="sa-imgtabs">${sideChip("amazon")}${sideChip("rakuten")}</div>
-    <div class="sa-shot${src ? "" : " none"}">
+    <div class="sa-shot${src ? "" : " none"}" data-imgslot="${esc(sd.k)}">
       ${src
         ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" title="${esc(src)}"
              onerror="this.onerror=null;this.closest('.sa-shot').classList.add('ng')">`
-        : `<span class="sa-shot-none">${esc(sd.label)}の画像はまだありません</span>`}
+        : `<span class="sa-shot-none">${esc(sd.label)}の画像はまだありません<br>
+             <small>下の枠にドラッグ＆ドロップで入れられます</small></span>`}
     </div>
+    <div class="sa-slots">${slot("amazon")}${slot("rakuten")}</div>
     <div class="sa-imgrow">
       <input class="input-sm sa-f" data-af="${esc(sd.img)}" type="url"
              value="${esc(src.startsWith("data:") ? "" : src)}"
-             placeholder="${src.startsWith("data:") ? "貼り付けた画像が入っています" : "画像URLを貼り付け"}">
+             placeholder="${src.startsWith("data:") ? esc(sd.label) + "：貼り付けた画像が入っています"
+                                                    : esc(sd.label) + "の画像URLを貼り付け"}">
       <button type="button" class="btn btn-ghost btn-xs sa-refetch" data-side="${esc(sd.k)}"
               ${p[sd.url] ? "" : "disabled"}
               title="${p[sd.url] ? "商品URLのページから取り直します" : "先に商品URLを入れてください"}">🔄 取り直す</button>
@@ -1376,7 +1410,10 @@ function renderSupAll() {
      打てばこの商品そのもののURLになり、表の「amazonランキング／楽天ライURL」列もそちらを出す。 */
   const inherit = (side) => (it ? (side === "amazon" ? it.urlAmazon : it.urlRakuten) : "") || "";
   const urlBox = (label, f, ph, rf, rlabel, side) => {
-    const inh = inherit(side);
+    const inh  = inherit(side);
+    const nf   = side === "amazon" ? "rankNameAmazon" : "rankNameRakuten";
+    const inhN = (it ? (side === "amazon" ? it.nameAmazon : it.name) : "") || "";
+    const busy = genreBusyKey === nf;
     return `<div class="sa-fld">
     <div class="sa-fld-lb">${esc(label)}</div>
     ${urlRow(f, ph)}
@@ -1386,6 +1423,19 @@ function renderSupAll() {
              placeholder="${esc(inh ? "元の行: " + prettyUrl(inh, 42) : "ランキングページのURL")}"
              title="${esc(inh && !p[rf] ? "空のままなら、元の行のURLを使います\n" + inh : "")}">
       ${go(p[rf] || inh)}
+    </div>
+    <div class="sa-urlbox sa-genre">
+      <input class="input-sm sa-f" data-af="${esc(nf)}" type="text" value="${esc(p[nf] || "")}"
+             ${busy ? "disabled" : ""}
+             placeholder="${esc(busy ? "取得中…"
+               : inhN && !p[nf] ? "元の行: " + inhN
+               : "カテゴリー名（URLを入れると取りにいきます）")}"
+             title="${esc(inhN && !p[nf] ? "空のままなら、元の行の名前を使います\n" + inhN
+               : "例）日用品雑貨・文房具・手芸 > 防災関連グッズ > 笛・ホイッスル")}">
+      <button type="button" class="btn btn-ghost btn-xs sa-genre-btn" data-genre="${esc(side)}"
+              ${busy || !(p[rf] || inh) ? "disabled" : ""}
+              title="${esc(p[rf] || inh ? "ランキングページから名前を取りにいきます" : "先にランキングURLを入れてください")}"
+        >${busy ? "取得中…" : "🔄 取得"}</button>
     </div>
   </div>`;
   };
@@ -1441,6 +1491,7 @@ function renderSupAll() {
                    value="${esc(p.orderUrl || "")}" placeholder="ラクマートURL / 注文番号">
             ${go(orderLink(p.orderUrl))}
           </div>
+          <div class="sa-ordno" id="saOrdNo">${orderNoHtml(p.orderUrl, p)}</div>
         </section>
 
         <section class="sa-card sa-card-sup">
@@ -1467,10 +1518,77 @@ function renderSupAll() {
   bindSupAll(box);
 }
 
+/* ラクマートURLの下に、枝番を落とした注文番号を出す（v1.16.5）。
+   2026122314310385-2147 を入れたら 2026122314310385 の部分。
+   欄にはURLがそのまま入っていて読み取りづらいので、まとまりの番号だけ抜き出して見せる。 */
+function orderNoHtml(v, self) {
+  const no = orderNoOf(v);
+  if (!no) return "";
+  const day = orderDay(v);
+  const ymd = day ? `${day.slice(0, 4)}/${day.slice(4, 6)}/${day.slice(6, 8)}` : "";
+  /* 同じ注文（枝番ちがい）が他にもあるか */
+  let same = 0;
+  for (const r of allPicks()) {
+    if (self && r.p.id === self.id) continue;
+    if (r.p.orderUrl && orderNoOf(r.p.orderUrl) === no) same++;
+  }
+  return `<span class="sa-ordno-lb">注文番号</span>
+    <b class="sa-ordno-v">${esc(no)}</b>
+    ${ymd ? `<span class="sa-ordno-d">${esc(ymd)} の注文</span>` : ""}
+    ${same ? `<span class="sa-ordno-n">同じ注文があと ${same} 件</span>` : ""}`;
+}
+
 /* ランキングURLが空のとき、元の行から引き継ぐURL（v1.16.4） */
 function inheritOf(at, f) {
   if (!at?.it) return "";
   return (f === "rankAmazon" ? at.it.urlAmazon : at.it.urlRakuten) || "";
+}
+
+/* ランキングページからカテゴリー名を取りにいく（v1.16.5）。
+   狩り場の「⟳ ジャンル一括取得」と同じ fetchGenre を使う。
+   取れなければ何もしない（欄は手で打てるようにしてある）。 */
+let genreBusyKey = null;
+/* 取得中・取得後の見た目だけを差し替える。
+   v1.16.5【重要】ここで renderSupAll() を呼ぶと面ごと作り直してしまい、
+   取りにいっているあいだに次の欄へ打った内容が消える。欄とボタンだけ触ること。 */
+function paintGenreUI(side) {
+  const box = $("supAll");
+  const nf  = side === "amazon" ? "rankNameAmazon" : "rankNameRakuten";
+  const rf  = side === "amazon" ? "rankAmazon" : "rankRakuten";
+  const at  = supAt();
+  const inp = box.querySelector(`[data-af="${nf}"]`);
+  const btn = box.querySelector(`.sa-genre-btn[data-genre="${side}"]`);
+  if (!at || !inp || !btn) return;
+  const busy = genreBusyKey === nf;
+  const hasUrl = Boolean(at.p[rf] || inheritOf(at, rf));
+  inp.disabled = busy;
+  if (!busy && document.activeElement !== inp) inp.value = at.p[nf] || "";
+  btn.disabled = busy || !hasUrl;
+  btn.textContent = busy ? "取得中…" : "🔄 取得";
+}
+async function fetchRankName(side, quiet) {
+  const nf = side === "amazon" ? "rankNameAmazon" : "rankNameRakuten";
+  const rf = side === "amazon" ? "rankAmazon" : "rankRakuten";
+  if (genreBusyKey) return;
+  const at0 = supAt();
+  if (!at0) return;
+  const url = at0.p[rf] || inheritOf(at0, rf);
+  if (!url) return;
+  genreBusyKey = nf;
+  paintGenreUI(side);
+  let name = "";
+  try { name = await fetchGenre(url, logLine); } catch { name = ""; }
+  genreBusyKey = null;
+  const at = supAt();                            // 待っているあいだに閉じられたかもしれない
+  if (!at || $("supModal").hidden) return;
+  if (name && at.p[nf] !== name) {
+    at.p[nf] = name;
+    if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
+    toast(`カテゴリー名を取り込みました：${name}`);
+  } else if (!name && !quiet) {
+    toast("ページから名前が取れませんでした。手で入れてください", true);
+  }
+  if (supPane === "all") paintGenreUI(side);
 }
 
 /* 基本情報の面の入力を、そのまま商品に書き込む（作りかけなら手元の下書きへ） */
@@ -1510,19 +1628,31 @@ function bindSupAll(box) {
       if (f === "rankRakuten") { v = toWeeklyRanking(cleanRakutenUrl(v)); el.value = v; }
       const at = write(f, v);
       if (!at) return;
-      if (f === "rankAmazon" || f === "rankRakuten") { repaintGo(el, v || inheritOf(at, f)); return; }
+      if (f === "rankAmazon" || f === "rankRakuten") {
+        const side = f === "rankAmazon" ? "amazon" : "rakuten";
+        const nf   = f === "rankAmazon" ? "rankNameAmazon" : "rankNameRakuten";
+        repaintGo(el, v || inheritOf(at, f));
+        const gb = box.querySelector(`.sa-genre-btn[data-genre="${side}"]`);
+        if (gb) gb.disabled = !(v || inheritOf(at, f));
+        /* URLを入れたのに名前が空なら、裏で取りにいく（取れなくても黙っている） */
+        if (v && !at.p[nf]) fetchRankName(side, true);
+        return;
+      }
+      if (f === "rankNameAmazon" || f === "rankNameRakuten") return;   // 名前は打った値をそのまま
       /* URLを入れ替えたら、画像も取り直す・リンクも貼り直す */
       if (f === "urlAmazon" || f === "urlRakuten") {
         const side = f === "urlAmazon" ? "amazon" : "rakuten";
         const sd = PSIDE(side);
         if (v && !at.p[sd.img] && !at.draft) fetchPickImage(at.sec, at.it.id, at.p.id, side);
         repaintGo(el, v);
-        const rb = box.querySelector(`.sa-refetch[data-side="${supImgSide}"]`);
-        if (rb) rb.disabled = !at.p[PSIDE(supImgSide).url];
-        box.querySelector(`.sa-side[data-imgside="${side}"]`)
-          ?.classList.toggle("noimg", !at.p[sd.img]);
+        const rb = box.querySelector(".sa-refetch");
+        if (rb) rb.disabled = !at.p[PSIDE(rb.dataset.side).url];
       }
-      if (f === "orderUrl") repaintGo(el, orderLink(v));
+      if (f === "orderUrl") {
+        repaintGo(el, orderLink(v));
+        const nb = box.querySelector(".sa-ordno");
+        if (nb) nb.innerHTML = orderNoHtml(v, at.p);
+      }
       /* 画像URLを打ち替えたときは、大きいほうの絵だけ差し替える */
       if (f === "imageAmazon" || f === "imageRakuten") {
         const shot = box.querySelector(".sa-shot");
@@ -1532,16 +1662,76 @@ function bindSupAll(box) {
           shot.innerHTML = v
             ? `<img src="${esc(v)}" alt="" referrerpolicy="no-referrer" title="${esc(v)}"
                  onerror="this.onerror=null;this.closest('.sa-shot').classList.add('ng')">`
-            : `<span class="sa-shot-none">${esc(PSIDE(supImgSide).label)}の画像はまだありません</span>`;
+            : `<span class="sa-shot-none">${esc(PSIDE(shownImgSide(at.p)).label)}の画像はまだありません</span>`;
         }
       }
       if (f === "title" || f === "addedAt") paintSupHead();
     };
   });
 
-  /* 大きく出すモールを切り替える */
-  box.querySelectorAll("[data-imgside]").forEach((b) => {
-    b.onclick = () => { supImgSide = b.dataset.imgside; renderSupAll(); };
+  /* 下の置き場：押すとメインが切り替わる／ドラッグ＆ドロップ／ダブルクリックでファイル選択 */
+  const putImage = async (side, url) => {
+    const at = supAt();
+    if (!at || !url) return;
+    const f = PSIDE(side).img;
+    if (at.p[f] === url) return;
+    at.p[f] = url;
+    if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
+    supImgSide = side;                                   // 入れたほうをメインにする
+    renderSupAll();
+  };
+  box.querySelectorAll("[data-imgslot]").forEach((el) => {
+    const side = el.dataset.imgslot;
+    if (el.classList.contains("sa-slot")) {
+      el.onclick = (e) => {
+        if (e.target.closest("[data-imgclear]")) return;
+        supImgSide = side; renderSupAll();
+      };
+      el.ondblclick = () => el.querySelector("[data-imgfile]")?.click();
+      el.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); supImgSide = side; renderSupAll(); }
+      };
+    }
+    ["dragenter", "dragover"].forEach((ev) => el.addEventListener(ev, (e) => {
+      e.preventDefault(); e.stopPropagation(); el.classList.add("drop");
+    }));
+    ["dragleave", "dragend"].forEach((ev) => el.addEventListener(ev, () => el.classList.remove("drop")));
+    el.addEventListener("drop", async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      el.classList.remove("drop");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) {
+        if (!/^image\//.test(file.type)) { toast("画像ファイルを入れてください", true); return; }
+        const u = await shrinkImage(file);
+        if (!u) { toast("画像を読めませんでした", true); return; }
+        putImage(side, u);
+        return;
+      }
+      const u = (e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text") || "").trim();
+      if (u) putImage(side, await takeRefUrl(u));
+    });
+  });
+  box.querySelectorAll("[data-imgfile]").forEach((inp) => {
+    inp.onchange = async () => {
+      const file = inp.files?.[0];
+      if (!file) return;
+      const u = await shrinkImage(file);
+      inp.value = "";
+      if (!u) { toast("画像を読めませんでした", true); return; }
+      putImage(inp.dataset.imgfile, u);
+    };
+  });
+  box.querySelectorAll("[data-imgclear]").forEach((b) => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const at = supAt();
+      if (!at) return;
+      const f = PSIDE(b.dataset.imgclear).img;
+      if (!at.p[f]) return;
+      at.p[f] = "";
+      if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
+      renderSupAll();
+    };
   });
 
   box.querySelectorAll(".sa-refetch").forEach((b) => {
@@ -1575,6 +1765,10 @@ function bindSupAll(box) {
   box.querySelector(".sa-supbtn")?.addEventListener("click", addSup);
   box.querySelector(".sa-supadd")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); addSup(); }
+  });
+
+  box.querySelectorAll(".sa-genre-btn").forEach((b) => {
+    b.onclick = () => fetchRankName(b.dataset.genre, false);
   });
 
   box.querySelector(".sa-toref")?.addEventListener("click", () => setSupPane("ref"));
@@ -2531,6 +2725,10 @@ function normRank(it) {
            「＋ 商品追加」で直に足した商品は元の行が無いので、ここだけが頼り。 */
         rankAmazon:   p.rankAmazon || "",
         rankRakuten:  p.rankRakuten || "",
+        /* そのランキングページのカテゴリー名（v1.16.5）。URLを入れると自動で取りにいく。
+           取れなければ手で打てる。表の「amazonランキング／楽天ライURL」列にはこれが出る。 */
+        rankNameAmazon:  p.rankNameAmazon || "",
+        rankNameRakuten: p.rankNameRakuten || "",
         refImage:     String(p.refImage || "").slice(0, 3_000_000),   // 形状参考の画像（v1.0.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
@@ -2721,18 +2919,69 @@ const effWidth = (c, grp = colGroupOf(view)) =>
    超えると例外が飛んで、呼んだ側の処理が途中で止まってしまう。
    控えが取れなくてもGitHubへの保存は続けられるので、ここで受け止めて知らせるだけにする（v1.12.1）。 */
 let lsWarned = false;
+
+/* この端末の控えが、どのキーでどれだけ場所を使っているか（v1.16.5）。
+   GitHub Pages は「kaiyoshida0318.github.io」ひとつが全ページ共通の置き場になるので、
+   同じアカウントの別のページが使っているぶんもここに乗ってくる。 */
+function lsUsage() {
+  const rows = [];
+  let total = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const n = ((localStorage.getItem(k) || "").length + k.length) * 2;   // UTF-16なので2倍
+      total += n;
+      rows.push({ key: k, kb: Math.round(n / 1024), mine: LS_MINE.includes(k) });
+    }
+  } catch { /* noop */ }
+  rows.sort((a, b) => b.kb - a.kb);
+  return { totalKB: Math.round(total / 1024), rows };
+}
+const LS_MINE = [LS_CFG, LS_DATA, LS_COLS, LS_SORT, "kata_data_v1"];
+
+/* 使い終わった自分の古いキーを捨てる（v1.16.5）。
+   kata_data_v1 は v2 へ移したあとの抜け殻。v1.12.1より前は画像を縮めずに持っていたので、
+   ここに何MBも残っていることがあり、それが上限を食い潰して今の控えが保存できなくなる。
+   消すのは「自分の古いキー」だけ。他のページのものには触らない。 */
+function lsCleanup() {
+  let freed = 0;
+  if (!localStorage.getItem(LS_DATA)) return 0;          // 今の控えが無いなら、まだ捨てない
+  for (const k of ["kata_data_v1"]) {
+    const v = localStorage.getItem(k);
+    if (v == null) continue;
+    freed += Math.round(((v.length + k.length) * 2) / 1024);
+    try { localStorage.removeItem(k); } catch { /* noop */ }
+  }
+  if (freed) logLine("控え", `古い控え（kata_data_v1）を捨てて ${freed}KB 空けました`);
+  return freed;
+}
+
 function persistLocal(stamp = true) {
   if (stamp) data.updatedAt = nowIso();
-  try {
-    localStorage.setItem(LS_DATA, JSON.stringify(data));
-    lsWarned = false;
-  } catch (e) {
-    logLine("控え失敗", `この端末に控えられませんでした（${dataKB()}KB）: ${e.name || e.message}`);
-    if (!lsWarned) {
-      lsWarned = true;
-      toast(`この端末の控えが上限を超えました（${dataKB()}KB）。GitHubへの保存は続きますが、` +
-            `画像を減らすか「💾 保存」を押してから開き直してください`, true);
-    }
+  const json = JSON.stringify(data);
+  try { localStorage.setItem(LS_DATA, json); lsWarned = false; return; }
+  catch { /* 下で片付けてやり直す */ }
+
+  /* 1回目で落ちたら、自分の古いキーを捨ててもう一度だけ試す */
+  const freed = lsCleanup();
+  if (freed) {
+    try { localStorage.setItem(LS_DATA, json); lsWarned = false; return; }
+    catch { /* まだ足りない */ }
+  }
+
+  /* それでも駄目。何が場所を使っているかを必ず記録しておく（原因が分からないと直せない） */
+  const u = lsUsage();
+  logLine("控え失敗", `この端末に控えられませんでした（${dataKB()}KB）。` +
+    `端末の控えは合計 ${u.totalKB}KB：` +
+    u.rows.slice(0, 6).map((r) => `${r.key}${r.mine ? "" : "（別ページ）"}=${r.kb}KB`).join(" / "));
+  if (!lsWarned) {
+    lsWarned = true;
+    const other = u.rows.filter((r) => !r.mine).reduce((t, r) => t + r.kb, 0);
+    toast(other > u.totalKB / 2
+      ? `この端末の控えがいっぱいです（合計 ${u.totalKB}KB のうち ${other}KB は同じGitHub Pagesの別ページぶん）。` +
+        `⚙️設定の「端末の控えを調べる」から中身を確認できます。GitHubへの保存は続きます`
+      : `この端末の控えが上限を超えました（${dataKB()}KB）。GitHubへの保存は続きますが、` +
+        `画像を減らすか「💾 保存」を押してから開き直してください`, true);
   }
 }
 /* 中身の総数。うっかり全消しを検知するための目安 */
@@ -4441,9 +4690,11 @@ function fromSrcCls(side, fromSec) {
 function rankSrcCell(it, side, fromSec, p) {
   /* v1.16.4: 商品そのものにランキングURLが入っていれば、そちらを優先する。
      「＋ 商品追加」で直に足した商品は元の行を持たないので、これが唯一の出どころ。 */
-  const own  = p ? (side === "amazon" ? p.rankAmazon : p.rankRakuten) || "" : "";
+  const own     = p ? (side === "amazon" ? p.rankAmazon : p.rankRakuten) || "" : "";
+  const ownName = p ? (side === "amazon" ? p.rankNameAmazon : p.rankNameRakuten) || "" : "";
   const url  = own || (side === "amazon" ? it.urlAmazon  : it.urlRakuten);
-  const name = own ? "" : (side === "amazon" ? it.nameAmazon : it.name);
+  /* v1.16.5: 商品に名前が入っていればそれを出す。無ければ元の行の名前（元の行も使っていなければURL） */
+  const name = ownName || (own ? "" : (side === "amazon" ? it.nameAmazon : it.name));
   if (!url && !name) return `<td class="td-rank"><span class="dash">—</span></td>`;
   const text = name || prettyUrl(url, 40);
   const mk   = fromSrcCls(side, fromSec);
@@ -6109,6 +6360,7 @@ async function boot() {
     } catch { /* noop */ }
   }
   migrateColsFromLocal();
+  lsCleanup();                      // 使い終わった古いキーは、起動のたびに捨てておく（v1.16.5）
   markDirty(false);
   renderAll();
 
