@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T01:40:46.838Z",
+  "updatedAt": "2026-12-25T01:45:47.055Z",
   "fields": [
     {
       "key": "rival",
@@ -981,7 +981,7 @@
               "modes": {},
               "title": "ホイッスル",
               "check": "before",
-              "buy": "plan",
+              "buy": "before",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -989,7 +989,7 @@
             }
           ],
           "createdAt": "2026-08-27T06:32:15.712Z",
-          "updatedAt": "2026-12-23T03:11:39.072Z"
+          "updatedAt": "2026-12-25T01:45:43.100Z"
         },
         {
           "id": "itm_khs0mzi6m10",
