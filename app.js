@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.18.3";
+const VERSION   = "1.18.4";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -23,10 +23,10 @@ const ADDED_STATIC = [
   { key: "p_aimg",  label: "amazon画像",      w: 74,  cls: "td-img"   },
   { key: "p_rimg",  label: "楽天画像",        w: 74,  cls: "td-img"   },
   { key: "a_title", label: "商品名",          w: 230, cls: "td-title" },
-  { key: "p_aurl",  label: "amazonURL",       w: 0,   cls: "td-url"   },
+  { key: "p_aurl",  label: "amazonライURL",   w: 0,   cls: "td-url"   },   // v1.18.4 改名（長いので「ライ」）
   { key: "a_arank", label: "amazonランキング", w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から
-  { key: "p_rurl",  label: "楽天商品URL", w: 112, cls: "td-url"   },   // v0.94.0 細く / v1.14.3 改名
-  { key: "a_rrank", label: "楽天ライURL",     w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から / v1.14.3 改名
+  { key: "p_rurl",  label: "楽天ライURL",     w: 112, cls: "td-url"   },   // v0.94.0 細く / v1.18.4 改名
+  { key: "a_rrank", label: "楽天ランキング",   w: 160, cls: "td-rank"  },   // v1.12.0 元の一覧から / v1.18.4 で p_rurl と名前が被らないよう戻した
   /* 下の段に「複数」と「ラクマート」が並ぶので、これより細くはできない（v1.13.3） */
   { key: "p_surl",  label: "仕入れ先URL",     w: 150, min: 142, cls: "td-url"   },   // v0.94.0 追加 / v1.11.0 ラクマートの札
   { key: "a_sales", label: "30日販売数",      w: 106, cls: "td-sales" },
@@ -135,10 +135,10 @@ const mainUrl = (it, key) => urlFieldsOf(key).map((f) => it[f]).find(Boolean) ||
 /* 商品の Amazon側 / 楽天側 */
 const PICK_SIDES = [
   { k: "amazon",  url: "urlAmazon",  img: "imageAmazon",  label: "amazon", imgCol: "p_aimg", urlCol: "p_aurl",
-    urlLabel: "amazonURL" },
+    urlLabel: "amazonライURL" },   // v1.18.4 改名
   /* 商品側の楽天URLは、その商品そのもののページ（v1.11.0 / v1.14.3） */
   { k: "rakuten", url: "urlRakuten", img: "imageRakuten", label: "楽天",   imgCol: "p_rimg", urlCol: "p_rurl",
-    urlLabel: "楽天商品URL" },
+    urlLabel: "楽天ライURL" },   // v1.18.4 改名
 ];
 const PSIDE = (k) => PICK_SIDES.find((x) => x.k === k) || PICK_SIDES[0];
 /* そのタブが扱うモール。URL欄の並びで決める（楽天が先なら楽天基準）。決められなければ Amazon 側 */
@@ -851,7 +851,12 @@ function setUrlList(p, field, arr) {
   if (hasMore(field)) p[MORE_OF[field]] = clean.slice(1, 20);
 }
 const moreCount = (p, field) => urlListOf(p, field).length;
-const URL_TITLE = { urlAmazon: "amazon商品URL", urlRakuten: "楽天商品URL", orderUrl: "ラクマート" };
+/* 窓の中はフル表記、表の列は短く（v1.18.4）。
+   表は横幅が要るので「ライ」、窓は読みやすさ優先で「ライバル」。
+   項目管理で名前を付け直していれば、そちらが優先される。 */
+const URL_FULL = { urlAmazon: "amazonライバルURL", urlRakuten: "楽天ライバルURL" };
+const urlFullLabel = (f) => colLabelOf(f === "urlAmazon" ? "p_aurl" : "p_rurl") || URL_FULL[f];
+const URL_TITLE = { urlAmazon: "amazonライURL", urlRakuten: "楽天ライURL", orderUrl: "ラクマート" };
 /* 窓に出すための並び。＋で足した直後の空行も残す（urlListOf は空を落とすので別にする） */
 function urlRowsOf(p, field) {
   const more = hasMore(field) ? (p?.[MORE_OF[field]] || []) : [];
@@ -1612,9 +1617,9 @@ function renderSupAll() {
         </div>
 
         <div class="sa-pair">
-          ${urlBox("amazon商品URL", "urlAmazon", "https://www.amazon.co.jp/…",
+          ${urlBox(urlFullLabel("urlAmazon"), "urlAmazon", "https://www.amazon.co.jp/…",
                    "rankAmazon", "amazonランキングURL", "amazon")}
-          ${urlBox("楽天商品URL", "urlRakuten", "https://item.rakuten.co.jp/…",
+          ${urlBox(urlFullLabel("urlRakuten"), "urlRakuten", "https://item.rakuten.co.jp/…",
                    "rankRakuten", "楽天ランキングURL", "rakuten")}
         </div>
 

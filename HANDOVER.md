@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.18.3**
+最終更新: 2026-12-25 / 現行版 **v1.18.4**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.18.3.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.18.4.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.18.3.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.18.4.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -831,7 +831,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.18.0 出所をあとから選び直せるように（商品を別の行へ移す）
 - v1.18.1 URLから店を割り出して出所の候補に印／仕入れ先とラクマートの順を入れ替え／削除を左下へ
 - v1.18.2 ランキング2タブの「チェックした商品」からも使っていない列を外した
-- **v1.18.3 行の色は「全体」タブだけに／ラクマートURLも押して開くボタンに（最新）**
+- v1.18.3 行の色は「全体」タブだけに／ラクマートURLも押して開くボタンに
+- **v1.18.4 URLの名前を「ライ」「ライバル」に（最新）**
 
 ---
 
@@ -1045,8 +1046,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.18.3.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.18.3.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.18.4.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.18.4.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1430,7 +1431,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.18.3.zip
+これから  kariba-shohin-full-v1.18.4.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1917,3 +1918,26 @@ const tone = view === "allpicks" ? toneCls(p) : "";   // addedRow
 `t127` / `t142` / `t149` は、無くなった入力欄（`[data-pickourl]`）を触っていたので
 `tests-old/` へ。**中身（短く出す・フルで飛ぶ・同じ注文の線・列を出すタブ）は `t177.js` に移してある。**
 古いテストを退役させるときは、必ず**どこに引き継いだかを書く**こと。
+
+---
+
+## v1.18.4 の要点（引き継ぐ人へ）
+
+### 名前は2通りある
+
+| 出るところ | 名前 | どこで決まるか |
+|---|---|---|
+| 表の列（商品側） | amazonライURL / 楽天ライURL | `ADDED_STATIC` の `p_aurl` / `p_rurl` |
+| 表の列（チェックした商品） | 同上 | `PICK_SIDES[].urlLabel` |
+| 基本情報の窓 | amazonライバルURL / 楽天ライバルURL | `URL_FULL` → `urlFullLabel()` |
+
+`urlFullLabel(f)` は **まず `colLabelOf("p_aurl"/"p_rurl")` を見る**。▦項目管理で名前を付け直していれば
+窓もそれに従い、付け直していなければ `URL_FULL` のフル表記を出す。
+**表の名前を変えるときは、`ADDED_STATIC` と `PICK_SIDES` の両方**を直すこと（既定値は別々に持っている）。
+
+### a_rrank を「楽天ランキング」に戻した
+
+`p_rurl` が「楽天ライURL」になったので、`a_rrank`（出所の狩り場のURL。v1.17.0から既定で隠れている）が
+同じ名前になってしまう。`a_arank` と対で **「amazonランキング」「楽天ランキング」** に揃えた。
+t134 / t158 がこの列名を見ているので、変えるときは一緒に直すこと。
+**列名を変えたら、`t178.js` の [4]（名前が被っていないか）が見張っている。**
