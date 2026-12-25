@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:12:57.542Z",
+  "updatedAt": "2026-12-25T06:15:02.063Z",
   "fields": [
     {
       "key": "rival",
@@ -1452,6 +1452,22 @@
     },
     "rivals": {
       "items": [
+        {
+          "id": "itm_4emokmximow",
+          "name": "SK online shop",
+          "category": "中堅",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/skonlineshop/logo/logo1.jpg?_ex=128x128",
+          "url": "",
+          "urlAmazon": "",
+          "urlRakuten": "https://www.rakuten.co.jp/skonlineshop/",
+          "checkNote": "",
+          "checkedAt": "2026-12-25",
+          "picks": [],
+          "createdAt": "2026-12-25T06:14:43.040Z",
+          "updatedAt": "2026-12-25T06:14:59.459Z",
+          "modes": {},
+          "nameAmazon": ""
+        },
         {
           "id": "itm_onaii5g5xdw",
           "name": "便利雑貨ショップ umiwo",
