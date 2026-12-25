@@ -20,12 +20,13 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=5" alt="狩り場商品くん" width="679" height="96">
-      <span class="ver-badge" id="verLabel">v1.16.5</span>
+      <span class="ver-badge" id="verLabel">v1.16.7</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
       <span class="repo-badge" id="repoBadge" title="保存先リポジトリ">未設定</span>
       <span class="dirty-badge" id="saveState" hidden title=""></span>
+      <button class="btn btn-ghost btn-sm" id="btnStore" title="この端末が覚えている控えの容量を見る">🗄 容量 <span class="store-cnt" id="storeCnt">—</span></button>
       <button class="btn btn-ghost btn-sm" id="btnLog" title="動いた跡を見る（うまくいかないときに貼って渡せます）">🧾 ログ <span class="log-cnt" id="logCnt">0</span></button>
       <button class="btn btn-primary btn-sm" id="btnSaveGh">💾 保存</button>
       <button class="btn btn-ghost btn-sm" id="btnSettings">⚙️ 設定</button>
@@ -211,6 +212,7 @@
       <button class="cfg-tab" type="button" data-pane="pRaku">🛒 ラクマート</button>
       <button class="cfg-tab" type="button" data-pane="pLabel">🏷 ラベル</button>
       <button class="cfg-tab" type="button" data-pane="pRestore">↩ 復元</button>
+      <button class="cfg-tab" type="button" data-pane="pStore">🗄 端末の控え</button>
     </nav>
 
     <div class="modal-body">
@@ -350,6 +352,22 @@
           <button class="btn btn-ghost btn-sm" id="btnRestore" type="button">履歴を読み込んで統合</button>
         </div>
         <div class="restore-out" id="restoreOut" hidden></div>
+      </section>
+
+      <!-- ===== 端末の控え（v1.16.6） ===== -->
+      <section class="cfg-pane" id="pStore" hidden>
+        <p class="hint pane-lead">この端末（ブラウザ）が覚えている控えの中身です。
+          <b>GitHub Pages は、同じアカウントのページが全部ひとつの置き場を分け合います。</b>
+          ほかのページが使い切っていると、このツールの控えが保存できなくなります。
+          <b>消しても、GitHubにあるデータは何ともありません。</b></p>
+        <div class="store-sum" id="storeSum"></div>
+        <div class="store-list" id="storeList"></div>
+        <div class="store-foot">
+          <button class="btn btn-ghost btn-sm" id="btnStoreScan" type="button">🔄 調べ直す</button>
+          <div class="grow"></div>
+          <button class="btn btn-ghost btn-danger btn-sm" id="btnStoreTidy" type="button"
+                  title="このツールが使い終わった古いキーだけを捨てます">🧹 古い控えを捨てる</button>
+        </div>
       </section>
 
     </div>

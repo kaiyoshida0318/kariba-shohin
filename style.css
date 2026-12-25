@@ -594,8 +594,13 @@ body.resizing{cursor:col-resize;user-select:none}
 body.resizing *{cursor:col-resize !important}
 
 /* ===== ランキングモーダル ===== */
-.modal-wide{max-width:900px}
-.rank-grid{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
+/* v1.16.6: 区分の「楽天ライバル」が入りきらず切れていた。
+   原因は2つ。(1) 幅が足りない (2) この .modal-wide が .modal{max-width:640px} より
+   前に書いてあって、同じ強さだと後ろが勝つので**ずっと効いていなかった**。
+   .modal.modal-wide と書いて強くする（.modal-sup も同じ書き方になっている）。
+   狭い画面では画面幅に合わせて縮む（width:100% が効いている）。 */
+.modal.modal-wide{max-width:1180px}
+.rank-grid{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start}
 .rank-grid.no-img{grid-template-columns:1fr}
 .rank-col-img > label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
 .rank-col-img input{margin-top:8px}
@@ -616,7 +621,7 @@ body.resizing *{cursor:col-resize !important}
 .modal-picks .pick-tbl-wrap{border:1px solid var(--border);border-radius:9px;overflow:hidden}
 .modal-picks .pick-none{background:transparent;padding:10px 2px}
 
-@media (max-width:720px){
+@media (max-width:900px){
   .rank-grid{grid-template-columns:1fr}
   .img-box{max-width:220px}
 }
@@ -754,7 +759,8 @@ body.resizing *{cursor:col-resize !important}
 .sd-def{background-color:var(--green-soft);border-color:#cbe6da;color:#22795a}
 .sd-riv{background-color:#f3ecfb;border-color:#ddc9f0;color:#6b3fa0}
 .side-sel-lg{
-  width:100%;font-size:13px;font-weight:700;padding:8px 26px 8px 12px;border-radius:9px;
+  width:100%;min-width:0;font-size:13px;font-weight:700;padding:8px 26px 8px 10px;border-radius:9px;
+  text-overflow:ellipsis;
   border:1px solid var(--border);cursor:pointer;text-align:center;
   -webkit-appearance:none;appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -1361,7 +1367,8 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 }
 .modal{background:var(--surface);border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.18);width:100%;max-width:640px;display:flex;flex-direction:column}
 /* amazon基準・楽天基準（URL2本）のモーダルは1.5倍幅 */
-.modal.modal-xwide{max-width:960px}
+/* URL欄が2本あるタブはこちら。v1.16.6まで modal-wide より狭く、項目が多いほうが窮屈だった */
+.modal.modal-xwide{max-width:1180px}
 .modal-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--border)}
 .modal-ttl{font-size:16px;font-weight:700;flex:1}
 .modal-body{padding:18px 20px}
@@ -1374,9 +1381,14 @@ button.pick-thumb.none:hover::after{color:var(--accent)}
 .field{margin-bottom:12px;flex:1;min-width:0}
 .field:last-child{margin-bottom:0}
 .field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
-.field-row{display:flex;gap:10px;margin-bottom:12px}
+/* v1.16.6: 中身が入る幅（min-width）を決めたので、狭いときは折り返させる。
+   折り返さないと、入りきらないぶんモーダルごと画面の外へはみ出す。 */
+.field-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .field-row .field{margin-bottom:0}
 .field.w-sm{max-width:110px}
+/* 区分・強さのドロップダウンは、中の文言が切れない幅を確保する（v1.16.6） */
+.field-row .field:has(> .side-sel-lg){flex:0 1 auto;min-width:150px}
+.field-row .field:has(> .date-row){flex:0 1 auto;min-width:210px}
 .modal-cfg{max-width:min(980px,100%);max-height:calc(100vh - 96px)}
 .modal-cfg .modal-body{overflow-y:auto;flex:1 1 auto}   /* 見出し・タブ・フッタは固定 */
 .modal-cfg .modal-head,.modal-cfg .cfg-tabs,.modal-cfg .modal-foot{flex:0 0 auto}
@@ -1744,3 +1756,73 @@ tr.row-live.row-dirty > td{box-shadow:inset 0 1px 0 #f0c75e,inset 0 -1px 0 #f0c7
   overflow-wrap:anywhere;pointer-events:none;
   max-height:calc(100vh - 16px);overflow:hidden;
 }
+
+
+/* ===== 端末の控え（v1.16.6） ===== */
+.store-sum{margin:0 0 10px}
+.store-bar{
+  display:flex;height:12px;border-radius:999px;overflow:hidden;
+  background:var(--row-alt);border:1px solid var(--border);
+}
+.store-bar-mine{background:var(--accent)}
+.store-bar-other{background:#f0a73a}
+.store-sum-tx{margin-top:6px;font-size:12px;color:var(--text)}
+.store-k-mine{color:var(--accent);font-weight:700}
+.store-k-other{color:#b26a00;font-weight:700}
+.store-list{
+  max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);
+}
+.store-row{
+  display:flex;align-items:center;gap:9px;padding:7px 10px;
+  border-bottom:1px solid var(--border);font-size:12px;
+}
+.store-row:last-child{border-bottom:none}
+.store-tag{
+  flex:0 0 auto;font-size:9.5px;font-weight:700;border-radius:5px;padding:1px 6px;
+  background:#fdf1e0;border:1px solid #f0dcbb;color:#b26a00;
+}
+.store-row.mine .store-tag{background:#eef4fd;border-color:#c3d7f2;color:#1a55a6}
+.store-key{
+  flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;
+}
+.store-kb{flex:0 0 auto;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.store-keep{flex:0 0 auto;font-size:10px;color:var(--muted)}
+.store-del{flex:0 0 auto}
+.store-del:hover{background:#fdecea;border-color:#e4b4b0;color:#b4232a}
+.store-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+
+
+/* ヘッダーの「🗄 容量」（v1.16.7） */
+.store-cnt{
+  display:inline-block;margin-left:5px;font-size:10.5px;font-weight:700;
+  border-radius:5px;padding:0 5px;background:var(--row-alt);color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+#btnStore.warn .store-cnt{background:#fdf1e0;color:#b26a00}
+#btnStore.bad  .store-cnt{background:#fdecea;color:#b4232a}
+#btnStore.bad{border-color:#e4b4b0}
+
+/* ===== モーダルの色分け（v1.16.7） =====
+   どの窓を開いているのか一目で分かるよう、頭に色の帯を出す。
+   狩り場＝そのタブの色 / 商品の編集＝青緑 / 新しい商品＝ピンク。 */
+.modal.m-tone .modal-head{
+  background:var(--m-soft);border-bottom:2px solid var(--m-color);
+  border-radius:16px 16px 0 0;
+}
+.modal.m-tone .modal-ttl{color:var(--m-color)}
+.m-chip{
+  display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;
+  color:#fff;background:var(--m-color);border-radius:6px;padding:2px 8px;
+  margin-right:9px;vertical-align:middle;
+}
+.m-kariba{--m-color:#206acf;--m-soft:#eef4fd}
+.m-shohin{--m-color:#0e7490;--m-soft:#e9f4f8}
+.m-new{--m-color:#e8306f;--m-soft:#fff3f6}
+/* 狩り場は区分ごとに色を変える */
+.m-kariba.m-off{--m-color:#1a55a6;--m-soft:#e8f0fb}
+.m-kariba.m-def{--m-color:#22795a;--m-soft:var(--green-soft)}
+.m-kariba.m-riv{--m-color:#6b3fa0;--m-soft:#f3ecfb}
+/* 新しい商品の窓は、下のボタンも色を合わせる */
+.modal.m-new .modal-foot{background:#fffafc;border-top-color:#f6cdda}

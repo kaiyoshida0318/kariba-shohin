@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.16.5**
+最終更新: 2026-12-25 / 現行版 **v1.16.7**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.16.5.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.16.7.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.5.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.7.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -699,6 +699,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 | 基本情報の面で仕入れ先を足して閉じると、**足したぶんが消えた**。閉じるときの `supCommit()` が「形状画像・仕入れ先」の面（`#supRows`）を読んで書き戻すため | **同じデータを2つの面で持つなら、片方を変えたらもう片方も必ず更新する**（`renderSupRows(list)` を呼ぶ）。「どちらが正か」を1箇所に決めておくこと |
 | URL欄の `change` で `renderSupAll()` を呼んでいて、**amazonURL → 楽天URL と続けて打つと打ちかけが消えた**（面ごと作り直すため） | **入力中の面は丸ごと描き直さない。** 変わったところ（↗ のリンク、画像1枚）だけ差し替える |
 | 同じ事故を**非同期でもう一度踏んだ**。カテゴリー名の自動取得が1秒後に返ってきて `renderSupAll()` を呼び、そのあいだに打っていた欄が消えた | **待ってから返ってくる処理は、特に危ない。** 終わったあとも面ごと描き直さず、自分の欄とボタンだけ（`paintGenreUI()`）を差し替える |
+| **案内のメッセージで、存在しない画面（⚙️設定の「端末の控えを調べる」）を指してしまった** | **文言で画面を指すなら、その画面を同じ版で作ること。** 作っていないものを案内すると、ユーザーはそこを探して迷う |
+| `.modal-wide{max-width:900px}` が**ずっと効いていなかった**（`.modal{max-width:640px}` が後ろにあり、同じ強さだと後ろが勝つ）。さらに `.modal-xwide` が 960px で、**項目が多いタブのほうが狭い**という逆転もあった | **同じ強さの指定は、書いた順で勝ち負けが決まる。** 打ち消したいときは `.modal.modal-wide` のように強くする（`.modal-sup` は最初からそう書いてあった）。幅を変えたら、関係する別名（`-xwide` など）も必ず見直す |
+| 欄に `min-width` を足したら、**狭い画面でモーダルごと画面の外へはみ出した**（flex の中央寄せは、入りきらないと左右にはみ出す） | **`min-width` を足したら、必ず `flex-wrap:wrap` もセットで考える。** 狭い画面でも必ず確認する |
 | **56KBの控えが `QuotaExceededError` で保存できない**と報告された。GitHub Pages は `<user>.github.io` ひとつが同じアカウントの全ページ共通の置き場で、さらに旧キー `kata_data_v1`（画像を縮める前の、何百KBもある抜け殻）が残っていた | **localStorage は「自分のアプリだけのもの」ではない。** 使い終わった自分の古いキーは起動時に捨てる（`lsCleanup()`）。上限で落ちたら、片付けて1回だけやり直し、**何がどれだけ使っているかを必ずログに残す**（`lsUsage()`）。他のページのキーには絶対に触らない |
 
 ---
@@ -817,7 +820,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.16.2 直接追加のバッジを白＋グレーに（楽天ライバルと紛れていた）
 - v1.16.3 「＋ 商品追加」を窓から足す形に／基本情報の面を左右2段に作り直し
 - v1.16.4 商品そのものにランキングURLを持たせた（基本情報の面、各商品URLの下）
-- **v1.16.5 ランキングURLのカテゴリー名（自動取得）／画像をドラッグ＆ドロップの2枠に／ラクマートの注文番号／端末の控えの詰まりを解消（最新）**
+- v1.16.5 ランキングURLのカテゴリー名（自動取得）／画像をドラッグ＆ドロップの2枠に／ラクマートの注文番号／端末の控えの詰まりを解消
+- v1.16.6 ⚙️設定に「🗄 端末の控え」／狩り場の追加モーダルの幅を直した
+- **v1.16.7 ヘッダーに「🗄 容量」／モーダルを色分けして見分けやすくした（最新）**
 
 ---
 
@@ -1031,8 +1036,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.16.5.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.16.5.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.16.7.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.16.7.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1416,7 +1421,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.16.5.zip
+これから  kariba-shohin-full-v1.16.7.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1655,3 +1660,53 @@ function lsCleanup() { /* 自分の古いキーだけ捨てる。今の控えが
 `persistLocal()` は「書く → 落ちたら片付けて1回だけやり直す → それでも駄目なら内訳をログに残す」。
 **画像を外した控えを書く案は採らなかった**：それを次の起動で読んで GitHub へ押し戻すと、画像が消えるため。
 ログの頭にも「端末の控え: 合計 ○KB（このツール ○KB / 別ページ ○KB）」を出している。
+
+---
+
+## v1.16.6 の要点（引き継ぐ人へ）
+
+### 1. ⚙️設定「🗄 端末の控え」（`pStore`）
+
+`renderStorePane()` が `lsUsage()` を使って、キーごとの使用量を大きい順に出す。
+
+- `LS_DATA`（いま使っている控え）だけは「使用中」で消せない。それ以外は1つずつ confirm 付きで消せる
+- 「🧹 古い控えを捨てる」は `lsCleanup()`。**自分の古いキーだけ**で、他のページのキーには触らない
+- `showCfgPane("pStore")` を通ると毎回数え直す
+- **v1.16.5のトーストが、この画面を「端末の控えを調べる」という作っていない名前で案内していた**。
+  文言と画面は必ず同じ版で揃えること
+
+### 2. 狩り場の追加モーダルの幅
+
+```css
+.modal{max-width:640px}              /* 後ろにあるので、前の .modal-wide に勝ってしまっていた */
+.modal.modal-wide{max-width:1180px}  /* URL欄1本のタブ（ライバル） */
+.modal.modal-xwide{max-width:1180px} /* URL欄2本のタブ（amazon/楽天） */
+.field-row{flex-wrap:wrap}           /* min-width を足したので、狭いときは折り返す */
+@media (max-width:900px){ .rank-grid{grid-template-columns:1fr} }
+```
+
+**幅を触ったら、広い画面（1920）と狭い画面（760）の両方で、はみ出していないか必ず測ること**（`t166.js`）。
+
+---
+
+## v1.16.7 の要点（引き継ぐ人へ）
+
+### 1. ヘッダーの「🗄 容量」
+
+`#btnStore` → `openCfg(); showCfgPane("pStore")`。札は `paintStoreBadge()` が更新する
+（`renderHeadBits()` と、控えを書けたときに呼ぶ）。7割で `.warn`（橙）、9割で `.bad`（赤）。
+
+### 2. モーダルの色分け
+
+```css
+.modal.m-tone .modal-head{background:var(--m-soft);border-bottom:2px solid var(--m-color)}
+.m-kariba.m-off{--m-color:#1a55a6}   /* 狩り場は SIDES の cls を sd- → m- に読み替える */
+.m-kariba.m-def{--m-color:#22795a}
+.m-kariba.m-riv{--m-color:#6b3fa0}
+.m-shohin{--m-color:#0e7490}         /* 商品の編集 */
+.m-new{--m-color:#e8306f}            /* 新しい商品（＋商品追加のボタンと同じ色） */
+```
+
+- 色は**値の決め打ちをせず `SIDE(...).cls.replace("sd-", "m-")`** で引く。区分を足せば自動で付いてくる
+- `openRank()` は毎回 `m-off/m-def/m-riv` を外してから付け直す。**残ると前のタブの色のままになる**
+- 商品側は `setSupPane()` で `m-new`（作りかけ）と `m-shohin`（既にある商品）を入れ替える

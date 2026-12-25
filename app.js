@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.16.5";
+const VERSION   = "1.16.7";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -1279,7 +1279,14 @@ function setSupPane(p) {
   document.querySelectorAll("#supModal [data-suppane]").forEach((el) => {
     el.hidden = el.dataset.suppane !== supPane;
   });
-  $("supTtl").textContent = supDraft ? "新しい商品を追加" : (SUP_TTL[supPane] || SUP_TTL.ref);
+  /* 商品の窓も色を分ける（v1.16.7）。新しく足すときはピンク、既にある商品は青緑 */
+  const mbox = document.querySelector("#supModal .modal");
+  mbox.classList.add("m-tone");
+  mbox.classList.toggle("m-new", Boolean(supDraft));
+  mbox.classList.toggle("m-shohin", !supDraft);
+  $("supTtl").innerHTML = supDraft
+    ? `<span class="m-chip">商品</span>✨ 新しい商品を追加`
+    : `<span class="m-chip">商品</span>📦 ${esc(SUP_TTL[supPane] || SUP_TTL.ref)}`;
   $("supCnt").hidden = supPane !== "ref";
   if (supPane === "all") renderSupAll();
 }
@@ -2959,7 +2966,7 @@ function lsCleanup() {
 function persistLocal(stamp = true) {
   if (stamp) data.updatedAt = nowIso();
   const json = JSON.stringify(data);
-  try { localStorage.setItem(LS_DATA, json); lsWarned = false; return; }
+  try { localStorage.setItem(LS_DATA, json); lsWarned = false; paintStoreBadge(); return; }
   catch { /* 下で片付けてやり直す */ }
 
   /* 1回目で落ちたら、自分の古いキーを捨ててもう一度だけ試す */
@@ -2979,9 +2986,9 @@ function persistLocal(stamp = true) {
     const other = u.rows.filter((r) => !r.mine).reduce((t, r) => t + r.kb, 0);
     toast(other > u.totalKB / 2
       ? `この端末の控えがいっぱいです（合計 ${u.totalKB}KB のうち ${other}KB は同じGitHub Pagesの別ページぶん）。` +
-        `⚙️設定の「端末の控えを調べる」から中身を確認できます。GitHubへの保存は続きます`
+        `⚙️設定 →「🗄 端末の控え」で中身を見て消せます。GitHubへの保存は続きます`
       : `この端末の控えが上限を超えました（${dataKB()}KB）。GitHubへの保存は続きますが、` +
-        `画像を減らすか「💾 保存」を押してから開き直してください`, true);
+        `⚙️設定 →「🗄 端末の控え」で中身を減らしてください`, true);
   }
 }
 /* 中身の総数。うっかり全消しを検知するための目安 */
@@ -2998,6 +3005,49 @@ function loadLocal() {
     } catch { /* noop */ }
   }
   return null;
+}
+
+/* 端末の控えの中身を出す（v1.16.6）。
+   GitHub Pages は同じアカウントのページで置き場を分け合うので、
+   「このツールのぶん」と「別ページのぶん」を分けて見せて、別ページのぶんは1つずつ消せるようにする。
+   消してもGitHubのデータには何の影響もない。 */
+const LS_LIMIT_KB = 5120;                      // だいたいの上限（ブラウザによって5〜10MB）
+function renderStorePane() {
+  const sum = $("storeSum"), list = $("storeList");
+  if (!sum || !list) return;
+  const u = lsUsage();
+  const mine = u.rows.filter((r) => r.mine).reduce((t, r) => t + r.kb, 0);
+  const other = u.totalKB - mine;
+  const pct = Math.min(100, Math.round((u.totalKB / LS_LIMIT_KB) * 100));
+  sum.innerHTML = `
+    <div class="store-bar"><span class="store-bar-mine" style="width:${Math.min(100, Math.round(mine / LS_LIMIT_KB * 100))}%"></span>
+      <span class="store-bar-other" style="width:${Math.min(100, Math.round(other / LS_LIMIT_KB * 100))}%"></span></div>
+    <div class="store-sum-tx">合計 <b>${u.totalKB}KB</b>（目安の上限 ${LS_LIMIT_KB}KB の約 ${pct}%）
+      ／ <span class="store-k-mine">このツール ${mine}KB</span>
+      ／ <span class="store-k-other">別ページ ${other}KB</span></div>`;
+  list.innerHTML = u.rows.length
+    ? u.rows.map((r) => `<div class="store-row${r.mine ? " mine" : ""}">
+        <span class="store-tag">${r.mine ? "このツール" : "別ページ"}</span>
+        <span class="store-key" title="${esc(r.key)}">${esc(r.key)}</span>
+        <span class="store-kb">${r.kb}KB</span>
+        ${r.key === LS_DATA
+          ? `<span class="store-keep" title="いま使っている控えなので消せません">使用中</span>`
+          : `<button class="btn btn-ghost btn-xs store-del" data-storedel="${esc(r.key)}"
+               title="この控えを消します（GitHubのデータには影響しません）">✕ 消す</button>`}
+      </div>`).join("")
+    : `<p class="hint">何も入っていません。</p>`;
+  list.querySelectorAll("[data-storedel]").forEach((b) => {
+    b.onclick = () => {
+      const k = b.dataset.storedel;
+      const kb = u.rows.find((r) => r.key === k)?.kb || 0;
+      if (!confirm(`「${k}」（${kb}KB）を、この端末から消します。\n` +
+        `GitHubにあるデータには影響しません。よろしいですか？`)) return;
+      try { localStorage.removeItem(k); } catch { /* noop */ }
+      logLine("控え", `${k} を捨てました（${kb}KB）`);
+      toast(`${kb}KB 空きました`);
+      renderStorePane(); paintStoreBadge();
+    };
+  });
 }
 
 /* =========================================================
@@ -3136,10 +3186,24 @@ function renderSecBand() {
     `<span class="sec-desc">${esc(s.desc || "")}</span>`;
 }
 
+/* ヘッダーの「🗄 容量」の札。使いすぎていたら色を変えて知らせる（v1.16.7） */
+function paintStoreBadge() {
+  const el = $("storeCnt");
+  if (!el) return;
+  const u = lsUsage();
+  const pct = Math.round((u.totalKB / LS_LIMIT_KB) * 100);
+  el.textContent = u.totalKB >= 1024 ? `${(u.totalKB / 1024).toFixed(1)}MB` : `${u.totalKB}KB`;
+  const btn = $("btnStore");
+  btn.classList.toggle("warn", pct >= 70 && pct < 90);
+  btn.classList.toggle("bad",  pct >= 90);
+  btn.title = `この端末が覚えている控え 合計 ${u.totalKB}KB（目安の上限の約 ${pct}%）。押すと中身を見られます`;
+}
+
 function renderHeadBits() {
   $("repoBadge").textContent = cfg.owner && cfg.repo ? `${cfg.owner}/${cfg.repo}` : "未設定";
   $("repoBadge").classList.toggle("unset", !(cfg.owner && cfg.repo));
   $("verLabel").textContent = "v" + VERSION;
+  paintStoreBadge();
 }
 
 function categories(key) {
@@ -5125,7 +5189,15 @@ function openRank(item) {
   $("btnGenre").hidden = !(autoGenreTab(view) && fields.includes("urlRakuten"));
   $("btnGenreAmz").hidden = !(autoGenreTab(view) && fields.includes("urlAmazon"));
 
-  $("rankModalTtl").textContent = `${SEC(view).label}を${isNew ? "追加" : "編集"}`;
+  /* 何の窓か一目で分かるよう、頭に色を当てる（v1.16.7）。狩り場は区分ごとの色 */
+  const box = $("rankModalBox");
+  box.classList.add("m-tone", "m-kariba");
+  box.classList.remove("m-off", "m-def", "m-riv");
+  const sideCls = SEC(view).side ? SIDE(SEC(view).side).cls.replace("sd-", "m-") : "";
+  if (sideCls) box.classList.add(sideCls);
+  $("rankModalTtl").innerHTML =
+    `<span class="m-chip">狩り場</span>${esc(SEC(view).icon || "")} ` +
+    `${esc(SEC(view).label)}を${isNew ? "追加" : "編集"}`;
   $("rNameLabel").textContent = SEC(view).nameLabel;
   $("rName").value    = entry.name;
   $("rName2").value   = entry.nameAmazon || "";
@@ -5849,6 +5921,7 @@ function showCfgPane(id) {
   $("cfgTabs").querySelectorAll(".cfg-tab").forEach((t) =>
     t.classList.toggle("on", t.dataset.pane === id));
   document.querySelectorAll(".cfg-pane").forEach((p) => { p.hidden = p.id !== id; });
+  if (id === "pStore") renderStorePane();          // 開くたびに数え直す（v1.16.6）
 }
 
 function openCfg() {
@@ -6098,6 +6171,8 @@ function bind() {
     openNewPickModal();
   };
   $("btnLog").onclick   = openLog;
+  /* ログの左の「🗄 容量」。押すと⚙️設定の端末の控えが開く（v1.16.7） */
+  $("btnStore").onclick = () => { openCfg(); showCfgPane("pStore"); };
   $("memoDone").onclick = closeMemo;
   /* ラクマートの飛び先を、設定画面でその場で確かめられるようにする（v1.7.0） */
   ["cRakuItem", "cRakuSearch", "cRakuOrder", "cRakuTry"].forEach((k) => { $(k).oninput = rakuTry; });
@@ -6248,6 +6323,13 @@ function bind() {
   $("btnTestGh").onclick  = testConnection;
   $("btnImgTest").onclick = runImgTest;
   $("btnRestore").onclick = restoreFromHistory;
+  /* 端末の控えの中身（v1.16.6） */
+  $("btnStoreScan").onclick = renderStorePane;
+  $("btnStoreTidy").onclick = () => {
+    const freed = lsCleanup();
+    toast(freed ? `古い控えを捨てて ${freed}KB 空きました` : "捨てられる古い控えはありませんでした");
+    renderStorePane(); paintStoreBadge();
+  };
   $("btnLabReset").onclick = () => {
     if (!confirm("ドロップダウンの文言と色を既定に戻します。よろしいですか？")) return;
     data.labels = normLabels(null);
