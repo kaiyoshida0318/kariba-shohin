@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T07:01:31.042Z",
+  "updatedAt": "2026-12-25T07:01:36.573Z",
   "fields": [
     {
       "key": "rival",
@@ -2373,7 +2373,7 @@
                 "https://item.rakuten.co.jp/oobikiyaking/10097/"
               ],
               "orderMore": [
-                ""
+                "https://www.rakumart.com/OrderDetails?order_sn=2026010815215716-2147"
               ],
               "refImage": "",
               "imageAmazon": "",
@@ -2417,7 +2417,7 @@
             }
           ],
           "createdAt": "2026-12-25T01:38:38.160Z",
-          "updatedAt": "2026-12-25T07:01:26.623Z"
+          "updatedAt": "2026-12-25T07:01:31.406Z"
         }
       ]
     },
