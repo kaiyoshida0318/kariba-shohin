@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.16.8**
+最終更新: 2026-12-25 / 現行版 **v1.17.0**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.16.8.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.17.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.8.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.17.0.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -823,7 +823,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.16.5 ランキングURLのカテゴリー名（自動取得）／画像をドラッグ＆ドロップの2枠に／ラクマートの注文番号／端末の控えの詰まりを解消
 - v1.16.6 ⚙️設定に「🗄 端末の控え」／狩り場の追加モーダルの幅を直した
 - v1.16.7 ヘッダーに「🗄 容量」／モーダルを色分けして見分けやすくした
-- **v1.16.8 localStorageが他ページで埋まっていたらIndexedDBへ逃がす（最新）**
+- v1.16.8 localStorageが他ページで埋まっていたらIndexedDBへ逃がす
+- **v1.17.0 amazon／楽天／ラクマートのURLを複数持てるように／商品側のランキング2列を既定で隠した（最新）**
 
 ---
 
@@ -1037,8 +1038,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.16.8.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.16.8.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.17.0.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.17.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1422,7 +1423,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.16.8.zip
+これから  kariba-shohin-full-v1.17.0.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1733,3 +1734,35 @@ async function loadLocalAny() { /* localStorage と IndexedDB の updatedAt が�
 - 起動は `await loadLocalAny()`。`boot()` はもともと async なので待てる
 - IndexedDB も使えないときだけ「控え失敗」。そのときは `lsUsage()` の内訳を必ずログに残す
 - ⚙️設定「🗄 端末の控え」に IndexedDB の行も出て、そこから消せる
+
+---
+
+## v1.17.0 の要点（引き継ぐ人へ）
+
+### 1. 1つの欄に複数のURL
+
+**仕入れ先（`suppliers`）とは別の作りにしてある。** 仕入れ先は配列が本体だが、こちらは
+`urlAmazon` / `urlRakuten` / `orderUrl` が**あちこちから読まれている**（画像取得・`buildUrlIndex`・
+`buildOrderIndex`・重複チェック・ラクマートの注文まとまり）。そこで：
+
+```js
+const MORE_OF = { urlAmazon:"amazonMore", urlRakuten:"rakutenMore", orderUrl:"orderMore" };
+urlListOf(p, field)   // 1件目＋2件目以降（空は落とす）
+urlRowsOf(p, field)   // 窓に出す用。＋で足した直後の空行も残す
+setUrlList(p, field, arr)  // 先頭を今までの欄へ、残りを配列へ。重複と空は落とす
+```
+
+**代表の1件は必ず今までの場所に置くこと。** ここを配列に移すと、上に挙げた処理が全部壊れる。
+
+- 窓側は `[data-au]`（入力）/ `[data-auadd]`（＋）/ `[data-aux]`（✕）。
+  **`data-af` ではない**ので、URL欄を探すコードやテストはこちらを見る
+- 表側は `urlSubHtml()` が「複数 N」を出す。ラクマート列は `ourlMoreHtml()`
+- 「複数 N」の中身は `openUrlMenu()` が出す。見出しは `data-urltitle` で変えられる
+
+### 2. 商品側のランキング2列を既定で隠した
+
+`mig.hideRank` で `a_arank` / `a_rrank` を `hide.added` へ一度だけ入れる（`hideSales` と同じ形）。
+**列そのものは消していない**ので「↔ 幅調整」から戻せる。
+v1.16.1の色線（`fromSrcCls`）はこの2列に出るものなので、既定では見えなくなる。
+出所バッジ（`src-side`）のほうは残っているので、どこから拾ったかは引き続き分かる。
+**この2列を使うテストは、`data.cols.hide.added` から外してから測ること。**

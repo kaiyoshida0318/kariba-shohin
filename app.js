@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.16.8";
+const VERSION   = "1.17.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -305,6 +305,15 @@ function normCols(raw) {
   if (!out.mig.hideSales) {
     if (!out.hide.added.includes("a_sales")) out.hide.added.push("a_sales");
     out.mig.hideSales = true;
+  }
+  /* v1.17.0: 商品側から「amazonランキング」「楽天ライURL」の列を一度だけ隠す。
+     ランキングURLは基本情報の窓（各商品URLの下）で見られるので、表では商品URLだけでよい。
+     列そのものは残してあるので、「↔ 幅調整」の下の「隠している列」から戻せる。 */
+  if (!out.mig.hideRank) {
+    for (const k of ["a_arank", "a_rrank"]) {
+      if (!out.hide.added.includes(k)) out.hide.added.push(k);
+    }
+    out.mig.hideRank = true;
   }
   return out;
 }
@@ -791,6 +800,39 @@ function normSuppliers(raw, legacy) {
 const supList = (p) => normSuppliers(p?.suppliers, p?.urlSupplier);
 const supUrls = (list) => joinUrls(list.map((o) => o.url));
 
+/* ---------- 1つの欄に複数のURLを持つ（v1.17.0） ----------
+   仕入れ先と同じ考え方だが、こちらは「1件目＝今までの欄」をそのまま残すのが肝心。
+   urlAmazon / urlRakuten / orderUrl は画像取得・重複チェック・注文のまとまり判定など
+   あちこちから読まれているので、**代表の1件はこれまでどおりの場所に置く**。
+   2件目以降だけを別の配列に持つ。 */
+const MORE_OF = {
+  urlAmazon:  "amazonMore",
+  urlRakuten: "rakutenMore",
+  orderUrl:   "orderMore",
+};
+const hasMore = (field) => Object.prototype.hasOwnProperty.call(MORE_OF, field);
+/* その欄に入っている全部（1件目＋2件目以降） */
+function urlListOf(p, field) {
+  const more = hasMore(field) ? (p?.[MORE_OF[field]] || []) : [];
+  return [p?.[field] || "", ...more].map((x) => String(x || "").trim()).filter(Boolean);
+}
+/* 全部を書き戻す。先頭が今までの欄、残りが配列 */
+function setUrlList(p, field, arr) {
+  const clean = [];
+  for (const x of (arr || []).map((y) => String(y || "").trim())) {
+    if (x && !clean.includes(x)) clean.push(x);           // 同じURLは1つにまとめる
+  }
+  p[field] = clean[0] || "";
+  if (hasMore(field)) p[MORE_OF[field]] = clean.slice(1, 20);
+}
+const moreCount = (p, field) => urlListOf(p, field).length;
+const URL_TITLE = { urlAmazon: "amazon商品URL", urlRakuten: "楽天商品URL", orderUrl: "ラクマート" };
+/* 窓に出すための並び。＋で足した直後の空行も残す（urlListOf は空を落とすので別にする） */
+function urlRowsOf(p, field) {
+  const more = hasMore(field) ? (p?.[MORE_OF[field]] || []) : [];
+  return [p?.[field] || "", ...more];
+}
+
 /* URL / 文字 の切り替え（右端の小さなボタン） */
 /* v0.99.0: 「文字 / URL」の切り替えボタンは廃止した（modeToggle を削除）。
    保存済みの modes は読むときだけ効くので、昔そうしていた欄は文字のまま出る。 */
@@ -809,7 +851,7 @@ function urlEditCell(o, field, label, key = "") {
     ? `<a class="url-go" href="${esc(shown)}" target="_blank" rel="noopener noreferrer"
          title="${esc(shown)}" tabindex="-1">↗</a>`
     : "";
-  const sub = urlSubHtml(field, shown, list, key);
+  const sub = urlSubHtml(field, shown, list, key, o);
   return `<td class="td-url"><div class="url-cell">
     <input class="input-sm pe-url url-main" type="${t ? "text" : "url"}" data-pf="${field}"
            data-ph="${esc(label)}" value="${esc(shown)}" placeholder="${esc(label)}"
@@ -854,8 +896,21 @@ function bindUrlTips(root) {
 }
 
 /* 入力欄の下の段。打った直後にも作り直せるよう、別にしてある（v1.14.0） */
-function urlSubHtml(field, shown, list, key) {
+function urlSubHtml(field, shown, list, key, p) {
   const multi = MULTI_FIELDS.has(field);
+  /* v1.17.0: amazon／楽天の商品URLも複数持てる。2件以上なら「複数 N」を出して、押すと全部見える */
+  if (!multi && hasMore(field) && p) {
+    const all = urlListOf(p, field);
+    const more = all.length > 1
+      ? `<button type="button" class="url-more" data-urlmore="${esc(JSON.stringify(all.map((u) => ({ url: u }))))}"
+           data-urltitle="${esc(URL_TITLE[field] || "URL")}"
+           title="${esc(all.length)}件入っています。押すと全部出ます">複数 ${all.length}</button>`
+      : "";
+    const right = shown && !isAdded(view) ? dupTag(shown, key) : "";
+    return (more || right)
+      ? `<div class="url-sub"><span class="url-sub-l">${more}</span><span class="url-sub-r">${right}</span></div>`
+      : "";
+  }
   const left = multi
     ? `<button type="button" class="url-multi${list.length > 1 ? " has" : ""}"
         data-multiedit="${esc(field)}" title="仕入れ先URLを複数入れる・画像を見る"
@@ -900,11 +955,17 @@ function repaintUrlCell(el) {
   } else if (go) { go.remove(); }
 
   const list = MULTI_FIELDS.has(field) ? safeSup(el).map((o, i) => (i === 0 ? { ...o, url: v } : o)).filter((o) => o.url) : [];
-  const html = urlSubHtml(field, v, list, key);
+  /* 「複数 N」は、いま打ち替えた1件目を当てたうえで数え直す（v1.17.0） */
+  const at = key ? locatePick(key) : null;
+  const self = at && hasMore(field) ? { ...at.p, [field]: v } : null;
+  const html = urlSubHtml(field, v, list, key, self);
   td.querySelector(".url-sub")?.remove();
   if (html) td.insertAdjacentHTML("beforeend", html);
   td.querySelectorAll("[data-multiedit]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); openSupModal(cell.querySelector("input")); };
+  });
+  td.querySelectorAll("[data-urlmore]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); openUrlMenu(b); };
   });
   td.querySelectorAll("[data-dup]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); openDupMenu(b); };
@@ -1310,6 +1371,7 @@ function blankPick() {
     suppliers: [], urlSupplier: "", refImage: "",
     sales30: "", memo: "", orderUrl: "", modes: {},
     rankAmazon: "", rankRakuten: "", rankNameAmazon: "", rankNameRakuten: "",
+    amazonMore: [], rakutenMore: [], orderMore: [],
     ...Object.fromEntries(Object.values(BUILTIN_VAL).map((k) => [k, stFirst(k)])),
     st: Object.fromEntries(stFields().filter((f) => !BUILTIN_VAL[f.key]).map((f) => [f.key, stFirst(f.key)])),
   };
@@ -1408,10 +1470,24 @@ function renderSupAll() {
   const go = (u) => u
     ? `<a class="sa-go" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">↗</a>`
     : `<span class="sa-go off" title="URLがありません">↗</span>`;
-  const urlRow = (f, ph) => `<div class="sa-urlbox">
-      <input class="input-sm sa-f" data-af="${esc(f)}" type="url" value="${esc(p[f] || "")}" placeholder="${esc(ph)}">
-      ${go(p[f])}
+  /* 1つの欄に複数のURLを持てる（v1.17.0）。1件目は今までどおり、＋で2件目以降を足す */
+  const urlRow = (f, ph, type = "url") => {
+    const list = urlRowsOf(p, f);
+    const rows = list.map((u, i) => `<div class="sa-urlbox sa-multi-row">
+        <span class="sa-mn">${i + 1}</span>
+        <input class="input-sm sa-u" data-au="${esc(f)}" data-ai="${i}" type="${esc(type)}"
+               value="${esc(u)}" placeholder="${esc(i ? ph + "（2件目以降）" : ph)}">
+        ${f === "orderUrl" ? go(orderLink(u)) : go(u)}
+        ${list.length > 1
+          ? `<button type="button" class="sa-ux" data-aux="${esc(f)}" data-ai="${i}"
+               title="この行を消す">✕</button>`
+          : `<span class="sa-ux off" aria-hidden="true"></span>`}
+      </div>`).join("");
+    return `<div class="sa-multi" data-afield="${esc(f)}">${rows}
+      <button type="button" class="btn btn-ghost btn-xs sa-uadd" data-auadd="${esc(f)}"
+              title="${esc(ph)}をもう1件足す">＋ 追加</button>
     </div>`;
+  };
   /* 商品URLと、その下にランキングURL（v1.16.4）。
      狩り場から拾った商品は、まだ何も入れていなければ元の行のURLを薄く見せる。
      打てばこの商品そのもののURLになり、表の「amazonランキング／楽天ライURL」列もそちらを出す。 */
@@ -1493,11 +1569,7 @@ function renderSupAll() {
         <section class="sa-card sa-card-raku">
           <div class="sa-card-hd"><span class="sa-card-ttl">🛒 ラクマート</span>
             <span class="sa-card-sub">注文番号だけでも ↗ で飛べます</span></div>
-          <div class="sa-urlbox">
-            <input class="input-sm sa-f" data-af="orderUrl" type="text"
-                   value="${esc(p.orderUrl || "")}" placeholder="ラクマートURL / 注文番号">
-            ${go(orderLink(p.orderUrl))}
-          </div>
+          ${urlRow("orderUrl", "ラクマートURL / 注文番号", "text")}
           <div class="sa-ordno" id="saOrdNo">${orderNoHtml(p.orderUrl, p)}</div>
         </section>
 
@@ -1736,6 +1808,74 @@ function bindSupAll(box) {
       const f = PSIDE(b.dataset.imgclear).img;
       if (!at.p[f]) return;
       at.p[f] = "";
+      if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
+      renderSupAll();
+    };
+  });
+
+  /* 複数URL（v1.17.0）。打った内容をまとめて書き戻す */
+  const writeList = (f) => {
+    const at = supAt();
+    if (!at) return null;
+    const arr = [...box.querySelectorAll(`[data-au="${f}"]`)].map((x) => {
+      let v = x.value.trim();
+      if (f === "urlRakuten") v = cleanRakutenUrl(v);
+      return v;
+    });
+    const before = urlListOf(at.p, f).join("\n");
+    setUrlList(at.p, f, arr);
+    if (urlListOf(at.p, f).join("\n") === before) return null;
+    if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
+    return at;
+  };
+  box.querySelectorAll("[data-au]").forEach((el) => {
+    const f = el.dataset.au;
+    el.onchange = () => {
+      if (f === "urlRakuten") el.value = cleanRakutenUrl(el.value.trim());
+      const at = writeList(f);
+      /* ↗ の行き先を貼り替える。面ごとは描き直さない（打ちかけが消えるため） */
+      repaintGo(el, f === "orderUrl" ? orderLink(el.value.trim()) : el.value.trim());
+      if (!at) return;
+      if (f === "urlAmazon" || f === "urlRakuten") {
+        const side = f === "urlAmazon" ? "amazon" : "rakuten";
+        const sd = PSIDE(side);
+        if (at.p[f] && !at.p[sd.img] && !at.draft) fetchPickImage(at.sec, at.it.id, at.p.id, side);
+        const rb = box.querySelector(".sa-refetch");
+        if (rb) rb.disabled = !at.p[PSIDE(rb.dataset.side).url];
+        const rf = side === "amazon" ? "rankAmazon" : "rankRakuten";
+        const gb = box.querySelector(`.sa-genre-btn[data-genre="${side}"]`);
+        if (gb) gb.disabled = !(at.p[rf] || inheritOf(at, rf));
+      }
+      if (f === "orderUrl") {
+        const nb = box.querySelector(".sa-ordno");
+        if (nb) nb.innerHTML = orderNoHtml(at.p.orderUrl, at.p);
+      }
+    };
+  });
+  box.querySelectorAll("[data-auadd]").forEach((b) => {
+    b.onclick = () => {
+      const f = b.dataset.auadd;
+      writeList(f);
+      const at = supAt();
+      if (!at) return;
+      /* 1件目がまだ空なら、新しい行を足さずにそこへ打ってもらう */
+      if (!at.p[f]) { box.querySelector(`[data-au="${f}"]`)?.focus(); return; }
+      at.p[MORE_OF[f]] = [...(at.p[MORE_OF[f]] || []), ""];
+      renderSupAll();
+      setTimeout(() => {
+        const rows = $("supAll").querySelectorAll(`[data-au="${f}"]`);
+        rows[rows.length - 1]?.focus();
+      }, 30);
+    };
+  });
+  box.querySelectorAll("[data-aux]").forEach((b) => {
+    b.onclick = () => {
+      const f = b.dataset.aux, i = Number(b.dataset.ai);
+      const at = supAt();
+      if (!at) return;
+      const cur = [...box.querySelectorAll(`[data-au="${f}"]`)].map((x) => x.value.trim());
+      cur.splice(i, 1);
+      setUrlList(at.p, f, cur);
       if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
       renderSupAll();
     };
@@ -2124,7 +2264,9 @@ function openUrlMenu(btn) {
   let list = [];
   try { list = normSuppliers(JSON.parse(btn.dataset.urlmore || "[]")); } catch { list = []; }
   const box = $("urlMenu");
-  box.innerHTML = `<div class="dup-hd">仕入れ先　<b>${list.length}</b> 件</div>` +
+  /* v1.17.0: 仕入れ先だけでなく、amazon／楽天／ラクマートの複数URLでも使う */
+  const ttl = btn.dataset.urltitle || "仕入れ先";
+  box.innerHTML = `<div class="dup-hd">${esc(ttl)}　<b>${list.length}</b> 件</div>` +
     list.map((o, i) => `<a class="dup-row" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">
       <span class="sup-no">${i + 1}</span>
       <span class="sup-img sm">${o.img
@@ -2704,6 +2846,9 @@ const normSt = (o) => {
   for (const [k, v] of Object.entries(o || {})) if (v != null) out[String(k).slice(0, 24)] = String(v).slice(0, 40);
   return out;
 };
+const normUrlMore = (a) =>
+  (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean).slice(0, 19);
+
 function normRank(it) {
   return {
     id:        it.id || uid(),
@@ -2736,6 +2881,10 @@ function normRank(it) {
            取れなければ手で打てる。表の「amazonランキング／楽天ライURL」列にはこれが出る。 */
         rankNameAmazon:  p.rankNameAmazon || "",
         rankNameRakuten: p.rankNameRakuten || "",
+        /* 2件目以降のURL（v1.17.0）。1件目は上の urlAmazon / urlRakuten / orderUrl のまま */
+        amazonMore:  normUrlMore(p.amazonMore),
+        rakutenMore: normUrlMore(p.rakutenMore),
+        orderMore:   normUrlMore(p.orderMore),
         refImage:     String(p.refImage || "").slice(0, 3_000_000),   // 形状参考の画像（v1.0.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
@@ -4834,8 +4983,17 @@ const ourlCell = (p, key) => {
     <a class="ourl-go${go ? "" : " off"}" href="${esc(go || "#")}"
        target="_blank" rel="noopener noreferrer"
        title="${esc(go ? "開く: " + go : "注文URLか注文番号を入れてください")}" tabindex="-1">↗</a>
-  </div></td>`;
+  </div>${ourlMoreHtml(p)}</td>`;
 };
+/* ラクマートも複数持てる（v1.17.0）。2件以上なら「複数 N」を下に出す */
+function ourlMoreHtml(p) {
+  const all = urlListOf(p, "orderUrl");
+  if (all.length < 2) return "";
+  const list = all.map((u) => ({ url: orderLink(u) || u, memo: orderShown(u) }));
+  return `<div class="url-sub"><span class="url-sub-l"><button type="button" class="url-more"
+    data-urlmore="${esc(JSON.stringify(list))}" data-urltitle="ラクマート"
+    title="${all.length}件入っています。押すと全部出ます">複数 ${all.length}</button></span></div>`;
+}
 const ourlEditCell = (p) => `<td class="td-ourl">
   <input class="input-sm pe-ourl" type="url" data-pf="orderUrl"
          value="${esc(p.orderUrl || "")}" placeholder="注文URL"></td>`;
