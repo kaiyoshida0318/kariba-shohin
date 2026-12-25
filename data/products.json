@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:26:58.155Z",
+  "updatedAt": "2026-12-25T06:52:46.670Z",
   "fields": [
     {
       "key": "rival",
@@ -428,7 +428,9 @@
         "p_check",
         "p_buy",
         "a_qual",
-        "a_rival"
+        "a_rival",
+        "p_rurl",
+        "p_surl"
       ],
       "pick_rakuten": [
         "p_aimg",
@@ -436,7 +438,8 @@
         "a_sales",
         "a_qual",
         "p_buy",
-        "a_rival"
+        "a_rival",
+        "p_surl"
       ],
       "pick_rivals": [
         "p_aimg",
@@ -462,7 +465,8 @@
       "buyarrived": true,
       "imgShrink": 1,
       "hideRank": true,
-      "hideRivalCols": true
+      "hideRivalCols": true,
+      "hideKaribaCols": true
     }
   },
   "sections": {
@@ -1635,15 +1639,15 @@
               "modes": {},
               "title": "メガネストラップ",
               "check": "before",
-              "buy": "before",
+              "buy": "arrived",
               "sales30": "",
-              "rival": "o_p14mmp",
-              "quality": "",
+              "rival": "o_dn58o9",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-25T06:21:05.165Z"
+          "updatedAt": "2026-12-25T06:52:44.410Z"
         },
         {
           "id": "itm_jdss6dia9y8",
