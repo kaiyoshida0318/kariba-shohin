@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.18.1**
+最終更新: 2026-12-25 / 現行版 **v1.18.3**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.18.1.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.18.3.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.18.1.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.18.3.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -829,7 +829,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.17.2 商品側のamazon/楽天URLを「押して開くボタン」に（入力は基本情報の窓だけ）
 - v1.17.3 狩り場の追加モーダルのURL欄の見出しを、表の列と同じ出どころに揃えた
 - v1.18.0 出所をあとから選び直せるように（商品を別の行へ移す）
-- **v1.18.1 URLから店を割り出して出所の候補に印／仕入れ先とラクマートの順を入れ替え／削除を左下へ（最新）**
+- v1.18.1 URLから店を割り出して出所の候補に印／仕入れ先とラクマートの順を入れ替え／削除を左下へ
+- v1.18.2 ランキング2タブの「チェックした商品」からも使っていない列を外した
+- **v1.18.3 行の色は「全体」タブだけに／ラクマートURLも押して開くボタンに（最新）**
 
 ---
 
@@ -1043,8 +1045,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.18.1.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.18.1.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.18.3.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.18.3.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1428,7 +1430,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.18.1.zip
+これから  kariba-shohin-full-v1.18.3.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1867,3 +1869,51 @@ const itemShopKey = (it)   // 狩り場の行（ライバル店）の店ID
 - 基本情報の右の柱は **仕入れ先 → ラクマート** の順（仕入れ先を決めてから注文するため）
 - `#supDel` は `.modal-head` から `.modal-foot` の左端へ移した。
   **閉じる・保存して閉じるとは画面の反対側**に置くこと（`t175.js` が距離を見張っている）
+
+---
+
+## v1.18.2 の要点（引き継ぐ人へ）
+
+`mig.hideKaribaCols` で、狩り場の「チェックした商品」から一度だけ隠す。
+
+```js
+add("pick_amazon",  ["p_rurl", "p_surl"]);   // 楽天商品URL・仕入れ先URL
+add("pick_rakuten", ["p_surl"]);             // 仕入れ先URL
+```
+
+**列を隠すとその列のボタン（「複数」など）も消える。** この版では、どの狩り場でも
+仕入れ先URLが隠れたことで `t154.js` の「複数」ボタンが見つからなくなった。
+**列を隠す移行を足したら、その列の中のUIを使っているテストを必ず確認すること。**
+テスト側は `data.cols.hide.<グループ> = …filter(…)` で戻してから測る。
+
+これまでに入れた列隠しの移行（`data.cols.mig` のフラグ）:
+`hideSales` / `hideRank`（商品側）/ `hideRivalCols` / `hideKaribaCols`（狩り場側）。
+
+---
+
+## v1.18.3 の要点（引き継ぐ人へ）
+
+### 行の色は「全体」だけ
+
+```js
+const tone = view === "allpicks" ? toneCls(p) : "";   // addedRow
+```
+
+買付の進み具合で `.pk-ng/.pk-ok/.pk-done` を敷くのは全体タブだけ。
+左端の線（`bar-<色>`。確認の状態）は全タブで残す。
+**狩り場側（`pickPanel`）は触っていない。**
+
+### ラクマートURLも押して開くボタンに
+
+`ourlCell(p)` は入力欄をやめて `.url-chip.ourl-chip` を並べる。出すのは `orderNoOf(v)`
+（枝番より前）、飛ぶのは `orderLink(v)`（枝番つきのフル）。
+同じ注文のまとまりの色線は `.ourl-chip.same-order::after` に移した。
+
+**`buildOrderIndex()` は `urlListOf(p,"orderUrl")` で全部数えること。** 1件目しか数えないと、
+1つの商品が同じ注文の枝番を2本持っているときに線が出ない。
+
+### 退役したテスト
+
+`t127` / `t142` / `t149` は、無くなった入力欄（`[data-pickourl]`）を触っていたので
+`tests-old/` へ。**中身（短く出す・フルで飛ぶ・同じ注文の線・列を出すタブ）は `t177.js` に移してある。**
+古いテストを退役させるときは、必ず**どこに引き継いだかを書く**こと。

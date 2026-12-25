@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.18.1";
+const VERSION   = "1.18.3";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -326,6 +326,19 @@ function normCols(raw) {
       if (!out.hide[g].includes(k)) out.hide[g].push(k);
     }
     out.mig.hideRivalCols = true;
+  }
+  /* v1.18.2: ランキング2タブの「チェックした商品」からも、使っていない列を一度だけ隠す。
+     拾う時点では仕入れ先はまだ決まっていないし、amazonランキングを見ているときに
+     楽天の商品URLを打つこともない。
+     列そのものは残してあるので、「↔ 幅調整」の下の「隠している列」から戻せる。 */
+  if (!out.mig.hideKaribaCols) {
+    const add = (g, keys) => {
+      out.hide[g] = out.hide[g] || [];
+      for (const k of keys) if (!out.hide[g].includes(k)) out.hide[g].push(k);
+    };
+    add("pick_amazon",  ["p_rurl", "p_surl"]);   // 楽天商品URL・仕入れ先URL
+    add("pick_rakuten", ["p_surl"]);             // 仕入れ先URL
+    out.mig.hideKaribaCols = true;
   }
   return out;
 }
@@ -2239,8 +2252,11 @@ let orderCount = new Map();
 function buildOrderIndex() {
   const m = new Map();
   for (const r of allPicks()) {
-    const no = orderNoOf(r.p.orderUrl);
-    if (no) m.set(no, (m.get(no) || 0) + 1);
+    /* v1.18.3: 1つの商品に複数のラクマートURLを持てるので、全部数える */
+    for (const v of urlListOf(r.p, "orderUrl")) {
+      const no = orderNoOf(v);
+      if (no) m.set(no, (m.get(no) || 0) + 1);
+    }
   }
   orderCount = m;
 }
@@ -4463,9 +4479,8 @@ function addedRow(r) {
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     p_memo:  memoEditCell(p, key),
-    /* 注文URLは、いつでも打てる欄＋↗＋同じ注文の線を持つ ourlCell をそのまま使う。
-       data-pf 版だと ↗ と線が出ないので、こちらに寄せる（v1.13.2） */
-    p_ourl:  ourlCell(p, key),
+    /* v1.18.3: ラクマートURLも押して開くボタンだけ（打ち替えは基本情報の窓で） */
+    p_ourl:  ourlCell(p),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts"><div class="acts-box">
       <button class="btn btn-ghost btn-xs btn-modal" data-detail="${esc(key)}" data-pane="all"
@@ -4491,7 +4506,7 @@ function addedRow(r) {
     </td>`,
     p_memo:  memoCell(p, key),
     p_detail: detailCell(key),
-    p_ourl:  ourlCell(p, key),
+    p_ourl:  ourlCell(p),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
       <button class="btn btn-edit btn-xs" data-pickedit="${esc(key)}">編集</button>
@@ -4506,7 +4521,11 @@ function addedRow(r) {
   /* v0.93.0: 買付が済んだ行を薄くする処理は廃止（読みにくいのでユーザーの指示で削除）
      v1.13.2: いつでも打てるので data-row も持たせる（保存ボタンの受け口）。
      色の付け方と data-pick はそのまま。 */
-  return `<tr class="wk-row row-live bar-${esc(chkColor)}${toneCls(p)}"
+  /* v1.18.3: 買付の進み具合で行に色を敷くのは「全体」タブだけにする。
+     ほかのタブでは、中のボタン（基本情報・仕入れ先など）の色と喧嘩して読みにくかった。
+     どのタブに居るかで進み具合は分かるので、色は要らない。 */
+  const tone = view === "allpicks" ? toneCls(p) : "";
+  return `<tr class="wk-row row-live bar-${esc(chkColor)}${tone}"
     data-pick="${esc(key)}" data-row="${esc(key)}">${tds}</tr>`;
 }
 
@@ -5122,34 +5141,29 @@ const detailCell = (key) => `<td class="td-detail">
           title="ライバルの形状画像と仕入れ先を開く">確認</button></td>`;
 /* 注文URL（v1.8.0）。打てる入力欄のまま、入っていれば右の ↗ で開ける。
    表編集を待たずに、上から順にタブで降りながら貼っていける。 */
-const ourlCell = (p, key) => {
-  const raw = p.orderUrl || "";
-  const go  = orderLink(raw);
-  const no  = orderNoOf(raw);
-  /* 同じ注文番号が他にもあれば、下に線を引く。色は注文日ごと（v1.13.2） */
-  const same = no ? (orderCount.get(no) || 0) : 0;
-  const col  = same >= 2 ? orderColor(raw) : "";
-  return `<td class="td-ourl">
-  <div class="ourl-wrap${col ? " same-order" : ""}"${col ? ` style="--order-c:${esc(col)}"` : ""}
-       ${same >= 2 ? `title="同じ注文がほかに${same - 1}件あります（${esc(orderDay(raw))}の注文）"` : ""}>
-    <input class="ourl-in" type="text" value="${esc(orderShown(raw))}"
-           data-pickourl="${esc(key)}" data-full="${esc(raw)}"
-           placeholder="ラクマートURL / 注文番号"
-           title="${esc(raw || "ラクマートの注文URL（注文番号だけでも可）")}">
-    <a class="ourl-go${go ? "" : " off"}" href="${esc(go || "#")}"
-       target="_blank" rel="noopener noreferrer"
-       title="${esc(go ? "開く: " + go : "注文URLか注文番号を入れてください")}" tabindex="-1">↗</a>
-  </div>${ourlMoreHtml(p)}</td>`;
-};
-/* ラクマートも複数持てる（v1.17.0）。2件以上なら「複数 N」を下に出す */
-function ourlMoreHtml(p) {
+/* ラクマートURLの列（v1.18.3）。楽天商品URLと同じく、入力欄をやめて押して開くボタンに。
+   出すのは枝番より前の注文番号（2026061714291228-2147 → 2026061714291228）。
+   打ち替えは基本情報の窓で。 */
+const ourlCell = (p) => {
   const all = urlListOf(p, "orderUrl");
-  if (all.length < 2) return "";
-  const list = all.map((u) => ({ url: orderLink(u) || u, memo: orderShown(u) }));
-  return `<div class="url-sub"><span class="url-sub-l"><button type="button" class="url-more"
-    data-urlmore="${esc(JSON.stringify(list))}" data-urltitle="ラクマート"
-    title="${all.length}件入っています。押すと全部出ます">複数 ${all.length}</button></span></div>`;
-}
+  if (!all.length) return `<td class="td-ourl"><span class="dash">—</span></td>`;
+  const chips = all.map((v) => {
+    const no = orderNoOf(v) || orderShown(v) || "注文";
+    const go = orderLink(v);
+    /* 同じ注文番号が他にもあれば、下に線を引く。色は注文日ごと（v1.13.2） */
+    const same = orderNoOf(v) ? (orderCount.get(orderNoOf(v)) || 0) : 0;
+    const col  = same >= 2 ? orderColor(v) : "";
+    const cls  = `url-chip ourl-chip${col ? " same-order" : ""}`;
+    const tip  = (v || "") + (same >= 2 ? `\n同じ注文がほかに${same - 1}件あります（${orderDay(v)}の注文）` : "");
+    return go
+      ? `<a class="${cls}" href="${esc(go)}" target="_blank" rel="noopener noreferrer"
+           data-full="${esc(v)}" title="${esc(tip)}"${col ? ` style="--order-c:${esc(col)}"` : ""}
+           >${esc(no)}<span class="url-chip-go">↗</span></a>`
+      : `<span class="${cls} off" title="${esc(tip)}">${esc(no)}</span>`;
+  }).join("");
+  return `<td class="td-ourl"><div class="url-chips">${chips}</div></td>`;
+};
+
 const ourlEditCell = (p) => `<td class="td-ourl">
   <input class="input-sm pe-ourl" type="url" data-pf="orderUrl"
          value="${esc(p.orderUrl || "")}" placeholder="注文URL"></td>`;
