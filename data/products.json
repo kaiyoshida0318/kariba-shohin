@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T05:15:58.545Z",
+  "updatedAt": "2026-12-25T05:20:31.085Z",
   "fields": [
     {
       "key": "rival",
@@ -1373,6 +1373,25 @@
           "checkedAt": "2026-12-25",
           "picks": [
             {
+              "id": "itm_s3gh8sgkt7c",
+              "addedAt": "2026-12-25",
+              "title": "ファスナー 引き手",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/berykoko/10000837/",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_8af2myzezmk",
               "addedAt": "2026-12-25",
               "title": "メガネストラップ",
@@ -1393,7 +1412,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-25T05:15:53.948Z",
+          "updatedAt": "2026-12-25T05:20:25.561Z",
           "modes": {},
           "nameAmazon": ""
         },
