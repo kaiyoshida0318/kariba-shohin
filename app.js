@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.17.1";
+const VERSION   = "1.17.2";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -872,6 +872,28 @@ function urlEditCell(o, field, label, key = "") {
   </div>${sub}</td>`;
 }
 
+/* ---------- 商品側のURL列は「押して開くボタン」（v1.17.2） ----------
+   狩り場のほうで打ったURLを見るだけの場所なので、入力欄は置かない。
+   打ち替えは基本情報の窓でする。amazonのURLは長くて読めないので連番、
+   楽天は最後のスラッシュ以降（商品コード）が分かりやすいのでそれを出す。 */
+function urlTail(u) {
+  try {
+    const seg = new URL(u).pathname.split("/").filter(Boolean);
+    return seg[seg.length - 1] || "";
+  } catch { return ""; }
+}
+function urlChipCell(p, field) {
+  const all = urlListOf(p, field);
+  if (!all.length) return `<td class="td-url"><span class="dash">—</span></td>`;
+  const chips = all.map((u, i) => {
+    const tail = field === "urlRakuten" ? urlTail(u) : "";
+    const lb = tail || `URL${i + 1}`;
+    return `<a class="url-chip" href="${esc(u)}" target="_blank" rel="noopener noreferrer"
+       data-full="${esc(u)}" title="${esc(u)}">${esc(lb)}<span class="url-chip-go">↗</span></a>`;
+  }).join("");
+  return `<td class="td-url"><div class="url-chips">${chips}</div></td>`;
+}
+
 /* ---------- URLを全部見せる吹き出し（v1.14.3） ----------
    列が狭くてURLの頭しか見えないので、ポインタを当てたら下に大きく出す。
    読むだけ。押したり選んだりは入力欄のほうでする。 */
@@ -882,7 +904,7 @@ function hideUrlTip() {
 }
 function showUrlTip(el) {
   const box = $("urlTip"); if (!box) return;
-  const v = (el.value || el.textContent || "").trim();
+  const v = (el.dataset.full || el.value || el.textContent || "").trim();
   if (!v) return hideUrlTip();
   box.textContent = v;
   box.hidden = false;
@@ -896,7 +918,7 @@ function showUrlTip(el) {
   box.style.top  = top  + "px";
 }
 function bindUrlTips(root) {
-  root.querySelectorAll("input.url-main, input.ourl-in").forEach((el) => {
+  root.querySelectorAll("input.url-main, input.ourl-in, a.url-chip").forEach((el) => {
     el.addEventListener("mouseenter", () => {
       clearTimeout(urlTipTimer);
       urlTipTimer = setTimeout(() => showUrlTip(el), 220);   // すこし待つ。通り過ぎただけでは出さない
@@ -4312,9 +4334,9 @@ function addedRow(r) {
     p_aimg:  imgCell(AMZ),
     p_rimg:  imgCell(RAK),
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
-    p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL", key),
+    p_aurl:  urlChipCell(p, "urlAmazon"),
     a_arank: rankSrcCell(it, "amazon", sec, p),
-    p_rurl:  urlEditCell(p, "urlRakuten", "楽天商品URL", key),
+    p_rurl:  urlChipCell(p, "urlRakuten"),
     a_rrank: rankSrcCell(it, "rakuten", sec, p),
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,

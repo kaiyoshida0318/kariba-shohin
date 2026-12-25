@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.17.0**
+最終更新: 2026-12-25 / 現行版 **v1.17.2**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.17.0.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.17.2.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.17.0.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.17.2.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -824,7 +824,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.16.6 ⚙️設定に「🗄 端末の控え」／狩り場の追加モーダルの幅を直した
 - v1.16.7 ヘッダーに「🗄 容量」／モーダルを色分けして見分けやすくした
 - v1.16.8 localStorageが他ページで埋まっていたらIndexedDBへ逃がす
-- **v1.17.0 amazon／楽天／ラクマートのURLを複数持てるように／商品側のランキング2列を既定で隠した（最新）**
+- v1.17.0 amazon／楽天／ラクマートのURLを複数持てるように／商品側のランキング2列を既定で隠した
+- v1.17.1 楽天ライバルの「チェックした商品」から4列を外した／テストを整理して並列化（10分超→77秒）
+- **v1.17.2 商品側のamazon/楽天URLを「押して開くボタン」に（入力は基本情報の窓だけ）（最新）**
 
 ---
 
@@ -1038,8 +1040,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.17.0.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.17.0.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.17.2.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.17.2.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1423,7 +1425,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.17.0.zip
+これから  kariba-shohin-full-v1.17.2.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1766,3 +1768,36 @@ setUrlList(p, field, arr)  // 先頭を今までの欄へ、残りを配列へ�
 v1.16.1の色線（`fromSrcCls`）はこの2列に出るものなので、既定では見えなくなる。
 出所バッジ（`src-side`）のほうは残っているので、どこから拾ったかは引き続き分かる。
 **この2列を使うテストは、`data.cols.hide.added` から外してから測ること。**
+
+---
+
+## v1.17.1 / v1.17.2 の要点（引き継ぐ人へ）
+
+### テストの回し方（v1.17.1で変えた）
+
+```bash
+./runtests.sh              # 全部（並列8。約77秒）
+./runtests.sh t169.js      # 1本だけ
+JOBS=2 ./runtests.sh       # 並列数を変える
+```
+
+- **古い v0.9x 時代の11本は `tests-old/` へ退避した**。ずっと落ちていて何も教えてくれず、
+  全回帰が10分超になっていた原因。復活させるなら中身を今の作りに合わせてから
+- 並列数は 4/8/12 で実測して **8が最速**（97秒／77秒／87秒）。12は取り合いで遅くなる
+- 旧いテストは ✅ ではなく日本語の「OK」「★」で結果を出す。runtests.sh は
+  **「★か❌があるか、落ちたか、構文が壊れているか」だけ**を失敗とみなす
+- `node --check` を先にかけるので、一括置換でテストを壊してもすぐ分かる
+  （v1.17.0でまさに引用符を壊して回り道した）
+
+### 商品側のURL列（v1.17.2）
+
+```js
+function urlChipCell(p, field)   // 入力欄ではなく <a class="url-chip"> を並べる
+function urlTail(u)              // 最後のスラッシュ以降（楽天の商品コード）
+```
+
+- `addedRow` の `p_aurl` / `p_rurl` だけを差し替えた。**狩り場側（`pickPanel`）は触っていない**
+- amazonは `URL1` `URL2` の連番、楽天は `urlTail()`。読めないURLは連番に落ちる
+- `data-full` に全体を持たせて、`showUrlTip()` がそれを優先して出す
+- **商品側から `data-pf="urlAmazon"` の入力欄が無くなった**ので、そこを触るコードやテストは
+  基本情報の窓（`[data-au]`）を見ること
