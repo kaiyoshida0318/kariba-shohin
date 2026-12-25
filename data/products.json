@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:19:02.331Z",
+  "updatedAt": "2026-12-25T06:19:30.841Z",
   "fields": [
     {
       "key": "rival",
@@ -1523,15 +1523,15 @@
               "modes": {},
               "title": "ペット　指　歯ブラシ",
               "check": "before",
-              "buy": "before",
+              "buy": "arrived",
               "sales30": "",
-              "rival": "o_p14mmp",
-              "quality": "",
+              "rival": "o_dn58o9",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-12-25T06:04:50.372Z",
-          "updatedAt": "2026-12-25T06:05:29.209Z"
+          "updatedAt": "2026-12-25T06:19:27.444Z"
         },
         {
           "id": "itm_35dfvfucz2w",
