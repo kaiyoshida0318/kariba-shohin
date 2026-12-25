@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T07:28:38.068Z",
+  "updatedAt": "2026-12-25T08:02:19.951Z",
   "fields": [
     {
       "key": "rival",
@@ -1632,7 +1632,9 @@
               "rankNameRakuten": "",
               "amazonMore": [],
               "rakutenMore": [],
-              "orderMore": [],
+              "orderMore": [
+                "https://www.rakumart.com/OrderDetails?order_sn=2025071608355998-2147"
+              ],
               "refImage": "",
               "imageAmazon": "",
               "imageRakuten": "https://shop.r10s.jp/berykoko/cabinet/06723629/imgrc0078833893.jpg",
@@ -1647,7 +1649,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-25T07:28:36.278Z"
+          "updatedAt": "2026-12-25T08:02:18.273Z"
         },
         {
           "id": "itm_jdss6dia9y8",
