@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.16.3";
+const VERSION   = "1.16.4";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -1285,7 +1285,7 @@ function blankPick() {
     id: uid(), addedAt: today(), title: "",
     urlAmazon: "", urlRakuten: "", imageAmazon: "", imageRakuten: "",
     suppliers: [], urlSupplier: "", refImage: "",
-    sales30: "", memo: "", orderUrl: "", modes: {},
+    sales30: "", memo: "", orderUrl: "", rankAmazon: "", rankRakuten: "", modes: {},
     ...Object.fromEntries(Object.values(BUILTIN_VAL).map((k) => [k, stFirst(k)])),
     st: Object.fromEntries(stFields().filter((f) => !BUILTIN_VAL[f.key]).map((f) => [f.key, stFirst(f.key)])),
   };
@@ -1367,13 +1367,28 @@ function renderSupAll() {
   const go = (u) => u
     ? `<a class="sa-go" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">↗</a>`
     : `<span class="sa-go off" title="URLがありません">↗</span>`;
-  const urlBox = (label, f, ph) => `<div class="sa-fld">
-    <div class="sa-fld-lb">${esc(label)}</div>
-    <div class="sa-urlbox">
+  const urlRow = (f, ph) => `<div class="sa-urlbox">
       <input class="input-sm sa-f" data-af="${esc(f)}" type="url" value="${esc(p[f] || "")}" placeholder="${esc(ph)}">
       ${go(p[f])}
+    </div>`;
+  /* 商品URLと、その下にランキングURL（v1.16.4）。
+     狩り場から拾った商品は、まだ何も入れていなければ元の行のURLを薄く見せる。
+     打てばこの商品そのもののURLになり、表の「amazonランキング／楽天ライURL」列もそちらを出す。 */
+  const inherit = (side) => (it ? (side === "amazon" ? it.urlAmazon : it.urlRakuten) : "") || "";
+  const urlBox = (label, f, ph, rf, rlabel, side) => {
+    const inh = inherit(side);
+    return `<div class="sa-fld">
+    <div class="sa-fld-lb">${esc(label)}</div>
+    ${urlRow(f, ph)}
+    <div class="sa-fld-lb sa-sub-lb">${esc(rlabel)}</div>
+    <div class="sa-urlbox">
+      <input class="input-sm sa-f" data-af="${esc(rf)}" type="url" value="${esc(p[rf] || "")}"
+             placeholder="${esc(inh ? "元の行: " + prettyUrl(inh, 42) : "ランキングページのURL")}"
+             title="${esc(inh && !p[rf] ? "空のままなら、元の行のURLを使います\n" + inh : "")}">
+      ${go(p[rf] || inh)}
     </div>
   </div>`;
+  };
 
   const sups = supList(p).filter((o) => o.url);
 
@@ -1412,8 +1427,10 @@ function renderSupAll() {
         </div>
 
         <div class="sa-pair">
-          ${urlBox("amazon商品URL", "urlAmazon", "https://www.amazon.co.jp/…")}
-          ${urlBox("楽天商品URL", "urlRakuten", "https://item.rakuten.co.jp/…")}
+          ${urlBox("amazon商品URL", "urlAmazon", "https://www.amazon.co.jp/…",
+                   "rankAmazon", "amazonランキングURL", "amazon")}
+          ${urlBox("楽天商品URL", "urlRakuten", "https://item.rakuten.co.jp/…",
+                   "rankRakuten", "楽天ランキングURL", "rakuten")}
         </div>
 
         <section class="sa-card sa-card-raku">
@@ -1450,6 +1467,12 @@ function renderSupAll() {
   bindSupAll(box);
 }
 
+/* ランキングURLが空のとき、元の行から引き継ぐURL（v1.16.4） */
+function inheritOf(at, f) {
+  if (!at?.it) return "";
+  return (f === "rankAmazon" ? at.it.urlAmazon : at.it.urlRakuten) || "";
+}
+
 /* 基本情報の面の入力を、そのまま商品に書き込む（作りかけなら手元の下書きへ） */
 function bindSupAll(box) {
   const write = (f, v) => {
@@ -1482,9 +1505,12 @@ function bindSupAll(box) {
     el.onchange = () => {
       const f = el.dataset.af;
       let v = el.value.trim();
-      if (f === "urlRakuten") { v = cleanRakutenUrl(v); el.value = v; }
+      if (f === "urlRakuten")  { v = cleanRakutenUrl(v); el.value = v; }
+      /* 楽天のランキングURLは、狩り場側と同じく「週間」に寄せる（v1.16.4） */
+      if (f === "rankRakuten") { v = toWeeklyRanking(cleanRakutenUrl(v)); el.value = v; }
       const at = write(f, v);
       if (!at) return;
+      if (f === "rankAmazon" || f === "rankRakuten") { repaintGo(el, v || inheritOf(at, f)); return; }
       /* URLを入れ替えたら、画像も取り直す・リンクも貼り直す */
       if (f === "urlAmazon" || f === "urlRakuten") {
         const side = f === "urlAmazon" ? "amazon" : "rakuten";
@@ -2500,6 +2526,11 @@ function normRank(it) {
         urlSupplier:  supUrls(normSuppliers(p.suppliers, p.urlSupplier)),  // 上の写し（検索・重複用）
         memo:         p.memo || "",                // 自由メモ（任意。v0.97.0）
         orderUrl:     p.orderUrl || "",            // 注文URL（買付済だけ。v1.8.0）
+        /* 商品そのものに持たせるランキングURL（v1.16.4）。
+           狩り場から拾った商品は元の行のURLを使うが、ここに入っていればそちらを優先する。
+           「＋ 商品追加」で直に足した商品は元の行が無いので、ここだけが頼り。 */
+        rankAmazon:   p.rankAmazon || "",
+        rankRakuten:  p.rankRakuten || "",
         refImage:     String(p.refImage || "").slice(0, 3_000_000),   // 形状参考の画像（v1.0.0）
         imageAmazon:  p.imageAmazon || "",
         imageRakuten: p.imageRakuten || "",
@@ -3708,9 +3739,9 @@ function addedRow(r) {
     p_rimg:  imgCell(RAK),
     a_title: `<td class="td-title"><input class="input-sm pe-title" type="text" data-pf="title" value="${esc(p.title)}" placeholder="商品名"></td>`,
     p_aurl:  urlEditCell(p, "urlAmazon", "amazonURL", key),
-    a_arank: rankSrcCell(it, "amazon", sec),
+    a_arank: rankSrcCell(it, "amazon", sec, p),
     p_rurl:  urlEditCell(p, "urlRakuten", "楽天商品URL", key),
-    a_rrank: rankSrcCell(it, "rakuten", sec),
+    a_rrank: rankSrcCell(it, "rakuten", sec, p),
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     p_memo:  memoEditCell(p, key),
@@ -3732,9 +3763,9 @@ function addedRow(r) {
     p_rimg:  imgCell(RAK),
     a_title: `<td class="td-title${p.title ? "" : " none"}">${esc(p.title || "—")}</td>`,
     p_aurl:  urlCell(AMZ),
-    a_arank: rankSrcCell(it, "amazon", sec),
+    a_arank: rankSrcCell(it, "amazon", sec, p),
     p_rurl:  urlCell(RAK),
-    a_rrank: rankSrcCell(it, "rakuten", sec),
+    a_rrank: rankSrcCell(it, "rakuten", sec, p),
     p_surl:  `<td class="td-url">${urlCellHtml(p, "urlSupplier", 30, key)}</td>`,
     a_sales: `<td class="td-sales">
       <input class="sales-in" type="text" inputmode="numeric" value="${esc(p.sales30)}"
@@ -4407,9 +4438,12 @@ function fromSrcCls(side, fromSec) {
   if (!s || !s.side || sideKeyOf(fromSec) !== side) return "";
   return "src-mark " + SIDE(s.side).cls.replace("sd-", "from-");
 }
-function rankSrcCell(it, side, fromSec) {
-  const url  = side === "amazon" ? it.urlAmazon  : it.urlRakuten;
-  const name = side === "amazon" ? it.nameAmazon : it.name;
+function rankSrcCell(it, side, fromSec, p) {
+  /* v1.16.4: 商品そのものにランキングURLが入っていれば、そちらを優先する。
+     「＋ 商品追加」で直に足した商品は元の行を持たないので、これが唯一の出どころ。 */
+  const own  = p ? (side === "amazon" ? p.rankAmazon : p.rankRakuten) || "" : "";
+  const url  = own || (side === "amazon" ? it.urlAmazon  : it.urlRakuten);
+  const name = own ? "" : (side === "amazon" ? it.nameAmazon : it.name);
   if (!url && !name) return `<td class="td-rank"><span class="dash">—</span></td>`;
   const text = name || prettyUrl(url, 40);
   const mk   = fromSrcCls(side, fromSec);

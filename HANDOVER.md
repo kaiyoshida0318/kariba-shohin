@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.16.3**
+最終更新: 2026-12-25 / 現行版 **v1.16.4**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.16.3.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.16.4.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.3.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.4.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -813,7 +813,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.16.0 「＋ 商品追加」（狩り場を通さず直に足す）／モーダルを2面にして全情報を編集できるように
 - v1.16.1 面の左右を入れ替えて「基本情報」に改名／操作列を［基本情報］［仕入れ先］に／参照元の狩り場に色線
 - v1.16.2 直接追加のバッジを白＋グレーに（楽天ライバルと紛れていた）
-- **v1.16.3 「＋ 商品追加」を窓から足す形に／基本情報の面を左右2段に作り直し（最新）**
+- v1.16.3 「＋ 商品追加」を窓から足す形に／基本情報の面を左右2段に作り直し
+- **v1.16.4 商品そのものにランキングURLを持たせた（基本情報の面、各商品URLの下）（最新）**
 
 ---
 
@@ -1027,8 +1028,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.16.3.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.16.3.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.16.4.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.16.4.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1412,7 +1413,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.16.3.zip
+これから  kariba-shohin-full-v1.16.4.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1588,3 +1589,24 @@ function cancelDraft()      { … }   // 打っていたら confirm してから
 1. **クラス名の衝突**（`empty`）。短い一般的な語は必ず grep してから使う
 2. **2つの面で同じデータを持つときの上書き**。仕入れ先を片方で足したら `renderSupRows()` で揃える
 3. **入力中に面を丸ごと描き直さない**。`renderSupAll()` ではなく、変わったところだけ差し替える
+
+---
+
+## v1.16.4 の要点（引き継ぐ人へ）
+
+商品（pick）に `rankAmazon` / `rankRakuten` を足した。基本情報の面で、各商品URLのすぐ下に出る。
+
+```js
+// 表の列は、商品に入っていればそちらを優先する
+function rankSrcCell(it, side, fromSec, p) {
+  const own  = p ? (side === "amazon" ? p.rankAmazon : p.rankRakuten) || "" : "";
+  const url  = own || (side === "amazon" ? it.urlAmazon : it.urlRakuten);
+  const name = own ? "" : (side === "amazon" ? it.nameAmazon : it.name);
+  …
+}
+```
+
+- **空のときは元の行から引き継ぐ**（`inheritOf()`）。欄には入れず、placeholder と ↗ の飛び先だけで見せる。
+  値を入れてしまうと「打っていないのに打ったことになる」ので、必ず空のまま置く
+- 楽天のランキングURLは `toWeeklyRanking(cleanRakutenUrl(v))` を通す（狩り場側の `weeklyFix` と同じ扱い）
+- 色線（`fromSrcCls`）は**出所タブ**で決めているので、この欄を打っても線の位置・色は変わらない

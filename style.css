@@ -938,6 +938,8 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
 /* 欄のまとまり */
 .sa-fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 .sa-fld-lb{font-size:11px;font-weight:700;color:var(--muted)}
+/* 商品URLの下にぶら下がるランキングURLの見出し（v1.16.4） */
+.sa-sub-lb{margin-top:3px;font-weight:600;opacity:.85}
 .sa-fld input,.sa-fld textarea{width:100%}
 .sa-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 14px}
 /* 左の柱は狭いので、2つ並べたいところは必ず半分ずつにする */
