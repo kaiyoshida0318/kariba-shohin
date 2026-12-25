@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.16.7**
+最終更新: 2026-12-25 / 現行版 **v1.16.8**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.16.7.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.16.8.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.7.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.16.8.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -822,7 +822,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.16.4 商品そのものにランキングURLを持たせた（基本情報の面、各商品URLの下）
 - v1.16.5 ランキングURLのカテゴリー名（自動取得）／画像をドラッグ＆ドロップの2枠に／ラクマートの注文番号／端末の控えの詰まりを解消
 - v1.16.6 ⚙️設定に「🗄 端末の控え」／狩り場の追加モーダルの幅を直した
-- **v1.16.7 ヘッダーに「🗄 容量」／モーダルを色分けして見分けやすくした（最新）**
+- v1.16.7 ヘッダーに「🗄 容量」／モーダルを色分けして見分けやすくした
+- **v1.16.8 localStorageが他ページで埋まっていたらIndexedDBへ逃がす（最新）**
 
 ---
 
@@ -1036,8 +1037,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.16.7.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.16.7.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.16.8.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.16.8.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1421,7 +1422,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.16.7.zip
+これから  kariba-shohin-full-v1.16.8.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1710,3 +1711,25 @@ function lsCleanup() { /* 自分の古いキーだけ捨てる。今の控えが
 - 色は**値の決め打ちをせず `SIDE(...).cls.replace("sd-", "m-")`** で引く。区分を足せば自動で付いてくる
 - `openRank()` は毎回 `m-off/m-def/m-riv` を外してから付け直す。**残ると前のタブの色のままになる**
 - 商品側は `setSupPane()` で `m-new`（作りかけ）と `m-shohin`（既にある商品）を入れ替える
+
+---
+
+## v1.16.8 の要点（引き継ぐ人へ）
+
+### localStorage が埋まっていたら IndexedDB へ
+
+ユーザーの環境で、同じ `<user>.github.io` にある別ツール（ycheck / adcheck / reviewcheck）が
+**10MBをほぼ使い切っていて**、このツールの58KBすら書けなかった。他のページのデータを消して
+もらうのは筋が悪いので、**IndexedDB へ逃がす**ことにした。
+
+```js
+const IDB_NAME = "kariba-shohin", IDB_STORE = "keep", IDB_KEY = "data";
+let idbUsing = false;
+async function loadLocalAny() { /* localStorage と IndexedDB の updatedAt が新しいほう */ }
+```
+
+- `persistLocal()` の順番は **localStorage → 古いキーを捨ててもう一度 → IndexedDB → それも駄目なら内訳をログ**
+- **localStorage に書けたときは `idbDel()`** で向こうを片付ける。残すと次の起動でどちらを使うか迷う
+- 起動は `await loadLocalAny()`。`boot()` はもともと async なので待てる
+- IndexedDB も使えないときだけ「控え失敗」。そのときは `lsUsage()` の内訳を必ずログに残す
+- ⚙️設定「🗄 端末の控え」に IndexedDB の行も出て、そこから消せる

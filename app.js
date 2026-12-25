@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.16.7";
+const VERSION   = "1.16.8";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -2963,33 +2963,108 @@ function lsCleanup() {
   return freed;
 }
 
+/* ===== IndexedDB の控え（v1.16.8） =====
+   localStorage は「<ユーザー名>.github.io」ひとつぶんを、同じアカウントの全ページで分け合う。
+   他のページが上限（5〜10MB）を使い切っていると、こちらが何KBだろうと1バイトも書けない。
+   IndexedDB は同じ置き場を使うが、割り当てが桁違いに大きいので、こちらへ逃がす。
+   他のページのデータを消してもらわなくて済むのが肝心なところ。 */
+const IDB_NAME = "kariba-shohin", IDB_STORE = "keep", IDB_KEY = "data";
+let idbUsing = false;                       // いまIndexedDB側に控えているか
+function idbOpen() {
+  return new Promise((ok) => {
+    try {
+      const rq = indexedDB.open(IDB_NAME, 1);
+      rq.onupgradeneeded = () => {
+        const db = rq.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      rq.onsuccess = () => ok(rq.result);
+      rq.onerror = () => ok(null);
+    } catch { ok(null); }
+  });
+}
+function idbRun(mode, fn) {
+  return idbOpen().then((db) => new Promise((ok) => {
+    if (!db) return ok(null);
+    try {
+      const tx = db.transaction(IDB_STORE, mode);
+      const rq = fn(tx.objectStore(IDB_STORE));
+      tx.oncomplete = () => { db.close(); ok(rq ? rq.result : true); };
+      tx.onerror = tx.onabort = () => { db.close(); ok(null); };
+    } catch { db.close(); ok(null); }
+  }));
+}
+const idbGet = ()     => idbRun("readonly",  (st) => st.get(IDB_KEY));
+const idbPut = (json) => idbRun("readwrite", (st) => st.put(json, IDB_KEY));
+const idbDel = ()     => idbRun("readwrite", (st) => st.delete(IDB_KEY));
+
+/* 起動時：localStorage と IndexedDB、新しいほうを使う（v1.16.8） */
+async function loadLocalAny() {
+  const ls = loadLocal();
+  let idb = null;
+  try {
+    const raw = await idbGet();
+    if (raw) { idb = normalize(JSON.parse(raw)); idbUsing = true; }
+  } catch { /* noop */ }
+  if (!ls)  return idb;
+  if (!idb) return ls;
+  const win = (idb.updatedAt || "") > (ls.updatedAt || "") ? "idb" : "ls";
+  logLine("控え", `localStorage（${ls.updatedAt || "日時なし"}）と` +
+    `IndexedDB（${idb.updatedAt || "日時なし"}）の新しいほう＝${win === "idb" ? "IndexedDB" : "localStorage"} を使います`);
+  return win === "idb" ? idb : ls;
+}
+
 function persistLocal(stamp = true) {
   if (stamp) data.updatedAt = nowIso();
   const json = JSON.stringify(data);
-  try { localStorage.setItem(LS_DATA, json); lsWarned = false; paintStoreBadge(); return; }
-  catch { /* 下で片付けてやり直す */ }
+  try {
+    localStorage.setItem(LS_DATA, json);
+    lsWarned = false;
+    /* 向こうに古い控えが残っていると、次の起動でどちらを使うか迷う。片付けておく */
+    if (idbUsing) { idbUsing = false; idbDel(); }
+    paintStoreBadge();
+    return;
+  } catch { /* 下で片付けてやり直す */ }
 
   /* 1回目で落ちたら、自分の古いキーを捨ててもう一度だけ試す */
   const freed = lsCleanup();
   if (freed) {
-    try { localStorage.setItem(LS_DATA, json); lsWarned = false; return; }
-    catch { /* まだ足りない */ }
+    try {
+      localStorage.setItem(LS_DATA, json);
+      lsWarned = false;
+      if (idbUsing) { idbUsing = false; idbDel(); }
+      paintStoreBadge();
+      return;
+    } catch { /* まだ足りない */ }
   }
 
-  /* それでも駄目。何が場所を使っているかを必ず記録しておく（原因が分からないと直せない） */
+  /* localStorage が他のページで埋まっている。IndexedDB へ逃がす（v1.16.8）。
+     ここが通れば、他のページのデータを消してもらう必要はない。 */
   const u = lsUsage();
-  logLine("控え失敗", `この端末に控えられませんでした（${dataKB()}KB）。` +
-    `端末の控えは合計 ${u.totalKB}KB：` +
-    u.rows.slice(0, 6).map((r) => `${r.key}${r.mine ? "" : "（別ページ）"}=${r.kb}KB`).join(" / "));
-  if (!lsWarned) {
-    lsWarned = true;
-    const other = u.rows.filter((r) => !r.mine).reduce((t, r) => t + r.kb, 0);
-    toast(other > u.totalKB / 2
-      ? `この端末の控えがいっぱいです（合計 ${u.totalKB}KB のうち ${other}KB は同じGitHub Pagesの別ページぶん）。` +
-        `⚙️設定 →「🗄 端末の控え」で中身を見て消せます。GitHubへの保存は続きます`
-      : `この端末の控えが上限を超えました（${dataKB()}KB）。GitHubへの保存は続きますが、` +
-        `⚙️設定 →「🗄 端末の控え」で中身を減らしてください`, true);
-  }
+  const other = u.rows.filter((r) => !r.mine).reduce((t, r) => t + r.kb, 0);
+  idbPut(json).then((res) => {
+    if (res) {
+      idbUsing = true;
+      if (!lsWarned) {
+        lsWarned = true;
+        logLine("控え", `localStorage が満杯（合計 ${u.totalKB}KB／うち別ページ ${other}KB）のため、` +
+          `IndexedDB に控えました。読み書きは今までどおりです`);
+        toast(`この端末の localStorage は同じGitHub Pagesの別ページで埋まっていたので、` +
+          `控えを IndexedDB に切り替えました（何もしなくて大丈夫です）`);
+      }
+      paintStoreBadge();
+      return;
+    }
+    /* IndexedDBも駄目。ここまで来たら、何が使っているかを必ず残す */
+    logLine("控え失敗", `この端末に控えられませんでした（${dataKB()}KB）。` +
+      `端末の控えは合計 ${u.totalKB}KB：` +
+      u.rows.slice(0, 6).map((r) => `${r.key}${r.mine ? "" : "（別ページ）"}=${r.kb}KB`).join(" / "));
+    if (!lsWarned) {
+      lsWarned = true;
+      toast(`この端末に控えられませんでした（合計 ${u.totalKB}KB のうち ${other}KB は同じGitHub Pagesの別ページぶん）。` +
+        `⚙️設定 →「🗄 端末の控え」で中身を見て減らしてください。GitHubへの保存は続きます`, true);
+    }
+  });
 }
 /* 中身の総数。うっかり全消しを検知するための目安 */
 /* 消し飛ばし防止の件数。pickTotal() は「いま開いているタブの件数」なので、
@@ -3012,21 +3087,35 @@ function loadLocal() {
    「このツールのぶん」と「別ページのぶん」を分けて見せて、別ページのぶんは1つずつ消せるようにする。
    消してもGitHubのデータには何の影響もない。 */
 const LS_LIMIT_KB = 5120;                      // だいたいの上限（ブラウザによって5〜10MB）
-function renderStorePane() {
+async function renderStorePane() {
   const sum = $("storeSum"), list = $("storeList");
   if (!sum || !list) return;
   const u = lsUsage();
+  /* IndexedDB 側に逃がしている控え（v1.16.8） */
+  let idbKB = 0;
+  try { const raw = await idbGet(); if (raw) idbKB = Math.round((raw.length * 2) / 1024); } catch { /* noop */ }
   const mine = u.rows.filter((r) => r.mine).reduce((t, r) => t + r.kb, 0);
   const other = u.totalKB - mine;
   const pct = Math.min(100, Math.round((u.totalKB / LS_LIMIT_KB) * 100));
-  sum.innerHTML = `
+  const note = idbKB
+    ? `<p class="store-note">localStorage が満杯なので、いまは <b>IndexedDB</b> のほうに控えています。
+         読み書きは今までどおりで、何もしなくて大丈夫です。</p>`
+    : "";
+  sum.innerHTML = note + `
     <div class="store-bar"><span class="store-bar-mine" style="width:${Math.min(100, Math.round(mine / LS_LIMIT_KB * 100))}%"></span>
       <span class="store-bar-other" style="width:${Math.min(100, Math.round(other / LS_LIMIT_KB * 100))}%"></span></div>
     <div class="store-sum-tx">合計 <b>${u.totalKB}KB</b>（目安の上限 ${LS_LIMIT_KB}KB の約 ${pct}%）
       ／ <span class="store-k-mine">このツール ${mine}KB</span>
       ／ <span class="store-k-other">別ページ ${other}KB</span></div>`;
-  list.innerHTML = u.rows.length
-    ? u.rows.map((r) => `<div class="store-row${r.mine ? " mine" : ""}">
+  const idbRow = idbKB ? `<div class="store-row mine idb">
+      <span class="store-tag">このツール</span>
+      <span class="store-key" title="IndexedDB（localStorageが満杯のときの逃がし先）">IndexedDB / ${esc(IDB_NAME)}</span>
+      <span class="store-kb">${idbKB}KB</span>
+      <button class="btn btn-ghost btn-xs store-del" data-idbdel="1"
+              title="IndexedDB側の控えを消します（GitHubのデータには影響しません）">✕ 消す</button>
+    </div>` : "";
+  list.innerHTML = (idbRow || u.rows.length)
+    ? idbRow + u.rows.map((r) => `<div class="store-row${r.mine ? " mine" : ""}">
         <span class="store-tag">${r.mine ? "このツール" : "別ページ"}</span>
         <span class="store-key" title="${esc(r.key)}">${esc(r.key)}</span>
         <span class="store-kb">${r.kb}KB</span>
@@ -3036,6 +3125,15 @@ function renderStorePane() {
                title="この控えを消します（GitHubのデータには影響しません）">✕ 消す</button>`}
       </div>`).join("")
     : `<p class="hint">何も入っていません。</p>`;
+  list.querySelector("[data-idbdel]")?.addEventListener("click", async () => {
+    if (!confirm(`IndexedDB側の控え（${idbKB}KB）を消します。\n` +
+      `GitHubにあるデータには影響しません。よろしいですか？`)) return;
+    await idbDel();
+    idbUsing = false;
+    logLine("控え", `IndexedDB側の控えを捨てました（${idbKB}KB）`);
+    toast(`${idbKB}KB 空きました`);
+    renderStorePane(); paintStoreBadge();
+  });
   list.querySelectorAll("[data-storedel]").forEach((b) => {
     b.onclick = () => {
       const k = b.dataset.storedel;
@@ -3196,7 +3294,9 @@ function paintStoreBadge() {
   const btn = $("btnStore");
   btn.classList.toggle("warn", pct >= 70 && pct < 90);
   btn.classList.toggle("bad",  pct >= 90);
-  btn.title = `この端末が覚えている控え 合計 ${u.totalKB}KB（目安の上限の約 ${pct}%）。押すと中身を見られます`;
+  btn.classList.toggle("idb", idbUsing);
+  btn.title = `この端末が覚えている控え 合計 ${u.totalKB}KB（目安の上限の約 ${pct}%）。` +
+    (idbUsing ? "localStorageが満杯なのでIndexedDBに控えています。" : "") + "押すと中身を見られます";
 }
 
 function renderHeadBits() {
@@ -6433,7 +6533,7 @@ async function boot() {
   bind();
   renderHeadBits();
 
-  const local = loadLocal();
+  const local = await loadLocalAny();
   if (local) data = local;
   else {
     try {
