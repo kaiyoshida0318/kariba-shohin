@@ -963,6 +963,18 @@ tr.row-flash > td{animation:rowFlash 2s ease-out}
 .sa-srcpick{display:flex;flex-direction:column;gap:5px;margin-top:5px}
 .sa-srcpick select{width:100%;min-width:0}
 .sa-srcpick select:disabled{color:var(--muted);background:var(--row-alt)}
+/* URLから割り出した店の行に、うっすら色を当てる（v1.18.1） */
+.sa-srcitem option.sa-opt-hit{background-color:#e8f5ee;color:#1f7a52;font-weight:700}
+.sa-srcitem.has-hit{border-color:#9ccdb4;background-color:#f6fcf9}
+.sa-shophint{
+  display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;
+  font-size:10.5px;color:var(--muted);padding:4px 7px;border-radius:7px;
+  background:var(--row-alt);border:1px solid var(--border);
+}
+.sa-shophint.hit{background:#e8f5ee;border-color:#cbe6da;color:#1f7a52}
+.sa-shophint-lb{font-weight:700;opacity:.8}
+.sa-shophint b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+.sa-shophint-x{opacity:.85}
 .sa-src-n{
   font-size:11px;color:var(--muted);min-width:0;flex:1 1 auto;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -1850,3 +1862,10 @@ tr.row-live.row-dirty > td{box-shadow:inset 0 1px 0 #f0c75e,inset 0 -1px 0 #f0c7
 .url-chip > :not(.url-chip-go){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .url-chip:hover{background:var(--sec-soft,#eef4fd);border-color:var(--sec,var(--accent))}
 .url-chip-go{flex:0 0 auto;font-size:9.5px;opacity:.65}
+
+
+/* 削除は左下。閉じる系のボタンから離し、ふだんは控えめに（v1.18.1） */
+#supDel{
+  margin-right:10px;border-color:var(--border);color:#b4232a;background:var(--surface);
+}
+#supDel:hover{background:#fdecea;border-color:#e4b4b0}

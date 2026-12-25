@@ -20,7 +20,7 @@
   <div class="head-row head-brand">
     <div class="brand">
       <img class="brand-logo" src="logo.png?v=5" alt="狩り場商品くん" width="679" height="96">
-      <span class="ver-badge" id="verLabel">v1.18.0</span>
+      <span class="ver-badge" id="verLabel">v1.18.1</span>
       <button class="btn btn-ghost btn-sm win-btn" id="btnNewWin" title="同じ画面をもう1つ開く">⧉ 新しいウィンドウ</button>
     </div>
     <div class="head-actions">
@@ -410,8 +410,6 @@
       <span class="pick-hdr-cnt" id="supCnt">0 件</span>
       <span class="sup-saved" id="supSaved"></span>
       <div class="grow"></div>
-      <button class="btn btn-danger btn-sm" id="supDel" hidden
-              title="この商品を一覧から消します">🗑 この商品を削除</button>
       <button class="icon-btn" id="supClose" title="閉じる">✕</button>
     </div>
     <!-- 2つの面を行き来する（v1.16.0 / v1.16.1で左右を入れ替え・改名） -->
@@ -442,6 +440,9 @@
       </section>
     </div>
     <div class="modal-foot">
+      <!-- 削除は左下へ（v1.18.1）。右上の ✕ の隣だと、閉じるつもりで押してしまう -->
+      <button class="btn btn-ghost btn-danger btn-sm" id="supDel" hidden
+              title="この商品を一覧から消します">🗑 この商品を削除</button>
       <span class="sup-foot-note" id="supFootNote">入力したそばから保存されます</span>
       <div class="grow"></div>
       <button class="btn btn-sm" id="supOk">閉じる</button>

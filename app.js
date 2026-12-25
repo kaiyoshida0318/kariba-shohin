@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.18.0";
+const VERSION   = "1.18.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -1605,13 +1605,6 @@ function renderSupAll() {
                    "rankRakuten", "楽天ランキングURL", "rakuten")}
         </div>
 
-        <section class="sa-card sa-card-raku">
-          <div class="sa-card-hd"><span class="sa-card-ttl">🛒 ラクマート</span>
-            <span class="sa-card-sub">注文番号だけでも ↗ で飛べます</span></div>
-          ${urlRow("orderUrl", "ラクマートURL / 注文番号", "text")}
-          <div class="sa-ordno" id="saOrdNo">${orderNoHtml(p.orderUrl, p)}</div>
-        </section>
-
         <section class="sa-card sa-card-sup">
           <div class="sa-card-hd"><span class="sa-card-ttl">🏭 仕入れ先</span>
             <span class="sa-card-sub">1件目が一覧に出ます</span>
@@ -1624,6 +1617,13 @@ function renderSupAll() {
                    placeholder="${sups.length ? "もう1件足す（任意）" : "仕入れ先URL（任意）"}">
             <button type="button" class="btn btn-ghost btn-xs sa-supbtn">＋ 足す</button>
           </div>
+        </section>
+
+        <section class="sa-card sa-card-raku">
+          <div class="sa-card-hd"><span class="sa-card-ttl">🛒 ラクマート</span>
+            <span class="sa-card-sub">注文番号だけでも ↗ で飛べます</span></div>
+          ${urlRow("orderUrl", "ラクマートURL / 注文番号", "text")}
+          <div class="sa-ordno" id="saOrdNo">${orderNoHtml(p.orderUrl, p)}</div>
         </section>
 
         <div class="sa-fld sa-memo-fld">
@@ -1713,6 +1713,24 @@ async function fetchRankName(side, quiet) {
    直接追加で足した商品を、あとから狩り場の行にぶら下げ直せるようにする。
    中では「その商品を別の行の picks へ移す」だけ。商品そのものは何も変わらない。 */
 const SRC_SECS = () => [SEC(DIRECT_SEC), ...SECTIONS.filter((x) => !isAdded(x.key) && !x.hidden)];
+
+/* ---------- URLからどの店のものか割り出す（v1.18.1） ----------
+   楽天は item.rakuten.co.jp/<店ID>/… / www.rakuten.co.jp/<店ID>/ という作りなので、
+   最初のパスがそのまま店ID。ランキングURL（ranking.rakuten.co.jp/…）は店ではないので空を返す。 */
+function shopKeyOfUrl(u) {
+  try {
+    const x = new URL(String(u || "").trim());
+    const h = x.hostname.replace(/^www\./i, "").toLowerCase();
+    if (h !== "item.rakuten.co.jp" && h !== "rakuten.co.jp") return "";
+    const seg = x.pathname.split("/").filter(Boolean);
+    return (seg[0] || "").toLowerCase();
+  } catch { return ""; }
+}
+/* その商品のURLから拾える店ID（複数URLぶん全部） */
+const pickShopKeys = (p) => new Set(
+  urlListOf(p, "urlRakuten").map(shopKeyOfUrl).filter(Boolean));
+/* 狩り場の行（ライバル店）の店ID */
+const itemShopKey = (it) => shopKeyOfUrl(it?.urlRakuten || "");
 const itemLabel = (it) => it.name || it.nameAmazon || "（名称なし）";
 function srcItemsOf(secKey) {
   if (secKey === DIRECT_SEC) return [];
@@ -1722,6 +1740,11 @@ function srcPickerHtml(at) {
   const curSec = at.draft ? (supDraftTo?.sec || DIRECT_SEC) : at.sec;
   const curIt  = at.draft ? (supDraftTo?.itemId || "") : (at.it?.id || "");
   const list = srcItemsOf(curSec);
+  /* v1.18.1: 商品の楽天URLから店を割り出して、それらしい行に印を付ける */
+  const keys = pickShopKeys(at.p);
+  const hit = (x) => keys.size > 0 && keys.has(itemShopKey(x));
+  const hitAny = list.some(hit);
+  const shopName = [...keys][0] || "";
   return `<div class="sa-srcpick">
     <select class="input-sm sa-srcsec" title="どの狩り場から拾ったことにするか">
       ${SRC_SECS().map((x) => `<option value="${esc(x.key)}"${x.key === curSec ? " selected" : ""}
@@ -1729,12 +1752,23 @@ function srcPickerHtml(at) {
     </select>
     ${curSec === DIRECT_SEC
       ? `<select class="input-sm sa-srcitem" disabled><option>（狩り場を通していません）</option></select>`
-      : `<select class="input-sm sa-srcitem" title="${esc(SEC(curSec).nameLabel || "行")}を選ぶ">
+      : `<select class="input-sm sa-srcitem${hitAny ? " has-hit" : ""}"
+           title="${esc(SEC(curSec).nameLabel || "行")}を選ぶ">
           ${list.length
             ? list.map((x) => `<option value="${esc(x.id)}"${x.id === curIt ? " selected" : ""}
-                >${esc(itemLabel(x))}</option>`).join("")
+                ${hit(x) ? ` class="sa-opt-hit"` : ""}
+                >${hit(x) ? "✓ " : ""}${esc(itemLabel(x))}</option>`).join("")
             : `<option value="">（この狩り場にまだ行がありません）</option>`}
         </select>`}
+    ${shopName
+      ? `<div class="sa-shophint${hitAny ? " hit" : ""}">
+           <span class="sa-shophint-lb">このURLの店</span>
+           <b>${esc(shopName)}</b>
+           <span class="sa-shophint-x">${hitAny
+             ? "✓ の行がそれです"
+             : (curSec === "rivals" ? "この狩り場にはまだ無いようです" : "楽天ライバルで探せます")}</span>
+         </div>`
+      : ""}
   </div>`;
 }
 /* 商品を別の行へ移す。移せたら新しいキーを返す */
@@ -1988,9 +2022,12 @@ function bindSupAll(box) {
     secSel.onchange = () => {
       const sec = secSel.value;
       if (sec === DIRECT_SEC) { applySrc(sec, ""); return; }
-      const first = srcItemsOf(sec)[0];
-      if (!first) { toast(`${SEC(sec).label} にはまだ行がありません`, true); renderSupAll(); return; }
-      applySrc(sec, first.id);
+      const list = srcItemsOf(sec);
+      if (!list.length) { toast(`${SEC(sec).label} にはまだ行がありません`, true); renderSupAll(); return; }
+      /* URLから割り出せた店があれば、それを選んでおく（v1.18.1） */
+      const keys = pickShopKeys(supAt().p);
+      const best = list.find((x) => keys.size > 0 && keys.has(itemShopKey(x))) || list[0];
+      applySrc(sec, best.id);
     };
   }
   if (itemSel) {
