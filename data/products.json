@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:17:05.008Z",
+  "updatedAt": "2026-12-25T06:19:02.331Z",
   "fields": [
     {
       "key": "rival",
@@ -1065,14 +1065,14 @@
               "sales30": "",
               "memo": "",
               "check": "before",
-              "buy": "before",
-              "rival": "o_p14mmp",
-              "quality": "",
+              "buy": "arrived",
+              "rival": "o_dn58o9",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-12-25T05:50:09.049Z",
-          "updatedAt": "2026-12-25T06:17:02.538Z"
+          "updatedAt": "2026-12-25T06:18:59.086Z"
         },
         {
           "id": "itm_avc1t6808dj",
