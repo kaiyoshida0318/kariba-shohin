@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T04:28:23.392Z",
+  "updatedAt": "2026-12-25T04:29:28.186Z",
   "fields": [
     {
       "key": "rival",
@@ -1983,6 +1983,31 @@
           "checkedAt": "",
           "picks": [
             {
+              "id": "itm_yg09eexq83x",
+              "addedAt": "2026-12-25",
+              "title": "ウエスト調整",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/kiracoco/mz2108-copy/",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "orderUrl": "",
+              "modes": {},
+              "rankAmazon": "",
+              "rankRakuten": "https://ranking.rakuten.co.jp/weekly/564897/",
+              "rankNameAmazon": "",
+              "rankNameRakuten": "バッグ・小物・ブランド雑貨 > ベルト・サスペンダー > バックル",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_68cd46onl5c",
               "addedAt": "2026-12-25",
               "urlAmazon": "",
@@ -2009,7 +2034,7 @@
             }
           ],
           "createdAt": "2026-12-25T01:38:38.160Z",
-          "updatedAt": "2026-12-25T04:27:45.957Z"
+          "updatedAt": "2026-12-25T04:29:27.687Z"
         }
       ]
     },
