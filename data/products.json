@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T03:07:27.751Z",
+  "updatedAt": "2026-12-25T03:07:44.306Z",
   "fields": [
     {
       "key": "rival",
@@ -1094,7 +1094,7 @@
               ],
               "urlSupplier": "https://detail.1688.com/offer/1097776615166.html?spm=a261y.7663282.siteRecommend.34.7fcc7b46s2Vmxu&traceId=213deec917979275452041177e0ed1&spm-auction=1048636471710",
               "memo": "",
-              "orderUrl": "",
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026122413273982-2147",
               "rankAmazon": "",
               "rankRakuten": "",
               "refImage": "",
@@ -1103,7 +1103,7 @@
               "modes": {},
               "title": "かかと　補修",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1123,7 +1123,7 @@
               ],
               "urlSupplier": "https://detail.1688.com/offer/680941362577.html?spm=a26352.13672862.offerlist.8.44987c04hZGS37&cosite=-&tracelog=p4p&_p_isad=1&clickid=d22042cc44c94f9989344cfa49f3ef4c&sessionid=72cfe8d21dba48be96ec6c60c86a303b&sourceId=V1-208034e2a3af9d3d7791003f78b66481-S02",
               "memo": "",
-              "orderUrl": "",
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026122413273982-2147",
               "rankAmazon": "",
               "rankRakuten": "",
               "refImage": "",
@@ -1140,7 +1140,7 @@
             }
           ],
           "createdAt": "2026-08-26T03:26:09.316Z",
-          "updatedAt": "2026-12-25T03:06:41.174Z"
+          "updatedAt": "2026-12-25T03:07:43.144Z"
         },
         {
           "id": "itm_z3q7p368bm7",
