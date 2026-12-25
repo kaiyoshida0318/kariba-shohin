@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.17.2";
+const VERSION   = "1.18.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -1343,6 +1343,7 @@ function showSupModal(list, pane = "ref") {
    まだ data には入れない。［追加する］を押した時点で直接追加の置き場に入れる。
    途中でやめても空の行が残らないようにするため。 */
 let supDraft = null;
+let supDraftTo = null;          // 作りかけの行き先 { sec, itemId }。null なら直接追加の置き場
 let supImgSide = "amazon";                      // 大きく出すほうに選んだモール（押して変える）
 /* 実際に大きく出すほう（v1.16.5）。
    選んだほうに画像が無くて、もう片方に入っていれば、そちらを出す。
@@ -1414,6 +1415,7 @@ function openNewPickModal() {
   supTarget = null; supKey = null; supRef = "";
   $("supSaved").textContent = ""; $("supSaved").classList.remove("on");   // 前の編集の名残を消す
   supDraft = blankPick();
+  supDraftTo = null;
   supImgSide = "amazon";
   showSupModal([], "all");
 }
@@ -1427,14 +1429,17 @@ function commitDraft() {
     setTimeout(() => $("supAll").querySelector("[data-af='title']")?.focus(), 30);
     return false;
   }
-  const it = directItem();
+  /* 出所で選んだ行があれば、そこへ。無ければ直接追加の置き場（v1.18.0） */
+  const to = supDraftTo && itemsOf(supDraftTo.sec).find((x) => x.id === supDraftTo.itemId);
+  const sec = to ? supDraftTo.sec : DIRECT_SEC;
+  const it = to || directItem();
   it.picks.unshift(d);
   it.updatedAt = nowIso();
   persistLocal(); markDirty(true);
-  supDraft = null;
+  supDraft = null; supDraftTo = null;
   supKey = `${it.id}|${d.id}`;                  // 以後はふつうの編集として扱う
-  if (d.urlAmazon  && !d.imageAmazon)  fetchPickImage(DIRECT_SEC, it.id, d.id, "amazon");
-  if (d.urlRakuten && !d.imageRakuten) fetchPickImage(DIRECT_SEC, it.id, d.id, "rakuten");
+  if (d.urlAmazon  && !d.imageAmazon)  fetchPickImage(sec, it.id, d.id, "amazon");
+  if (d.urlRakuten && !d.imageRakuten) fetchPickImage(sec, it.id, d.id, "rakuten");
   toast("商品を追加しました" + (d.urlAmazon || d.urlRakuten ? "（画像は裏で取得します）" : ""));
   return true;
 }
@@ -1578,8 +1583,8 @@ function renderSupAll() {
           <div class="sa-src">
             ${S.side ? `<span class="src-side ${SIDE(S.side).cls}">${esc(SIDE(S.side).label.replace(/\n/g, " "))}</span>`
                      : `<span class="src-side sd-direct">直接追加</span>`}
-            ${S.side && it?.name ? `<span class="sa-src-n" title="${esc(it.name)}">${esc(it.name)}</span>` : ""}
           </div>
+          ${srcPickerHtml(at)}
         </div>
 
         <h3 class="sa-sec-ttl">状態</h3>
@@ -1702,6 +1707,51 @@ async function fetchRankName(side, quiet) {
     toast("ページから名前が取れませんでした。手で入れてください", true);
   }
   if (supPane === "all") paintGenreUI(side);
+}
+
+/* ---------- 出所を選び直す（v1.18.0） ----------
+   直接追加で足した商品を、あとから狩り場の行にぶら下げ直せるようにする。
+   中では「その商品を別の行の picks へ移す」だけ。商品そのものは何も変わらない。 */
+const SRC_SECS = () => [SEC(DIRECT_SEC), ...SECTIONS.filter((x) => !isAdded(x.key) && !x.hidden)];
+const itemLabel = (it) => it.name || it.nameAmazon || "（名称なし）";
+function srcItemsOf(secKey) {
+  if (secKey === DIRECT_SEC) return [];
+  return itemsOf(secKey).slice().sort((a, b) => itemLabel(a).localeCompare(itemLabel(b), "ja"));
+}
+function srcPickerHtml(at) {
+  const curSec = at.draft ? (supDraftTo?.sec || DIRECT_SEC) : at.sec;
+  const curIt  = at.draft ? (supDraftTo?.itemId || "") : (at.it?.id || "");
+  const list = srcItemsOf(curSec);
+  return `<div class="sa-srcpick">
+    <select class="input-sm sa-srcsec" title="どの狩り場から拾ったことにするか">
+      ${SRC_SECS().map((x) => `<option value="${esc(x.key)}"${x.key === curSec ? " selected" : ""}
+        >${esc(x.icon || "")} ${esc(x.label)}</option>`).join("")}
+    </select>
+    ${curSec === DIRECT_SEC
+      ? `<select class="input-sm sa-srcitem" disabled><option>（狩り場を通していません）</option></select>`
+      : `<select class="input-sm sa-srcitem" title="${esc(SEC(curSec).nameLabel || "行")}を選ぶ">
+          ${list.length
+            ? list.map((x) => `<option value="${esc(x.id)}"${x.id === curIt ? " selected" : ""}
+                >${esc(itemLabel(x))}</option>`).join("")
+            : `<option value="">（この狩り場にまだ行がありません）</option>`}
+        </select>`}
+  </div>`;
+}
+/* 商品を別の行へ移す。移せたら新しいキーを返す */
+function movePickTo(key, toSec, toItemId) {
+  const at = locatePick(key);
+  if (!at) return null;
+  const to = toSec === DIRECT_SEC
+    ? directItem()
+    : itemsOf(toSec).find((x) => x.id === toItemId);
+  if (!to || to.id === at.it.id) return null;
+  at.it.picks = at.it.picks.filter((x) => x.id !== at.p.id);
+  at.it.updatedAt = nowIso();
+  to.picks.unshift(at.p);
+  to.updatedAt = nowIso();
+  persistLocal(); markDirty(true);
+  logLine("出所", `「${at.p.title || "（名前なし）"}」を ${SEC(toSec).label} / ${itemLabel(to)} に移しました`);
+  return `${to.id}|${at.p.id}`;
 }
 
 /* 基本情報の面の入力を、そのまま商品に書き込む（作りかけなら手元の下書きへ） */
@@ -1915,6 +1965,41 @@ function bindSupAll(box) {
     };
   });
 
+  /* 出所を選び直す（v1.18.0） */
+  const secSel = box.querySelector(".sa-srcsec");
+  const itemSel = box.querySelector(".sa-srcitem");
+  const applySrc = (toSec, toItem) => {
+    const at = supAt();
+    if (!at) return;
+    if (at.draft) {
+      supDraftTo = toSec === DIRECT_SEC ? null : { sec: toSec, itemId: toItem };
+      renderSupAll();
+      return;
+    }
+    const next = movePickTo(supKey, toSec, toItem);
+    if (!next) { renderSupAll(); return; }
+    supKey = next;
+    supSaved();
+    toast(`出所を「${SEC(toSec).label}」に移しました`);
+    renderAll();                       // 表の出所・色線・絞り込みも変わる
+    renderSupAll();
+  };
+  if (secSel) {
+    secSel.onchange = () => {
+      const sec = secSel.value;
+      if (sec === DIRECT_SEC) { applySrc(sec, ""); return; }
+      const first = srcItemsOf(sec)[0];
+      if (!first) { toast(`${SEC(sec).label} にはまだ行がありません`, true); renderSupAll(); return; }
+      applySrc(sec, first.id);
+    };
+  }
+  if (itemSel) {
+    itemSel.onchange = () => {
+      if (!itemSel.value) return;
+      applySrc(secSel.value, itemSel.value);
+    };
+  }
+
   box.querySelectorAll(".sa-refetch").forEach((b) => {
     b.onclick = () => {
       const at = supAt();
@@ -2005,7 +2090,7 @@ function closeSupModal() {
   /* 基本情報の面では画像・URL・状態まで触れるので、必ず表を描き直す（v1.16.0） */
   const redraw = !supTarget || supPane === "all" || Boolean(supDraft);
   $("supModal").hidden = true;
-  supTarget = null; supDirty = false; supKey = null; supDraft = null; supPane = "all";
+  supTarget = null; supDirty = false; supKey = null; supDraft = null; supDraftTo = null; supPane = "all";
   if (redraw) renderAll();
 }
 /* 作りかけを捨てるとき、何か打っていたら一度きく（v1.16.2） */
@@ -5463,6 +5548,14 @@ function openRank(item) {
     $("rSide").value = side;
     $("rSide").className = "side-sel side-sel-lg " + SIDE(side).cls;
   }
+
+  /* URL欄の見出しは、表の列と同じ出どころにする（v1.17.3）。
+     「楽天 URL」では何のURLか分からないので、タブに合わせて
+     amazonランキングURL / 楽天ランキングURL / 楽天ショップURL（ライバル）と出す。
+     項目管理で付け直した名前があれば、そちらが優先される。 */
+  const urlLab = (f) => colLabel(URL_COLS[f], view);
+  $("rUrlAmzLab").textContent = urlLab("urlAmazon");
+  $("rUrlRakLab").textContent = urlLab("urlRakuten");
 
   /* URL → そのモールのジャンル名、の順に並べ直す */
   const NAME_BOX = { urlRakuten: "fName", url: "fName", urlAmazon: "fName2" };

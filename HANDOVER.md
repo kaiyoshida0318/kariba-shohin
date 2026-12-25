@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.17.2**
+最終更新: 2026-12-25 / 現行版 **v1.18.0**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.17.2.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.18.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.17.2.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.18.0.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -826,7 +826,9 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.16.8 localStorageが他ページで埋まっていたらIndexedDBへ逃がす
 - v1.17.0 amazon／楽天／ラクマートのURLを複数持てるように／商品側のランキング2列を既定で隠した
 - v1.17.1 楽天ライバルの「チェックした商品」から4列を外した／テストを整理して並列化（10分超→77秒）
-- **v1.17.2 商品側のamazon/楽天URLを「押して開くボタン」に（入力は基本情報の窓だけ）（最新）**
+- v1.17.2 商品側のamazon/楽天URLを「押して開くボタン」に（入力は基本情報の窓だけ）
+- v1.17.3 狩り場の追加モーダルのURL欄の見出しを、表の列と同じ出どころに揃えた
+- **v1.18.0 出所をあとから選び直せるように（商品を別の行へ移す）（最新）**
 
 ---
 
@@ -1040,8 +1042,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.17.2.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.17.2.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.18.0.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.18.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1425,7 +1427,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.17.2.zip
+これから  kariba-shohin-full-v1.18.0.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -1801,3 +1803,42 @@ function urlTail(u)              // 最後のスラッシュ以降（楽天の�
 - `data-full` に全体を持たせて、`showUrlTip()` がそれを優先して出す
 - **商品側から `data-pf="urlAmazon"` の入力欄が無くなった**ので、そこを触るコードやテストは
   基本情報の窓（`[data-au]`）を見ること
+
+---
+
+## v1.17.3 の要点（引き継ぐ人へ）
+
+狩り場の追加モーダルのURL欄の見出しが、index.html に「Amazon URL」「楽天 URL」と
+**べた書き**されていて、表の列名（`URL_COLS` / `urlLabels`）と食い違っていた。
+
+```js
+const urlLab = (f) => colLabel(URL_COLS[f], view);   // 表の列とまったく同じ出どころ
+$("rUrlAmzLab").textContent = urlLab("urlAmazon");
+$("rUrlRakLab").textContent = urlLab("urlRakuten");
+```
+
+これで amazonランキングURL / 楽天ランキングURL / 楽天ショップURL（ライバル）がタブに合って出る。
+`colLabel` を通しているので、**項目管理で付け直した名前も自動で効く**。
+**画面に出す文言は、べた書きせず列の定義から引くこと。** 片方だけ直して食い違う事故が起きる。
+
+---
+
+## v1.18.0 の要点（引き継ぐ人へ）
+
+### 出所を選び直す
+
+基本情報の面の「出所」に、狩り場を選ぶ `select` とその中の行を選ぶ `select` を置いた。
+
+```js
+function movePickTo(key, toSec, toItemId)   // 元の行の picks から外して、先の行へ unshift
+let supDraftTo = null;                      // 作りかけの行き先 { sec, itemId }。null なら直接追加
+```
+
+- **商品そのものは何も触らない。** `picks` の所属を移すだけなので、件数は増減しない
+- 移すと `supKey`（`itemId|pickId`）が変わる。**`supKey` を付け替えてから `renderSupAll()` すること**。
+  忘れると、以後の書き込みが元の行の商品を探して見つからなくなる
+- 作りかけ（まだデータに入っていない）のときは `supDraftTo` に覚えておき、`commitDraft()` で使う。
+  `closeSupModal()` と `openNewPickModal()` の両方で null に戻す
+- 行が1つも無い狩り場を選んだときは、移さずに知らせて選択を戻す
+- 左の柱が縦に伸びたので、メイン画像を 260→210px、置き場を 92→76px に詰めた
+  （`t159.js` の「縦に収まる」が見張っている）
