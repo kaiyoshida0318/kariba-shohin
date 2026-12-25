@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-24T08:52:17.652287Z",
+  "updatedAt": "2026-12-25T01:38:42.620Z",
   "fields": [
     {
       "key": "rival",
@@ -1800,6 +1800,47 @@
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
           "updatedAt": "2026-12-24T07:39:56.943Z"
+        }
+      ]
+    },
+    "direct": {
+      "items": [
+        {
+          "id": "itm_direct",
+          "name": "直接追加",
+          "category": "未分類",
+          "image": "",
+          "url": "",
+          "urlAmazon": "",
+          "urlRakuten": "",
+          "nameAmazon": "",
+          "modes": {},
+          "checkNote": "",
+          "checkedAt": "",
+          "picks": [
+            {
+              "id": "itm_68cd46onl5c",
+              "addedAt": "2026-12-25",
+              "title": "メガネチェーン",
+              "urlAmazon": "",
+              "urlRakuten": "",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "suppliers": [],
+              "urlSupplier": "",
+              "refImage": "",
+              "sales30": "",
+              "memo": "",
+              "orderUrl": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            }
+          ],
+          "createdAt": "2026-12-25T01:38:38.160Z",
+          "updatedAt": "2026-12-25T01:38:38.160Z"
         }
       ]
     },
