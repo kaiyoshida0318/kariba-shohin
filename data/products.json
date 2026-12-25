@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-25T06:05:31.116Z",
+  "updatedAt": "2026-12-25T06:12:57.542Z",
   "fields": [
     {
       "key": "rival",
@@ -263,7 +263,7 @@
           "w": 95
         },
         "p_rurl": {
-          "w": 95
+          "w": 119
         },
         "p_aimg": {
           "w": 90
@@ -1460,6 +1460,8 @@
           "url": "",
           "urlAmazon": "",
           "urlRakuten": "https://www.rakuten.co.jp/umiwo/",
+          "nameAmazon": "",
+          "modes": {},
           "checkNote": "",
           "checkedAt": "2026-12-25",
           "picks": [
@@ -1493,9 +1495,7 @@
             }
           ],
           "createdAt": "2026-12-25T06:04:50.372Z",
-          "updatedAt": "2026-12-25T06:05:29.209Z",
-          "modes": {},
-          "nameAmazon": ""
+          "updatedAt": "2026-12-25T06:05:29.209Z"
         },
         {
           "id": "itm_35dfvfucz2w",
