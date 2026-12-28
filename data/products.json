@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T08:53:53.793Z",
+  "updatedAt": "2026-12-28T08:55:17.830Z",
   "fields": [
     {
       "key": "rival",
@@ -1819,9 +1819,7 @@
               "rankNameAmazon": "",
               "rankNameRakuten": "",
               "amazonMore": [],
-              "rakutenMore": [
-                "https://item.rakuten.co.jp/berykoko/11000042/"
-              ],
+              "rakutenMore": [],
               "orderMore": [],
               "refImage": "",
               "imageAmazon": "",
@@ -1871,7 +1869,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-28T08:53:52.002Z"
+          "updatedAt": "2026-12-28T08:55:15.843Z"
         },
         {
           "id": "itm_jdss6dia9y8",
