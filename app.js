@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.19.1";
+const VERSION   = "1.20.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -512,7 +512,20 @@ const ST_DEFAULT_FIELDS = [
     { v: "skip",   label: "スキップ", color: "purple" },
   ] },
 ];
-const ST_DEFAULT = (key) => ST_DEFAULT_FIELDS.find((f) => f.key === key);
+/* 仕入れ先1件ごとの状態（v1.20.0）。
+   商品の項目（買付・商品品質…）とは別立てにしてある。表の列にはならず、
+   仕入れ先の行の中にだけ出る。中身（文言・色・増減）は🏷項目管理でいじれる。
+   ここも値の決め打ちはしない。色と並び順だけで扱う。 */
+const SUP_ST_KEY = "supst";
+const SUP_ST_FIELD = { key: SUP_ST_KEY, title: "仕入れ先の状態", opts: [
+  { v: "",      label: "選択前",   color: "gray" },
+  { v: "fixed", label: "買付確定", color: "blue" },
+  { v: "skip",  label: "スキップ", color: "red"  },
+] };
+const ST_DEFAULT = (key) =>
+  ST_DEFAULT_FIELDS.find((f) => f.key === key) || (key === SUP_ST_KEY ? SUP_ST_FIELD : null);
+/* 🏷項目管理と data.labels が面倒を見る項目ぜんぶ（商品の項目＋仕入れ先の状態） */
+const ALL_ST_FIELDS = () => [...stFields(), SUP_ST_FIELD];
 
 /* ---------- 項目そのものの増減（data.fields） ----------
    既定の4つは列キーが決まっている（既存の設定を壊さないため）。
@@ -582,16 +595,18 @@ function upgradeLabels(labels) {
 
 /* 既にきちんとした形なら作り直さない（同じ配列を返し続ける） */
 function ensureLabels() {
-  const ok = data.labels && stFields().every((f) =>
+  const ok = data.labels && ALL_ST_FIELDS().every((f) =>
     Array.isArray(data.labels[f.key]) && data.labels[f.key].length);
-  if (!ok) data.labels = normLabels(data.labels, stFields());
+  if (!ok) data.labels = normLabels(data.labels, ALL_ST_FIELDS());
   return data.labels;
 }
 
 /* 保存用に整える。項目の増減・並べ替えができるので中身は自由 */
 function normLabels(raw, fields) {
   const out = {};
-  for (const f of (fields || ST_DEFAULT_FIELDS)) {
+  /* 仕入れ先の状態（v1.20.0）は data.fields に入っていないので、ここで必ず足す。
+     足し忘れると、保存して読み直した瞬間に既定へ戻ってしまう。 */
+  for (const f of [...(fields || ST_DEFAULT_FIELDS), SUP_ST_FIELD]) {
     const def = ST_DEFAULT(f.key)?.opts || NEW_FIELD_OPTS;
     const saved = Array.isArray(raw?.[f.key]) ? raw[f.key] : null;
     const src = saved && saved.length ? saved : def;
@@ -824,13 +839,30 @@ function normSuppliers(raw, legacy) {
   const src = Array.isArray(raw) ? raw : urlLines(legacy);
   return src
     .map((o) => (typeof o === "string"
-      ? { url: o.trim(), img: "", memo: "" }
+      ? { url: o.trim(), img: "", memo: "", st: "" }
       : { url: String(o?.url || "").trim(), img: String(o?.img || "").trim(),
-          memo: String(o?.memo || "").slice(0, 500) }))
+          memo: String(o?.memo || "").slice(0, 500),
+          st: String(o?.st ?? "").slice(0, 24) }))        // v1.20.0 この仕入れ先の状態
     .filter((o) => o.url)
-    .slice(0, 30);
+    .slice(0, 30)
+    .sort(bySupSt);                                   // v1.20.1 決めたものを上へ
 }
+/* 仕入れ先の並び（v1.20.1）。
+   「いい状態」（青・緑）を上、見送り（赤・ピンク）を下、それ以外（選択前など）は真ん中。
+   ここも値の決め打ちはしない。🏷項目管理で色を変えれば、そのとおりに並び替わる。
+   同じ段の中では、今の並び（↑↓で入れ替えたぶん）をそのまま保つ。 */
+function supRank(st) {
+  const o = stList(SUP_ST_KEY).find((x) => x.v === (st ?? ""));
+  if (!o) return 1;
+  if (NG_COLORS.has(o.color)) return 2;                              // 見送りは下
+  if (OK_COLORS.has(o.color) || DONE_COLORS.has(o.color)) return 0;  // 決めたものは上
+  return 1;
+}
+/* Array#sort は安定なので、同じ段のものは今の順のまま */
+const bySupSt = (a, b) => supRank(a.st) - supRank(b.st);
 const supList = (p) => normSuppliers(p?.suppliers, p?.urlSupplier);
+/* 一覧に出す1件＝並べ替えたあとの先頭。「開く」もここへ飛ぶ */
+const supMain = (p) => supList(p)[0] || null;
 const supUrls = (list) => joinUrls(list.map((o) => o.url));
 
 /* ---------- 1つの欄に複数のURLを持つ（v1.17.0） ----------
@@ -1160,7 +1192,7 @@ let supTimer  = null;
    GitHub へは今までどおり自動保存（4秒アイドル）に乗せる。 */
 function supCommit(now) {
   if (!supTarget && !supKey && !supDraft) return;
-  const list = supValues().filter((o) => o.url);
+  const list = supValues().filter((o) => o.url).sort(bySupSt);   // v1.20.1 決めたものが1件目
   /* 作りかけ（＋商品追加の窓）は、手元の下書きに書くだけ。データには入れない（v1.16.2） */
   if (supDraft) {
     supDraft.suppliers   = list;
@@ -1367,7 +1399,7 @@ function showSupModal(list, pane = "ref") {
   paintSupHead();
   paintSupFoot();
   $("supRefUrl").value = /^https?:/i.test(supRef) ? supRef : "";
-  renderSupRows(list.filter((o) => o.url).length ? list : [{ url: "", img: "", memo: "" }]);
+  renderSupRows(list.filter((o) => o.url).length ? list : [{ url: "", img: "", memo: "", st: "" }]);
   setSupPane(supHasPick() ? pane : "ref");      // 商品が分からないときは基本情報を出せない
   $("supModal").hidden = false;
   if (supPane === "ref") setTimeout(() => $("supRows").querySelector(".sup-in")?.focus(), 30);
@@ -1694,7 +1726,9 @@ function renderSupAll() {
             ${draft ? "" : `<button type="button" class="btn btn-ghost btn-xs sa-toref"
               title="画像つきで並べ替えたいときはこちら">🥊 画像つきで編集</button>`}</div>
           ${sups.map((o, i) => `<div class="sa-sup"><span class="sa-sup-n">#${i + 1}</span>
-            <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" title="${esc(o.url)}">${esc(o.url)}</a></div>`).join("")}
+            <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" title="${esc(o.url)}">${esc(o.url)}</a>
+            ${stButton(stList(SUP_ST_KEY), o.st || "",
+                       `data-asupst="${i}" data-v="${esc(o.st || "")}"`, "sup-st sa-sup-st")}</div>`).join("")}
           <div class="sa-urlbox">
             <input class="input-sm sa-supadd" type="url"
                    placeholder="${sups.length ? "もう1件足す（任意）" : "仕入れ先URL（任意）"}">
@@ -2175,7 +2209,7 @@ function bindSupAll(box) {
     const at = supAt();
     if (!at) return;
     const list = supList(at.p).filter((o) => o.url);
-    list.push({ url: u, img: "", memo: "" });
+    list.push({ url: u, img: "", memo: "", st: stList(SUP_ST_KEY)[0].v });
     at.p.suppliers = list;
     at.p.urlSupplier = supUrls(list);
     /* v1.16.3【重要】閉じるときの supCommit() は「形状画像・仕入れ先」の面（#supRows）を
@@ -2185,6 +2219,24 @@ function bindSupAll(box) {
     renderSupAll();
     setTimeout(() => $("supAll").querySelector(".sa-supadd")?.focus(), 30);
   };
+  /* 仕入れ先1件ごとの状態（v1.20.0）。基本情報の面からも選べる */
+  box.querySelectorAll("[data-asupst]").forEach((b) => {
+    b.onclick = () => {
+      const at = supAt();
+      if (!at) return;
+      const i = Number(b.dataset.asupst);
+      openStMenu(b, stList(SUP_ST_KEY), b.dataset.v || "", (v) => {
+        const list = supList(at.p).filter((o) => o.url);
+        if (!list[i]) return;
+        list[i].st = v;
+        at.p.suppliers = list;
+        at.p.urlSupplier = supUrls(list);
+        renderSupRows(list);            // もう片方の面も必ず揃える（v1.16.3の決まりごと）
+        if (!at.draft) { at.it.updatedAt = nowIso(); persistLocal(); markDirty(true); supSaved(); }
+        renderSupAll();
+      });
+    };
+  });
   box.querySelector(".sa-supbtn")?.addEventListener("click", addSup);
   box.querySelector(".sa-supadd")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); addSup(); }
@@ -2430,6 +2482,11 @@ function renderSupRows(list) {
              target="_blank" rel="noopener noreferrer"
              title="ラクマートでこの商品を開く">🛒 ラクマート</a>
         </div>
+        <div class="sup-strow">
+          ${stButton(stList(SUP_ST_KEY), o.st || "",
+                     `data-supst="${esc(String(i))}" data-v="${esc(o.st || "")}"`, "sup-st")}
+          <span class="sup-st-note">${esc(stTitle(SUP_ST_KEY))}</span>
+        </div>
         <div class="sup-imgrow">
           <input class="input-sm sup-img-in" type="url" value="${esc(o.img)}" placeholder="画像URL（自動で取れないときはここに貼る）">
           <button type="button" class="btn btn-ghost btn-xs sup-get" title="このURLのページから画像を取り直す">⟳ 画像</button>
@@ -2452,18 +2509,33 @@ function renderSupRows(list) {
         const j = mb.dataset.mv === "up" ? i - 1 : i + 1;
         if (j < 0 || j >= now.length) return;
         [now[i], now[j]] = [now[j], now[i]];
+        /* v1.20.1: 段（買付確定 / 選択前 / スキップ）をまたぐ入れ替えは元に戻る。
+           黙って戻ると何が起きたのか分からないので、ひとこと出す */
+        if (supRank(now[i].st) !== supRank(now[j].st))
+          toast(`「${stList(SUP_ST_KEY).find((o) => o.v === (now[j].st ?? ""))?.label || ""}」は、この並びのままです`);
         supDirty = true;
         renderSupRows(now);
         supCommit(true);
         $("supRows").querySelectorAll(".sup-row")[j]?.querySelector(`[data-mv="${mb.dataset.mv}"]`)?.focus();
       };
     });
+    /* 状態のボタン（v1.20.0）。押すとその場で選べる。選んだら控えて書き戻す */
+    const stBtn = row.querySelector("[data-supst]");
+    if (stBtn) stBtn.onclick = () => {
+      const list = stList(SUP_ST_KEY);
+      openStMenu(stBtn, list, stBtn.dataset.v || "", (v) => {
+        stBtn.dataset.v = v;
+        supDirty = true;
+        renderSupRows([...supValues()].sort(bySupSt));   // v1.20.1 決めたものが1件目へ上がる
+        supCommit(true);
+      });
+    };
     row.querySelector(".sup-del").onclick = () => {
       const now = supValues();
       if (now[i]?.url && !confirm(`${i + 1}件目のURLを消します。よろしいですか？\n\n${now[i].url}`)) return;
       now.splice(i, 1);
       supDirty = true;
-      renderSupRows(now.length ? now : [{ url: "", img: "", memo: "" }]);
+      renderSupRows(now.length ? now : [{ url: "", img: "", memo: "", st: "" }]);
       supCommit(true);
     };
     const openA = row.querySelector(".sup-open");
@@ -2523,11 +2595,12 @@ const supValues = () => [...$("supRows").querySelectorAll(".sup-row")].map((r) =
   url:  r.querySelector(".sup-in").value.trim(),
   img:  r.querySelector(".sup-img-in").value.trim(),
   memo: r.querySelector(".sup-memo").value.trim(),
+  st:   r.querySelector("[data-supst]")?.dataset.v || "",   // v1.20.0
 }));
 
 function addSupRow() {
   supDirty = true;
-  renderSupRows([...supValues(), { url: "", img: "", memo: "" }]);
+  renderSupRows([...supValues(), { url: "", img: "", memo: "", st: "" }]);
   const all = $("supRows").querySelectorAll(".sup-in");
   all[all.length - 1]?.focus();
 }
@@ -3302,6 +3375,16 @@ function normFields(raw) {
 }
 
 function reconcileLabels(d) {
+  /* 仕入れ先の状態（v1.20.0）。選択肢が消されたら、先頭の選択肢へ寄せる */
+  const supOk = new Set((d.labels[SUP_ST_KEY] || SUP_ST_FIELD.opts).map((o) => o.v));
+  const supFirst = (d.labels[SUP_ST_KEY] || SUP_ST_FIELD.opts)[0]?.v ?? "";
+  for (const sec of Object.values(d.sections)) {
+    for (const it of sec.items) {
+      for (const p of it.picks) {
+        for (const o of (p.suppliers || [])) if (!supOk.has(o.st ?? "")) o.st = supFirst;
+      }
+    }
+  }
   for (const f of (d.fields || ST_DEFAULT_FIELDS)) {
     const ok = new Set((d.labels[f.key] || []).map((o) => o.v));
     const first = (d.labels[f.key] || [{ v: "" }])[0].v;
@@ -4905,7 +4988,7 @@ function renderColModal() {
     }).join("");
   $("colTabs").innerHTML =
     `<div class="col-tabs-row">${`<span class="col-tabs-ttl">■ 項目管理</span>` +
-      stFields().map((f) => tab("lab_" + f.key, stTitle(f.key), false)).join("") +
+      ALL_ST_FIELDS().map((f) => tab("lab_" + f.key, stTitle(f.key), false)).join("") +
       `<button type="button" class="col-tab col-tab-add" id="btnFieldAdd" title="項目を増やす">＋ 項目</button>`}</div>` +
     `<div class="col-tabs-row">${tabRow("■ ランキング", ["amazon", "rakuten", "rivals", "added"])}</div>` +
     `<div class="col-tabs-row">${tabRow("■ 展開部分", ROAM_KEYS.map((k) => "pick_" + k))}</div>`;
@@ -6234,12 +6317,16 @@ function renderLabelEditor(boxId = "labEditor", only = "") {
   const L = ensureLabels;
   const box = $(boxId);
 
-  box.innerHTML = stFields().filter((f) => !only || f.key === only).map((f) => {
+  box.innerHTML = ALL_ST_FIELDS().filter((f) => !only || f.key === only).map((f) => {
     const list = stList(f.key);
+    /* 仕入れ先の状態は作り付けの項目なので、消せない（消すと行が壊れる） */
+    const fixed = f.key === SUP_ST_KEY;
     return `<div class="lab-grp" data-grp="${esc(f.key)}">
-      <p class="cfg-sec-ttl">${esc(stTitle(f.key))}${only ? `
+      <p class="cfg-sec-ttl">${esc(stTitle(f.key))}${only && !fixed ? `
         <span class="grow"></span>
         <button type="button" class="btn btn-ghost btn-xs btn-danger" data-fdel="${esc(f.key)}">この項目を削除</button>` : ""}</p>
+      ${fixed ? `<p class="lab-note">仕入れ先の行（🥊形状画像・仕入れ先の窓）に出る状態です。
+        表の列にはなりません。文言・色・並び順・増減はここで変えられます。</p>` : ""}
       ${list.map((o, i) => `
         <div class="lab-row" data-lab="${esc(f.key)}|${esc(o.v)}">
           <span class="lab-move">

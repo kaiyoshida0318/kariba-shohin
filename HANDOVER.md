@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.19.1**
+最終更新: 2026-12-25 / 現行版 **v1.20.0**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.19.1.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.20.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.19.1.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.20.0.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -835,7 +835,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.18.4 URLの名前を「ライ」「ライバル」に
 - v1.18.5 「🗑 到着後破棄分」タブと選択肢を追加
 - v1.19.0 モールごとに画像を複数持てるように
-- **v1.19.1 仕入れ先の「複数」ボタンが開かなかったのを直した（最新）**
+- v1.19.1 仕入れ先の「複数」ボタンが開かなかったのを直した
+- **v1.20.0 仕入れ先1件ごとの状態（選択前／買付確定／スキップ）と、その並び替え（最新）**
 
 ---
 
@@ -1049,8 +1050,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.19.1.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.19.1.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.20.0.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.20.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1434,7 +1435,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.19.1.zip
+これから  kariba-shohin-full-v1.20.0.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -2066,3 +2067,51 @@ const urlInputOf = (el) =>
 
 **見つからなかったときは黙らず toast を出す**ようにした。黙って何もしないと、こういう取りこぼしが
 誰にも気づかれないまま残る。t181 が見張っている。
+
+---
+
+## v1.20.0 の要点（引き継ぐ人へ）
+
+### 商品の項目とは別立ての「項目」
+
+```js
+const SUP_ST_KEY = "supst";
+const SUP_ST_FIELD = { key: SUP_ST_KEY, title: "仕入れ先の状態", opts: [...] };
+const ALL_ST_FIELDS = () => [...stFields(), SUP_ST_FIELD];   // 🏷項目管理と data.labels が見るもの
+```
+
+**`data.fields` には入れていない。** 入れると `stCols()` が表の列を作り、商品の状態ボタンにも
+並んでしまう。これは仕入れ先の行の中だけの項目なので、別立てにしてある。
+
+そのぶん、`data.labels` を触るところは**全部 `ALL_ST_FIELDS()` に通すこと**：
+
+| ところ | 直した内容 |
+|---|---|
+| `ensureLabels()` | `stFields()` → `ALL_ST_FIELDS()` |
+| `normLabels()` | 渡された fields に `SUP_ST_FIELD` を必ず足す |
+| `renderLabelEditor()` | `ALL_ST_FIELDS()`。作り付けなので「この項目を削除」は出さない |
+| 🏷項目管理のタブ | `ALL_ST_FIELDS()` |
+| `reconcileLabels()` | 選択肢が消えたら `p.suppliers[].st` を先頭へ寄せる |
+
+**`normLabels` への追加を忘れると、保存して読み直した瞬間に既定へ戻る。**
+実装中に一度これを踏んで、t182 の [9] が拾った。
+
+### 並び順も色で決める（v1.20.1）
+
+```js
+function supRank(st) {
+  const o = stList(SUP_ST_KEY).find((x) => x.v === (st ?? ""));
+  if (!o) return 1;
+  if (NG_COLORS.has(o.color)) return 2;                              // 見送りは下
+  if (OK_COLORS.has(o.color) || DONE_COLORS.has(o.color)) return 0;  // 決めたものは上
+  return 1;
+}
+const bySupSt = (a, b) => supRank(a.st) - supRank(b.st);   // Array#sort は安定
+```
+
+`normSuppliers()` の最後で `.sort(bySupSt)` している。**`supList()` が通る道なので、
+表の仕入れ先URL欄・↗・「複数 N」・`p.urlSupplier` の1行目が全部そろって1件目を指す。**
+「1を優先して開く」ための別の仕掛けは要らない。
+
+`supCommit()` と、状態を選んだ直後の `renderSupRows()` でも同じ並べ替えをかけている
+（DOMの順をそのまま書き戻すと、画面と保存がずれるため）。
