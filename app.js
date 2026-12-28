@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.20.0";
+const VERSION   = "1.21.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -438,6 +438,14 @@ const SECTIONS = [
     search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
     emptyTtl: "まだ1件もありません",
     emptySub: "買付を『到着後破棄分』にすると、到着分タブからこちらへ移ります。" },
+  { key: "dropped", icon: "⛔", label: "撤回分", nameLabel: "商品名",
+    accent: "#b4232a", tint: "#fdecea", role: "撤回リスト",
+    desc: "最後まで進まずに、途中でダメになった商品。赤が付いたものがここに集まる。",
+    kind: "added", toneOnly: "ng",      // ← 赤系が1つでも付いた行（v1.21.0）
+    defSort: "addedAt", urlFields: ["url"],
+    search: "商品名・URL・出所で検索…", add: "＋ 商品を追加",
+    emptyTtl: "まだ1件もありません",
+    emptySub: "買付不可・スキップなど、赤系の状態にすると、ここに並びます。" },
   { key: "allpicks", icon: "🗂", label: "全体", nameLabel: "商品名",
     accent: "#5b6472", tint: "#eff1f4", role: "全体",
     desc: "これまでに拾った商品を全部。色のついたものも、買付が済んだものも、ここに残る。",
