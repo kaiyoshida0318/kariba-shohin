@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T08:56:28.477Z",
+  "updatedAt": "2026-12-28T08:56:35.776Z",
   "fields": [
     {
       "key": "rival",
@@ -1813,7 +1813,7 @@
               ],
               "urlSupplier": "https://detail.1688.com/offer/1045867159524.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/1016164144218.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/790009507487.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
-              "orderUrl": "",
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026122816560246-2147",
               "rankAmazon": "",
               "rankRakuten": "",
               "rankNameAmazon": "",
@@ -1869,7 +1869,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-28T08:56:26.910Z"
+          "updatedAt": "2026-12-28T08:56:31.722Z"
         },
         {
           "id": "itm_jdss6dia9y8",
