@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T07:43:54.844Z",
+  "updatedAt": "2026-12-28T07:45:50.251Z",
   "fields": [
     {
       "key": "rival",
@@ -2494,7 +2494,7 @@
               "modes": {},
               "title": "ネックレス メンズ シンプル",
               "check": "before",
-              "buy": "plan",
+              "buy": "o_jga4di",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -2589,7 +2589,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T07:43:47.166Z"
+          "updatedAt": "2026-12-28T07:45:48.495Z"
         }
       ]
     },
