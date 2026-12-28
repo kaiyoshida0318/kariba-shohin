@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T08:56:35.776Z",
+  "updatedAt": "2026-12-28T08:56:45.362Z",
   "fields": [
     {
       "key": "rival",
@@ -1829,7 +1829,7 @@
               "modes": {},
               "title": "ファスナー 引き手",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1869,7 +1869,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-28T08:56:31.722Z"
+          "updatedAt": "2026-12-28T08:56:43.456Z"
         },
         {
           "id": "itm_jdss6dia9y8",
