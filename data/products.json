@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T03:10:17.393Z",
+  "updatedAt": "2026-12-28T03:10:38.284Z",
   "fields": [
     {
       "key": "rival",
@@ -2417,8 +2417,13 @@
               "addedAt": "2026-12-24",
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/seiyainternational/sen-003/?s-id=rk_shop_pc_rnkInShop",
-              "suppliers": [],
-              "urlSupplier": "",
+              "suppliers": [
+                {
+                  "url": "https://detail.1688.com/offer/999040403564.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+                  "img": ""
+                }
+              ],
+              "urlSupplier": "https://detail.1688.com/offer/999040403564.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
               "orderUrl": "",
               "rankAmazon": "",
@@ -2514,7 +2519,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T03:10:12.534Z"
+          "updatedAt": "2026-12-28T03:10:33.361Z"
         }
       ]
     },
