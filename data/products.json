@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T07:32:29.062Z",
+  "updatedAt": "2026-12-28T07:34:52.125Z",
   "fields": [
     {
       "key": "rival",
@@ -2581,15 +2581,15 @@
               "modes": {},
               "title": "フープピアス",
               "check": "before",
-              "buy": "before",
+              "buy": "o_jga4di",
               "sales30": "",
-              "rival": "o_p14mmp",
-              "quality": "",
+              "rival": "o_dn58o9",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T07:32:27.686Z"
+          "updatedAt": "2026-12-28T07:34:50.304Z"
         }
       ]
     },
