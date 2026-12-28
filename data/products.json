@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T02:59:38.153Z",
+  "updatedAt": "2026-12-28T03:01:02.440Z",
   "fields": [
     {
       "key": "rival",
@@ -520,15 +520,15 @@
               "modes": {},
               "title": "いびき防止サポーター",
               "check": "before",
-              "buy": "before",
+              "buy": "o_jga4di",
               "sales30": "",
-              "rival": "o_p14mmp",
-              "quality": "",
+              "rival": "o_dn58o9",
+              "quality": "high",
               "st": {}
             }
           ],
           "createdAt": "2026-12-23T07:54:59.288Z",
-          "updatedAt": "2026-12-28T02:59:34.764Z"
+          "updatedAt": "2026-12-28T03:01:00.605Z"
         },
         {
           "id": "itm_9e836ardncz",
