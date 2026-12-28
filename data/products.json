@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T08:06:14.628Z",
+  "updatedAt": "2026-12-28T08:07:09.649Z",
   "fields": [
     {
       "key": "rival",
@@ -544,7 +544,7 @@
               "modes": {},
               "title": "いびき防止サポーター",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -552,7 +552,7 @@
             }
           ],
           "createdAt": "2026-12-23T07:54:59.288Z",
-          "updatedAt": "2026-12-28T03:01:00.605Z"
+          "updatedAt": "2026-12-28T08:06:57.057Z"
         },
         {
           "id": "itm_9e836ardncz",
@@ -2331,7 +2331,7 @@
               "modes": {},
               "title": "フェイクピアス",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -2398,7 +2398,7 @@
               "modes": {},
               "title": "フェイクピアス",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -2435,7 +2435,7 @@
               "modes": {},
               "title": "シルバー925 ピアス メンズ",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -2472,7 +2472,7 @@
               "modes": {},
               "title": "イヤリング メンズ",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -2539,7 +2539,7 @@
               "modes": {},
               "title": "ネックレス メンズ シンプル",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -2582,7 +2582,7 @@
               "modes": {},
               "title": "フープピアス 太め メンズ",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -2631,7 +2631,7 @@
               "modes": {},
               "title": "フープピアス",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -2639,7 +2639,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T08:06:09.966Z"
+          "updatedAt": "2026-12-28T08:07:08.080Z"
         }
       ]
     },
