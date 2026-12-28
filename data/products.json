@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T03:32:30.979Z",
+  "updatedAt": "2026-12-28T03:36:14.831Z",
   "fields": [
     {
       "key": "rival",
@@ -2209,7 +2209,7 @@
               "urlRakuten": "https://item.rakuten.co.jp/seiyainternational/sea-003/",
               "suppliers": [],
               "urlSupplier": "",
-              "memo": "",
+              "memo": "レディースと同じ商品で別LPで作るかな",
               "orderUrl": "",
               "rankAmazon": "",
               "rankRakuten": "",
@@ -2240,7 +2240,8 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/905571422886.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/905571422886.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2305,7 +2306,8 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/1046981662990.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1046981662990.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2340,7 +2342,8 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/921123675490.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/921123675490.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2441,7 +2444,8 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/999040403564.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/999040403564.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2476,7 +2480,8 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/654516571247.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/654516571247.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2511,7 +2516,8 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/1055198799848.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1055198799848.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2540,7 +2546,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T03:32:29.438Z"
+          "updatedAt": "2026-12-28T03:36:12.878Z"
         }
       ]
     },
