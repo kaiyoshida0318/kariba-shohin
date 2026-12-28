@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T08:27:31.751Z",
+  "updatedAt": "2026-12-28T08:28:03.183Z",
   "fields": [
     {
       "key": "rival",
@@ -2419,7 +2419,7 @@
               ],
               "urlSupplier": "https://detail.1688.com/offer/921123675490.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
-              "orderUrl": "",
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026122816082498-2147",
               "rankAmazon": "",
               "rankRakuten": "",
               "rankNameAmazon": "",
@@ -2456,7 +2456,7 @@
               ],
               "urlSupplier": "https://detail.1688.com/offer/694701866328.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
-              "orderUrl": "",
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026122816082498-2147",
               "rankAmazon": "",
               "rankRakuten": "",
               "rankNameAmazon": "",
@@ -2639,7 +2639,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T08:27:27.297Z"
+          "updatedAt": "2026-12-28T08:27:58.792Z"
         }
       ]
     },
