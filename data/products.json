@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T07:51:10.482Z",
+  "updatedAt": "2026-12-28T07:54:17.085Z",
   "fields": [
     {
       "key": "rival",
@@ -2584,7 +2584,7 @@
               "check": "before",
               "buy": "before",
               "sales30": "",
-              "rival": "o_p14mmp",
+              "rival": "o_dn58o9",
               "quality": "",
               "st": {}
             },
@@ -2639,7 +2639,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T07:51:09.030Z"
+          "updatedAt": "2026-12-28T07:54:13.195Z"
         }
       ]
     },
