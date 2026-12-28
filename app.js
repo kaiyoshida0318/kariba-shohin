@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.19.0";
+const VERSION   = "1.19.1";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -962,6 +962,12 @@ function bindUrlTips(root) {
   });
 }
 
+/* 「複数」ボタンから、その欄の入力欄を探す（v1.19.1で直した）。
+   下の段（.url-sub）は .url-cell の【外】にあるので、.url-cell を上に辿っても見つからない。
+   セル（td）まで上がってから探すこと。狩り場の追加行だけは .url-cell の中に入っている。 */
+const urlInputOf = (el) =>
+  el?.closest("td")?.querySelector(".url-cell input, input.url-main") || null;
+
 /* 入力欄の下の段。打った直後にも作り直せるよう、別にしてある（v1.14.0） */
 function urlSubHtml(field, shown, list, key, p) {
   const multi = MULTI_FIELDS.has(field);
@@ -1029,7 +1035,7 @@ function repaintUrlCell(el) {
   td.querySelector(".url-sub")?.remove();
   if (html) td.insertAdjacentHTML("beforeend", html);
   td.querySelectorAll("[data-multiedit]").forEach((b) => {
-    b.onclick = (e) => { e.stopPropagation(); openSupModal(cell.querySelector("input")); };
+    b.onclick = (e) => { e.stopPropagation(); openSupModal(urlInputOf(b) || cell.querySelector("input")); };
   });
   td.querySelectorAll("[data-urlmore]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); openUrlMenu(b); };
@@ -1167,7 +1173,7 @@ function supCommit(now) {
     supTarget.value = list[0]?.url || "";
     supTarget.dataset.sup = JSON.stringify(list);
     supTarget.dataset.ref = supRef;
-    const btn = supTarget.closest(".url-cell")?.querySelector("[data-multiedit]");
+    const btn = supTarget.closest("td")?.querySelector("[data-multiedit]");
     if (btn) {
       btn.classList.toggle("has", list.length > 1);
       btn.textContent = list.length > 1 ? `複数 ${list.length}` : "複数";
@@ -3972,8 +3978,9 @@ function renderBody() {
   root.querySelectorAll("[data-multiedit]").forEach((b) => {
     b.onclick = (e) => {
       e.stopPropagation();
-      const inp = b.closest(".url-cell")?.querySelector("input");
+      const inp = urlInputOf(b);
       if (inp) openSupModal(inp);
+      else toast("この欄の仕入れ先を開けませんでした", true);
     };
   });
   root.querySelectorAll("[data-f]").forEach((inp) => {

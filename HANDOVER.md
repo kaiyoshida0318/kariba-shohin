@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.19.0**
+最終更新: 2026-12-25 / 現行版 **v1.19.1**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.19.0.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.19.1.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.19.0.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.19.1.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -834,7 +834,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.18.3 行の色は「全体」タブだけに／ラクマートURLも押して開くボタンに
 - v1.18.4 URLの名前を「ライ」「ライバル」に
 - v1.18.5 「🗑 到着後破棄分」タブと選択肢を追加
-- **v1.19.0 モールごとに画像を複数持てるように（最新）**
+- v1.19.0 モールごとに画像を複数持てるように
+- **v1.19.1 仕入れ先の「複数」ボタンが開かなかったのを直した（最新）**
 
 ---
 
@@ -1048,8 +1049,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.19.0.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.19.0.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.19.1.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.19.1.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1433,7 +1434,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.19.0.zip
+これから  kariba-shohin-full-v1.19.1.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -2031,3 +2032,37 @@ const shownImgSrc = (p) => imgListOf(p, shownImgSide(p))[shownImgIdx(p, shownImg
 画像URLの欄を `data-af` から外したのは、**`data-af` の汎用の書き込みが `p[f] = v` で、
 2枚目を見ているときに1枚目を潰してしまうから**。専用の `[data-aimg]` ハンドラで
 「いま大きく出している1枚」を直す形にした。t154 / t163 がこのセレクタを見ている。
+
+---
+
+## v1.19.1 の要点（引き継ぐ人へ）
+
+### 「複数」ボタンが開かなかった
+
+`urlCell()` が返す形はこうなっている：
+
+```html
+<td class="td-url">
+  <div class="url-cell"><input …><a class="url-go">↗</a></div>
+  <div class="url-sub">… <button data-multiedit="urlSupplier">複数</button> …</div>
+</td>
+```
+
+**下の段（`.url-sub`）は `.url-cell` の【外】にいる。** なのに押したときの処理が
+`b.closest(".url-cell")?.querySelector("input")` で入力欄を探していて、いつも null。
+`if (inp)` で黙って何もせずに終わっていたので、**押しても無反応**だった。
+
+v1.13.3 で下の段を `.url-cell` の外に出したときの取りこぼし。狩り場の追加行だけは
+`.url-cell` の中に置いてあるので、そちらは動いていた。
+
+```js
+/* セル（td）まで上がってから探す。どちらの形でも見つかる */
+const urlInputOf = (el) =>
+  el?.closest("td")?.querySelector(".url-cell input, input.url-main") || null;
+```
+
+`supCommit` がボタンの文字を書き換えるところ（`supTarget.closest(".url-cell")`）も同じ間違い
+だったので、そちらも `closest("td")` にした。
+
+**見つからなかったときは黙らず toast を出す**ようにした。黙って何もしないと、こういう取りこぼしが
+誰にも気づかれないまま残る。t181 が見張っている。
