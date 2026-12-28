@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T02:53:29.417Z",
+  "updatedAt": "2026-12-28T02:53:48.964Z",
   "fields": [
     {
       "key": "rival",
@@ -1614,6 +1614,24 @@
           "checkedAt": "2026-12-25",
           "picks": [
             {
+              "id": "itm_egf3uuknqb3",
+              "addedAt": "2026-12-28",
+              "title": "ファスナー 引き手",
+              "urlAmazon": "",
+              "urlRakuten": "https://item.rakuten.co.jp/berykoko/11000042/",
+              "imageAmazon": "",
+              "imageRakuten": "",
+              "suppliers": [],
+              "urlSupplier": "",
+              "sales30": "",
+              "memo": "",
+              "check": "before",
+              "buy": "before",
+              "rival": "o_p14mmp",
+              "quality": "",
+              "st": {}
+            },
+            {
               "id": "itm_4lazjztn3a2",
               "addedAt": "2026-12-28",
               "title": "名刺入れ カードケース",
@@ -1757,7 +1775,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-28T02:53:24.615Z"
+          "updatedAt": "2026-12-28T02:53:44.559Z"
         },
         {
           "id": "itm_jdss6dia9y8",
