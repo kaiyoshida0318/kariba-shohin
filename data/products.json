@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T07:45:50.251Z",
+  "updatedAt": "2026-12-28T07:51:02.861Z",
   "fields": [
     {
       "key": "rival",
@@ -36,6 +36,11 @@
         "v": "few",
         "label": "少数",
         "color": "blue"
+      },
+      {
+        "v": "o_v89t5q",
+        "label": "やっぱやめる",
+        "color": "red"
       },
       {
         "v": "o_ww912j",
@@ -120,6 +125,23 @@
         "v": "skip",
         "label": "スキップ",
         "color": "pink"
+      }
+    ],
+    "supst": [
+      {
+        "v": "",
+        "label": "選択前",
+        "color": "gray"
+      },
+      {
+        "v": "fixed",
+        "label": "買付確定",
+        "color": "blue"
+      },
+      {
+        "v": "skip",
+        "label": "スキップ",
+        "color": "red"
       }
     ]
   },
@@ -500,7 +522,8 @@
                 {
                   "url": "https://detail.1688.com/offer/706128917236.html",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/706128917236.html",
@@ -553,12 +576,14 @@
                 {
                   "url": "https://detail.1688.com/offer/1004960833011.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01k850W82LoWOfPgNde_!!2213196739739-0-cib.jpg_220x220.jpg",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 },
                 {
                   "url": "https://detail.1688.com/offer/1057894486508.html?kj_agent_plugin=aliprice&fromkv=xytTrace%3A0&tracelog=cps&clickid=3ee4130f14989ee3fb4886e2c1161bea&targetUrl=https%3A%2F%2Fs.click.1688.com%2Ft%3Fe%3DD2DC7A927D55C03D6511A0CCA913FD65D6FA062685DFF8F7D920A558D1D5758C4B369BE324A83E744B8F19128B0D93E33FB8088B45F57B9E47F28FD2CC0E231BA15182958F4940DB60FEF997084D4D5331EB6FC8DBCADED4C6C8CEEEE21320CC4BD39EA2FE12E3B1B2BA0963E843FF5CB63352658FCA66516B461EA86CD6C43FF335D624527FC7BE348394BC3CC3C62B9992F8828C4BE892E420DC3B6A1AC0265C6575ED01D45DB446E37CD6F3DE8131A1650AE035D3BCF5E1E1DB8C4C928BAF6420D1A8867244386EBB24BFA82C289B5C0801ECDB0AF354A440A6BE4A33AC9AF13D26063223B4E75EB816EE828F27E0%26cbu_cps_trace_flag%3Dwrite",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01YJjWUE1y5sfEGKkqP_!!2211229046528-0-cib.jpg_220x220.jpg",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1004960833011.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/1057894486508.html?kj_agent_plugin=aliprice&fromkv=xytTrace%3A0&tracelog=cps&clickid=3ee4130f14989ee3fb4886e2c1161bea&targetUrl=https%3A%2F%2Fs.click.1688.com%2Ft%3Fe%3DD2DC7A927D55C03D6511A0CCA913FD65D6FA062685DFF8F7D920A558D1D5758C4B369BE324A83E744B8F19128B0D93E33FB8088B45F57B9E47F28FD2CC0E231BA15182958F4940DB60FEF997084D4D5331EB6FC8DBCADED4C6C8CEEEE21320CC4BD39EA2FE12E3B1B2BA0963E843FF5CB63352658FCA66516B461EA86CD6C43FF335D624527FC7BE348394BC3CC3C62B9992F8828C4BE892E420DC3B6A1AC0265C6575ED01D45DB446E37CD6F3DE8131A1650AE035D3BCF5E1E1DB8C4C928BAF6420D1A8867244386EBB24BFA82C289B5C0801ECDB0AF354A440A6BE4A33AC9AF13D26063223B4E75EB816EE828F27E0%26cbu_cps_trace_flag%3Dwrite",
@@ -627,7 +652,8 @@
                 {
                   "url": "https://detail.1688.com/offer/1069736440943.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1069736440943.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -663,7 +689,8 @@
                 {
                   "url": "https://detail.1688.com/offer/852070416472.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/852070416472.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -1167,7 +1194,8 @@
                 {
                   "url": "https://detail.1688.com/offer/1049860510045.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1049860510045.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -1220,7 +1248,8 @@
                 {
                   "url": "https://detail.1688.com/offer/863142022940.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/863142022940.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -1273,7 +1302,8 @@
                 {
                   "url": "https://detail.1688.com/offer/1097776615166.html?spm=a261y.7663282.siteRecommend.34.7fcc7b46s2Vmxu&traceId=213deec917979275452041177e0ed1&spm-auction=1048636471710",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01QocOwnhhUeF1chua_!!2223367970842-0-cib.jpg_220x220.jpg",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1097776615166.html?spm=a261y.7663282.siteRecommend.34.7fcc7b46s2Vmxu&traceId=213deec917979275452041177e0ed1&spm-auction=1048636471710",
@@ -1309,7 +1339,8 @@
                 {
                   "url": "https://detail.1688.com/offer/680941362577.html?spm=a26352.13672862.offerlist.8.44987c04hZGS37&cosite=-&tracelog=p4p&_p_isad=1&clickid=d22042cc44c94f9989344cfa49f3ef4c&sessionid=72cfe8d21dba48be96ec6c60c86a303b&sourceId=V1-208034e2a3af9d3d7791003f78b66481-S02",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/680941362577.html?spm=a26352.13672862.offerlist.8.44987c04hZGS37&cosite=-&tracelog=p4p&_p_isad=1&clickid=d22042cc44c94f9989344cfa49f3ef4c&sessionid=72cfe8d21dba48be96ec6c60c86a303b&sourceId=V1-208034e2a3af9d3d7791003f78b66481-S02",
@@ -1412,7 +1443,8 @@
                 {
                   "url": "https://detail.1688.com/offer/1044433575158.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1044433575158.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -1478,7 +1510,8 @@
                 {
                   "url": "https://detail.1688.com/offer/706512986198.html?spm=a26352.13672862%2Fglobal2606&offerId=706512986198&hotSaleSkuId=5140444055554",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01Fa1Up31ng5ssgK9yr_!!3687695118-0-cib.jpg",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/706512986198.html?spm=a26352.13672862%2Fglobal2606&offerId=706512986198&hotSaleSkuId=5140444055554",
@@ -1628,7 +1661,8 @@
                 {
                   "url": "https://detail.1688.com/offer/589267801335.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/589267801335.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -1664,7 +1698,8 @@
                 {
                   "url": "https://detail.1688.com/offer/796343049526.html?kj_agent_plugin=aliprice&fromkv=xytTrace%3A0&tracelog=cps&clickid=f3a0a1f7f9d3a8e0819c6f67a902967d&targetUrl=https%3A%2F%2Fs.click.1688.com%2Ft%3Fe%3DD2DC7A927D55C03D6511A0CCA913FD65D6FA062685DFF8F7D920A558D1D5758C4B369BE324A83E744B8F19128B0D93E33FB8088B45F57B9E47F28FD2CC0E231BA15182958F4940DB60FEF997084D4D5331EB6FC8DBCADED4C6C8CEEEE21320CC4BD39EA2FE12E3B1B2BA0963E843FF5CB63352658FCA66516B461EA86CD6C43FF335D624527FC7BE348394BC3CC3C62B9992F8828C4BE892537D00EF55B53E9F1C15D6151CAFDF38F1FACF684D0C5413F1A48AD2DF2B26635A7DAC8968A617381899E742121B8D0F3569C164CF5C6652D5823CFA3E1DA9E5071FBF6DB59832098B93DF836CBEEF5A0C22F30280F74853%26cbu_cps_trace_flag%3Dwrite",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/796343049526.html?kj_agent_plugin=aliprice&fromkv=xytTrace%3A0&tracelog=cps&clickid=f3a0a1f7f9d3a8e0819c6f67a902967d&targetUrl=https%3A%2F%2Fs.click.1688.com%2Ft%3Fe%3DD2DC7A927D55C03D6511A0CCA913FD65D6FA062685DFF8F7D920A558D1D5758C4B369BE324A83E744B8F19128B0D93E33FB8088B45F57B9E47F28FD2CC0E231BA15182958F4940DB60FEF997084D4D5331EB6FC8DBCADED4C6C8CEEEE21320CC4BD39EA2FE12E3B1B2BA0963E843FF5CB63352658FCA66516B461EA86CD6C43FF335D624527FC7BE348394BC3CC3C62B9992F8828C4BE892537D00EF55B53E9F1C15D6151CAFDF38F1FACF684D0C5413F1A48AD2DF2B26635A7DAC8968A617381899E742121B8D0F3569C164CF5C6652D5823CFA3E1DA9E5071FBF6DB59832098B93DF836CBEEF5A0C22F30280F74853%26cbu_cps_trace_flag%3Dwrite",
@@ -1760,17 +1795,20 @@
                 {
                   "url": "https://detail.1688.com/offer/1045867159524.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01KfnXyQ1bReJgp5ddq_!!2214134253462-0-cib.jpg",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 },
                 {
                   "url": "https://detail.1688.com/offer/1016164144218.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01QcKMKx2AVmQIgET8F_!!2757358209-0-cib.jpg",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 },
                 {
                   "url": "https://detail.1688.com/offer/790009507487.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01DbezBG2AVmGA5tqyG_!!2757358209-0-cib.jpg",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1045867159524.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/1016164144218.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/790009507487.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2087,7 +2125,8 @@
                 {
                   "url": "https://detail.1688.com/offer/991046621516.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/991046621516.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2123,7 +2162,8 @@
                 {
                   "url": "https://detail.1688.com/offer/983177474015.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/983177474015.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2269,7 +2309,8 @@
                 {
                   "url": "https://detail.1688.com/offer/905571422886.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/905571422886.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2335,7 +2376,8 @@
                 {
                   "url": "https://detail.1688.com/offer/1046981662990.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/1046981662990.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2371,7 +2413,8 @@
                 {
                   "url": "https://detail.1688.com/offer/921123675490.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/921123675490.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2407,7 +2450,8 @@
                 {
                   "url": "https://detail.1688.com/offer/694701866328.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/694701866328.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2473,7 +2517,8 @@
                 {
                   "url": "https://detail.1688.com/offer/999040403564.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/999040403564.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2509,12 +2554,14 @@
                 {
                   "url": "https://detail.1688.com/offer/652142770733.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01txQ45n1SAqoQnQc5u_!!2212160652207-0-cib.jpg",
-                  "memo": "5ｍm×10.12.14.16.18.20"
+                  "memo": "5ｍm×10.12.14.16.18.20",
+                  "st": ""
                 },
                 {
                   "url": "https://detail.1688.com/offer/654516571247.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/652142770733.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/654516571247.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
@@ -2550,17 +2597,20 @@
                 {
                   "url": "https://detail.1688.com/offer/561987972450.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN011LNUjK1K7AigY4XES_!!3243451116-0-cib.jpg",
-                  "memo": ""
+                  "memo": "",
+                  "st": ""
                 },
                 {
                   "url": "https://detail.1688.com/offer/862374187686.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01G7urIX2GH1FkZSbcA_!!2212217988989-0-cib.jpg",
-                  "memo": "7*3"
+                  "memo": "7*3",
+                  "st": ""
                 },
                 {
                   "url": "https://detail.1688.com/offer/579899520345.html?kj_agent_plugin=aliprice&fromkv=xytTrace%3A0&tracelog=cps&clickid=e28767d8d758072ec510695d94289ac6&targetUrl=https%3A%2F%2Fs.click.1688.com%2Ft%3Fe%3DD2DC7A927D55C03D6511A0CCA913FD65D6FA062685DFF8F7D920A558D1D5758C4B369BE324A83E744B8F19128B0D93E33FB8088B45F57B9E47F28FD2CC0E231BA15182958F4940DB60FEF997084D4D5331EB6FC8DBCADED4C6C8CEEEE21320CC4BD39EA2FE12E3B1B2BA0963E843FF5CB63352658FCA66516B461EA86CD6C43FF335D624527FC7BE348394BC3CC3C62B9992F8828C4BE8928DBC6FBE38FD3809216E8356D7B3A32A4D720B98EB15EB034694487E9DA163F44B6A059DF5FC30BB400CC030484A0822D5AF913859E3DB07FE9EAC89F95DA054DC8693797E05B6F34CC6AAF5394B84A9F9385DD03D6BB5D6%26cbu_cps_trace_flag%3Dwrite",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01bzowVd1E8eSOiIaFb_!!2989510307-0-cib.jpg",
-                  "memo": "ちょい高いかも"
+                  "memo": "ちょい高いかも",
+                  "st": ""
                 }
               ],
               "urlSupplier": "https://detail.1688.com/offer/561987972450.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/862374187686.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/579899520345.html?kj_agent_plugin=aliprice&fromkv=xytTrace%3A0&tracelog=cps&clickid=e28767d8d758072ec510695d94289ac6&targetUrl=https%3A%2F%2Fs.click.1688.com%2Ft%3Fe%3DD2DC7A927D55C03D6511A0CCA913FD65D6FA062685DFF8F7D920A558D1D5758C4B369BE324A83E744B8F19128B0D93E33FB8088B45F57B9E47F28FD2CC0E231BA15182958F4940DB60FEF997084D4D5331EB6FC8DBCADED4C6C8CEEEE21320CC4BD39EA2FE12E3B1B2BA0963E843FF5CB63352658FCA66516B461EA86CD6C43FF335D624527FC7BE348394BC3CC3C62B9992F8828C4BE8928DBC6FBE38FD3809216E8356D7B3A32A4D720B98EB15EB034694487E9DA163F44B6A059DF5FC30BB400CC030484A0822D5AF913859E3DB07FE9EAC89F95DA054DC8693797E05B6F34CC6AAF5394B84A9F9385DD03D6BB5D6%26cbu_cps_trace_flag%3Dwrite",
