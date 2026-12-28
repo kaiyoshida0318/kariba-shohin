@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T08:33:03.126Z",
+  "updatedAt": "2026-12-28T08:53:53.793Z",
   "fields": [
     {
       "key": "rival",
@@ -1795,13 +1795,13 @@
                 {
                   "url": "https://detail.1688.com/offer/1045867159524.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01KfnXyQ1bReJgp5ddq_!!2214134253462-0-cib.jpg",
-                  "memo": "",
+                  "memo": "プラスチック",
                   "st": ""
                 },
                 {
                   "url": "https://detail.1688.com/offer/1016164144218.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
                   "img": "https://cbu01.alicdn.com/img/ibank/O1CN01QcKMKx2AVmQIgET8F_!!2757358209-0-cib.jpg",
-                  "memo": "",
+                  "memo": "合金",
                   "st": ""
                 },
                 {
@@ -1871,7 +1871,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-28T03:42:31.020Z"
+          "updatedAt": "2026-12-28T08:53:52.002Z"
         },
         {
           "id": "itm_jdss6dia9y8",
