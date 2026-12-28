@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T02:53:48.964Z",
+  "updatedAt": "2026-12-28T02:53:56.808Z",
   "fields": [
     {
       "key": "rival",
@@ -1620,7 +1620,7 @@
               "urlAmazon": "",
               "urlRakuten": "https://item.rakuten.co.jp/berykoko/11000042/",
               "imageAmazon": "",
-              "imageRakuten": "",
+              "imageRakuten": "https://tshop.r10s.jp/berykoko/cabinet/06723629/umetalzippuller_kk.jpg",
               "suppliers": [],
               "urlSupplier": "",
               "sales30": "",
@@ -1775,7 +1775,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-28T02:53:44.559Z"
+          "updatedAt": "2026-12-28T02:53:52.405Z"
         },
         {
           "id": "itm_jdss6dia9y8",
