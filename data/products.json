@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T07:54:17.085Z",
+  "updatedAt": "2026-12-28T07:54:58.648Z",
   "fields": [
     {
       "key": "rival",
@@ -2582,10 +2582,10 @@
               "modes": {},
               "title": "フープピアス 太め メンズ",
               "check": "before",
-              "buy": "before",
+              "buy": "o_jga4di",
               "sales30": "",
               "rival": "o_dn58o9",
-              "quality": "",
+              "quality": "high",
               "st": {}
             },
             {
@@ -2639,7 +2639,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T07:54:13.195Z"
+          "updatedAt": "2026-12-28T07:54:57.296Z"
         }
       ]
     },
