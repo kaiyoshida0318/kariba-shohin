@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T03:39:11.019Z",
+  "updatedAt": "2026-12-28T03:39:19.670Z",
   "fields": [
     {
       "key": "rival",
@@ -1747,10 +1747,16 @@
               "suppliers": [
                 {
                   "url": "https://detail.1688.com/offer/1016164144218.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": ""
+                  "img": "",
+                  "memo": ""
+                },
+                {
+                  "url": "https://detail.1688.com/offer/790009507487.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+                  "img": "",
+                  "memo": ""
                 }
               ],
-              "urlSupplier": "https://detail.1688.com/offer/1016164144218.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+              "urlSupplier": "https://detail.1688.com/offer/1016164144218.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0\nhttps://detail.1688.com/offer/790009507487.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
               "orderUrl": "",
               "rankAmazon": "",
@@ -1810,7 +1816,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-28T03:39:06.443Z"
+          "updatedAt": "2026-12-28T03:39:15.250Z"
         },
         {
           "id": "itm_jdss6dia9y8",
