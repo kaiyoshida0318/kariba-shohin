@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T09:10:00.655Z",
+  "updatedAt": "2026-12-28T09:10:13.833Z",
   "fields": [
     {
       "key": "rival",
@@ -1667,7 +1667,7 @@
               ],
               "urlSupplier": "https://detail.1688.com/offer/589267801335.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
-              "orderUrl": "",
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026122817034797-2147",
               "rankAmazon": "",
               "rankRakuten": "",
               "rankNameAmazon": "",
@@ -1683,7 +1683,7 @@
               "modes": {},
               "title": "ファスナー 引き手",
               "check": "before",
-              "buy": "o_jga4di",
+              "buy": "done",
               "sales30": "",
               "rival": "o_dn58o9",
               "quality": "high",
@@ -1869,7 +1869,7 @@
             }
           ],
           "createdAt": "2026-12-25T05:14:19.928Z",
-          "updatedAt": "2026-12-28T09:09:59.388Z"
+          "updatedAt": "2026-12-28T09:10:12.285Z"
         },
         {
           "id": "itm_jdss6dia9y8",
