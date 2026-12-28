@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T05:00:38.615Z",
+  "updatedAt": "2026-12-28T05:01:00.576Z",
   "fields": [
     {
       "key": "rival",
@@ -2543,12 +2543,12 @@
               "urlRakuten": "https://item.rakuten.co.jp/seiyainternational/sep-0035/?s-id=rk_shop_pc_rnkInShop",
               "suppliers": [
                 {
-                  "url": "https://detail.1688.com/offer/1055198799848.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
-                  "img": "https://cbu01.alicdn.com/img/ibank/O1CN01M6pA8s1D8pHGXBqvj_!!2222134430172-0-cib.jpg",
+                  "url": "https://detail.1688.com/offer/561987972450.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+                  "img": "",
                   "memo": ""
                 }
               ],
-              "urlSupplier": "https://detail.1688.com/offer/1055198799848.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
+              "urlSupplier": "https://detail.1688.com/offer/561987972450.html?kj_agent_plugin=aliprice&fromkv=xytTrace:0",
               "memo": "",
               "orderUrl": "",
               "rankAmazon": "",
@@ -2574,7 +2574,7 @@
             }
           ],
           "createdAt": "2026-12-24T01:53:58.332Z",
-          "updatedAt": "2026-12-28T05:00:33.345Z"
+          "updatedAt": "2026-12-28T05:00:55.914Z"
         }
       ]
     },
