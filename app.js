@@ -4,7 +4,7 @@
    データ: data/products.json（GitHub Contents API で読み書き）
    ========================================================= */
 
-const VERSION   = "1.21.0";
+const VERSION   = "1.22.0";
 const DATA_PATH = "data/products.json";
 const LS_CFG    = "kata_cfg_v1";
 const LS_DATA   = "kata_data_v2";
@@ -42,6 +42,10 @@ const ADDED_STATIC = [
    列の設定（幅・並び）は4タブ共通なので、出す／出さないはここで決める（v1.8.0 / v1.12.3）。 */
 const isDoneSec  = (key) => SEC(key)?.buyOnly === "done";
 const hasOrderCol = (key) => ["last", "done", "arrived", "dumped"].includes(SEC(key)?.buyOnly);
+/* 注文番号を打ち込むのは「買付予定-仕入れ確定」と「買付済」の2タブ（v1.22.0）。
+   ここだけ欄を1つ添える。打って欄から離れればボタンになる。
+   到着分・到着後破棄分は、もう打つ場所ではないのでボタンだけ。 */
+const canEditOrder = (key) => ["last", "done"].includes(SEC(key)?.buyOnly);
 const ADDED_COLS_OF = (secKey) =>
   ADDED_STATIC
     .filter((c) => c.key !== "p_ourl" || hasOrderCol(secKey))
@@ -4055,6 +4059,7 @@ function renderBody() {
   bindResizers(root);
   bindWidthRow(root);
   bindUrlTips(root);
+  bindOrderAdd(root);
   fitColumns();
   root.querySelectorAll("[data-dup]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); openDupMenu(b); };
@@ -4526,8 +4531,10 @@ function renderBody() {
       });
     }
     /* Enter で保存、Esc でやめる。
-       注文URLの欄だけは、Enterで下の行へ降りる作りを持っているので上書きしない（v1.13.2）。 */
-    row.querySelectorAll("input:not([data-pickourl])").forEach((inp) => {
+       注文URLの欄だけは、Enterで下の行へ降りる作りを持っているので上書きしない（v1.13.2）。
+       v1.22.0 の注文番号の欄（data-ourladd）も、自前の Enter を持っているので外す。
+       ここで onkeydown を上書きすると、行ごと作り直されて打った内容が迷子になる。 */
+    row.querySelectorAll("input:not([data-pickourl]):not([data-ourladd])").forEach((inp) => {
       inp.onkeydown = (e) => {
         if (e.key === "Enter")  { e.preventDefault(); save(false); }
         /* いつでも打てる行には「やめる」が無い（押すまで保存しない作りではないため） */
@@ -4687,8 +4694,9 @@ function addedRow(r) {
     p_surl:  urlEditCell(p, "urlSupplier", "仕入れ先URL", key),
     a_sales: `<td class="td-sales"><input class="input-sm pe-sales" type="text" inputmode="numeric" data-pf="sales30" value="${esc(p.sales30)}" placeholder="30日販売数"></td>`,
     p_memo:  memoEditCell(p, key),
-    /* v1.18.3: ラクマートURLも押して開くボタンだけ（打ち替えは基本情報の窓で） */
-    p_ourl:  ourlCell(p),
+    /* v1.18.3: ラクマートURLは押して開くボタン。
+       v1.22.0: 買付予定-仕入れ確定／買付済の2タブだけ、下に打ち込み欄を添える */
+    p_ourl:  ourlCell(p, canEditOrder(view)),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts"><div class="acts-box">
       <button class="btn btn-ghost btn-xs btn-modal" data-detail="${esc(key)}" data-pane="all"
@@ -4714,7 +4722,7 @@ function addedRow(r) {
     </td>`,
     p_memo:  memoCell(p, key),
     p_detail: detailCell(key),
-    p_ourl:  ourlCell(p),
+    p_ourl:  ourlCell(p, canEditOrder(view)),
     ...stCellsFor(p, it.id, "added"),
     a_act:   `<td class="td-acts">
       <button class="btn btn-edit btn-xs" data-pickedit="${esc(key)}">編集</button>
@@ -5358,9 +5366,10 @@ const detailCell = (key) => `<td class="td-detail">
 /* ラクマートURLの列（v1.18.3）。楽天商品URLと同じく、入力欄をやめて押して開くボタンに。
    出すのは枝番より前の注文番号（2026061714291228-2147 → 2026061714291228）。
    打ち替えは基本情報の窓で。 */
-const ourlCell = (p) => {
+/* セルの中身だけ。打ったあとにここだけ貼り替えるので、td とは分けてある（v1.22.0） */
+const ourlInner = (p, edit) => {
   const all = urlListOf(p, "orderUrl");
-  if (!all.length) return `<td class="td-ourl"><span class="dash">—</span></td>`;
+  if (!all.length && !edit) return `<span class="dash">—</span>`;
   const chips = all.map((v) => {
     const no = orderNoOf(v) || orderShown(v) || "注文";
     const go = orderLink(v);
@@ -5375,12 +5384,54 @@ const ourlCell = (p) => {
            >${esc(no)}<span class="url-chip-go">↗</span></a>`
       : `<span class="${cls} off" title="${esc(tip)}">${esc(no)}</span>`;
   }).join("");
-  return `<td class="td-ourl"><div class="url-chips">${chips}</div></td>`;
+  const box = all.length ? `<div class="url-chips">${chips}</div>` : "";
+  if (!edit) return box;
+  /* 打ち込み用の欄を1つだけ下に添える。入れて離れると、上のボタンに加わる */
+  return `${box}<input class="input-sm ourl-in" type="text" data-ourladd="1"
+    placeholder="${all.length ? "もう1件（注文番号 / URL）" : "注文番号 / URL"}"
+    title="注文番号かURLを入れて、欄から離すと保存します">`;
 };
+const ourlCell = (p, edit = false) => `<td class="td-ourl">${ourlInner(p, edit)}</td>`;
 
-const ourlEditCell = (p) => `<td class="td-ourl">
-  <input class="input-sm pe-ourl" type="url" data-pf="orderUrl"
-         value="${esc(p.orderUrl || "")}" placeholder="注文URL"></td>`;
+/* 注文番号を1件足す（v1.22.0）。打ち終わった欄だけを貼り替えるので、
+   ほかの行で打ちかけのものは消えない。同じ注文の色線は全部の行で引き直す。 */
+function bindOrderAdd(root) {
+  root.querySelectorAll("[data-ourladd]").forEach((inp) => {
+    inp.onchange = () => {
+      const key = inp.closest("[data-pick]")?.dataset.pick;
+      const at  = key ? locatePick(key) : null;
+      const v   = inp.value.trim();
+      if (!at || !v) { inp.value = ""; return; }
+      const list = urlListOf(at.p, "orderUrl");
+      if (list.includes(v)) { toast("その注文はもう入っています", true); inp.value = ""; return; }
+      setUrlList(at.p, "orderUrl", [...list, v]);
+      at.it.updatedAt = nowIso();
+      persistLocal(); markDirty(true);
+      inp.value = "";                      // 貼り替えの前に空にする（打ちかけとして拾われないように）
+      repaintOrderCells();
+      toast(`注文番号を入れました（${orderNoOf(v) || v}）`);
+    };
+    /* Enter でそのまま確定（行の保存は横取りしない） */
+    inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } };
+  });
+}
+/* ラクマートURLの列だけを貼り替える。同じ注文の色線もここで数え直す */
+function repaintOrderCells() {
+  buildOrderIndex();
+  const edit = canEditOrder(view);
+  document.querySelectorAll(".added-tbl tbody tr[data-pick]").forEach((tr) => {
+    const td = tr.querySelector(".td-ourl");
+    if (!td) return;
+    const at = locatePick(tr.dataset.pick);
+    if (!at) return;
+    const half = td.querySelector("[data-ourladd]")?.value || "";   // 打ちかけは残す
+    td.innerHTML = ourlInner(at.p, edit);
+    const inp = td.querySelector("[data-ourladd]");
+    if (inp) inp.value = half;
+  });
+  bindOrderAdd(document);
+  bindUrlTips(document);
+}
 
 /* その商品を拾った元の一覧行（親）から、ランキングのジャンル名とURLを出す（v1.12.0）。
    商品に写し取らず、そのつど親を見ている。元のURLを直せばこちらも一緒に直る。 */

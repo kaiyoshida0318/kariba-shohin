@@ -1,10 +1,10 @@
 # 引き継ぎメモ（商品URL巡回くん）
 
-最終更新: 2026-12-25 / 現行版 **v1.21.0**
+最終更新: 2026-12-25 / 現行版 **v1.22.0**
 
 次のチャットに渡すもの:
 
-1. `kariba-shohin-full-v1.21.0.zip`（全ファイル入り。**これが唯一の正**）
+1. `kariba-shohin-full-v1.22.0.zip`（全ファイル入り。**これが唯一の正**）
    ※ v0.90.0以前は `katabankakuninvX.Y.Zfull.zip` という名前だった（アプリ名を変える前の名残）
 2. このファイル（zipの中にも `HANDOVER.md` として入っている）
 
@@ -12,7 +12,7 @@
 
 ```bash
 mkdir -p /root/work/shohin-junkai && cd /root/work/shohin-junkai
-unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.21.0.zip -d /root/work/kariba-shohin
+unzip -oq /mnt/user-data/uploads/kariba-shohin-full-v1.22.0.zip -d /root/work/kariba-shohin
 nohup python3 -m http.server 8899 >/dev/null 2>&1 &     # 検証用サーバ
 ```
 
@@ -837,7 +837,8 @@ HTMLパースだけにすると取りこぼす）。読む順は **JSON-LD の B
 - v1.19.0 モールごとに画像を複数持てるように
 - v1.19.1 仕入れ先の「複数」ボタンが開かなかったのを直した
 - v1.20.0 仕入れ先1件ごとの状態（選択前／買付確定／スキップ）と、その並び替え
-- **v1.21.0 「⛔ 撤回分」タブ（最新）**
+- v1.21.0 「⛔ 撤回分」タブ
+- **v1.22.0 買付予定-仕入れ確定／買付済でラクマートURLを打てるように（最新）**
 
 ---
 
@@ -1051,8 +1052,8 @@ const colLabel = (c, secKey = view) => colLabelOf(c.key)      // ユーザーが
 ### 渡すファイルの名前の決まり
 `<プロジェクト名>-<種類>-v<版>.zip`。**版をいちばん右に置く**（並べたときに新しい順に並ぶ）。
 
-- `kariba-shohin-full-v1.21.0.zip` … 全ファイル。これが唯一の正
-- `kariba-shohin-tests-v1.21.0.zip` … 検証用の Playwright スクリプト
+- `kariba-shohin-full-v1.22.0.zip` … 全ファイル。これが唯一の正
+- `kariba-shohin-tests-v1.22.0.zip` … 検証用の Playwright スクリプト
 
 
 ### v1.10.1 入力行のキャンセル
@@ -1436,7 +1437,7 @@ v1.13.2 では打った時点で枝番を捨てていたが、飛び先に枝番
 
 ```
 これまで  shohin-junkai-full-v1.15.1.zip
-これから  kariba-shohin-full-v1.21.0.zip
+これから  kariba-shohin-full-v1.22.0.zip
 ```
 
 **GitHubのリポジトリ名は、こちらからは変えられない。** 手順は `SETUP.md` の
@@ -2142,3 +2143,41 @@ if (sec?.toneOnly != null) return allPicks().filter((r) => pickTone(r.p) === sec
 ### タブの数を見ている確認
 
 **t155 のタブ数は 10 → 11。** タブを増やしたら毎回ここを直すこと（v1.18.5 でも同じことをした）。
+
+---
+
+## v1.22.0 の要点（引き継ぐ人へ）
+
+### 「打てる／打てない」はタブで分ける
+
+```js
+const hasOrderCol  = (key) => ["last", "done", "arrived", "dumped"].includes(SEC(key)?.buyOnly);  // 列を出す
+const canEditOrder = (key) => ["last", "done"].includes(SEC(key)?.buyOnly);                       // 欄も添える
+```
+
+セルは `ourlCell(p, canEditOrder(view))`。ボタンは今までどおり読むだけで、
+**下に「足す」ための欄を1つ添えるだけ**。ボタン自体を入力欄に戻してはいない（v1.18.3の約束）。
+
+### 貼り替えは「ラクマートURLの列だけ」
+
+```js
+function repaintOrderCells() { … td.innerHTML = ourlInner(at.p, edit) … }
+```
+
+`renderBody()` を呼ぶと、ほかの行で打ちかけのものが消える。
+**同じ注文の色線は全行を数え直す必要がある**ので、`.td-ourl` だけ全行まとめて貼り替えている。
+打ちかけの文字は拾って戻す（確定した欄は貼り替えの前に空にしてから）。
+
+### 【重要】行のEnterに横取りされる
+
+`renderBody()` の終わりに、こういう一括の上書きがある：
+
+```js
+row.querySelectorAll("input:not([data-pickourl]):not([data-ourladd])").forEach((inp) => {
+  inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); save(false); } };
+});
+```
+
+**`onkeydown` を `=` で上書きしているので、行の中に自前のEnterを持つ欄を足すときは、
+必ずここの `:not(...)` に加えること。** 忘れると、Enterで行ごと作り直されて、
+打った内容が迷子になる（実装中に実際に踏んだ）。`[data-pickourl]` が先に同じ理由で外されている。

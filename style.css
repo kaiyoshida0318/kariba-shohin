@@ -1894,6 +1894,9 @@ tr.row-live.row-dirty > td{box-shadow:inset 0 1px 0 #f0c75e,inset 0 -1px 0 #f0c7
 .url-chip-go{flex:0 0 auto;font-size:9.5px;opacity:.65}
 .url-chip.off{color:var(--muted);cursor:default}
 /* ラクマートの注文番号。同じ注文のまとまりには下に色線（v1.13.2 → v1.18.3でボタンへ） */
+/* 注文番号の打ち込み欄（v1.22.0）。ボタンの下に小さく添える */
+.td-ourl .ourl-in{width:100%;margin-top:3px;font-size:11px;padding:3px 6px}
+.td-ourl .url-chips + .ourl-in{margin-top:4px}
 .ourl-chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.01em}
 .ourl-chip.same-order{position:relative;padding-bottom:7px}
 .ourl-chip.same-order::after{
