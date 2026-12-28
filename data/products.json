@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-28T08:07:09.649Z",
+  "updatedAt": "2026-12-28T08:08:53.281Z",
   "fields": [
     {
       "key": "rival",
@@ -528,7 +528,7 @@
               ],
               "urlSupplier": "https://detail.1688.com/offer/706128917236.html",
               "memo": "",
-              "orderUrl": "",
+              "orderUrl": "https://www.rakumart.com/OrderDetails?order_sn=2026122816082498-2147",
               "rankAmazon": "",
               "rankRakuten": "",
               "rankNameAmazon": "",
@@ -552,7 +552,7 @@
             }
           ],
           "createdAt": "2026-12-23T07:54:59.288Z",
-          "updatedAt": "2026-12-28T08:06:57.057Z"
+          "updatedAt": "2026-12-28T08:08:52.407Z"
         },
         {
           "id": "itm_9e836ardncz",
